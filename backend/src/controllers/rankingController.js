@@ -42,31 +42,33 @@ const explainBatting = (b) => {
   else if (b.leftRightBalance >= 1.5) parts.push('decent batting balance');
   else parts.push('uneven left/right balance');
 
-  if (b.positions >= 28) parts.push('very strong top, middle and lower order');
-  else if (b.positions >= 20) parts.push('batting groups reasonably well filled');
+  if (b.positions >= 27) parts.push('very strong top, middle and lower order');
+  else if (b.positions >= 19) parts.push('batting groups reasonably well filled');
   else parts.push('batting groups are weak or short of players');
+
+  parts.push(b.ninthBatter ? 'batting reaches No. 9' : 'no batter for No. 9');
 
   return `Batting (${b.total}/40): ${parts.join('; ')}.`;
 };
 
 const explainBowling = (b) => {
   const parts = [];
-  // totalOversScore max is 3 (24+ overs), then 2.5, 2, 1, 0.5, 0
-  if (b.totalOvers >= 3) parts.push('full 24+ overs covered');
-  else if (b.totalOvers >= 2) parts.push('22-23 overs covered');
-  else if (b.totalOvers >= 1) parts.push('only 20-21 overs covered — thin bowling depth');
-  else parts.push('under 20 overs — dangerous bowling gap');
+  // totalOversScore max is 2 (24+ overs), then 1.5, 1, 0.5, 0
+  if (b.totalOvers >= 2) parts.push('full 24+ overs covered');
+  else if (b.totalOvers >= 1) parts.push('22-23 overs covered');
+  else if (b.totalOvers >= 0.5) parts.push('only 21 overs covered — thin bowling depth');
+  else parts.push('20 overs or fewer — dangerous bowling gap');
 
-  // paceOversScore and spinOversScore are clamped to max 3
-  if (b.paceOvers >= 2.5) parts.push('strong pace attack');
-  else if (b.paceOvers >= 1.5) parts.push('moderate pace depth');
+  // paceOversScore and spinOversScore are clamped to max 2
+  if (b.paceOvers >= 1.5) parts.push('strong pace attack');
+  else if (b.paceOvers >= 0.9) parts.push('moderate pace depth');
   else parts.push('weak pace cover');
 
-  if (b.spinOvers >= 2.5) parts.push('good spin variety');
-  else if (b.spinOvers >= 1.5) parts.push('some spin cover');
+  if (b.spinOvers >= 1.5) parts.push('good spin variety');
+  else if (b.spinOvers >= 0.9) parts.push('some spin cover');
   else parts.push('limited spin');
 
-  const phaseAvg = ((b.powerplay / 10) + (b.middle / 11) + (b.death / 10)) / 3;
+  const phaseAvg = ((b.powerplay / 11) + (b.middle / 12) + (b.death / 11)) / 3;
   if (phaseAvg >= 0.75) parts.push('elite phase bowling across powerplay, middle and death');
   else if (phaseAvg >= 0.5) parts.push('solid phase bowling');
   else parts.push('bowling phases need improvement');

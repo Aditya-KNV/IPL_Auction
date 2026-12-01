@@ -566,14 +566,14 @@ function RulesTab() {
       </Section>
 
       {/* ── PLAYER ROLES ── */}
-      <Section title="Player Roles & Batting Positions">
+      <Section title="Player Roles">
         <Table
-          headers={["Role", "Bats at", "Bowls"]}
+          headers={["Role", "Batting points", "Bowls"]}
           rows={[
-            ["Batsman", "1–8", "Optional — if tactical.overs > 0"],
-            ["Bowler", "9–12 only", "Yes (always has overs)"],
-            ["All-Rounder", "1–9", "Yes (always has overs)"],
-            ["Wicket-Keeper", "1–8", "No"],
+            ["Batsman", "Yes (#1–9)", "Optional — if tactical.overs > 0"],
+            ["Bowler", "No", "Yes (always has overs)"],
+            ["All-Rounder", "Yes (#1–9)", "Yes (always has overs)"],
+            ["Wicket-Keeper", "Yes (#1–9)", "No"],
           ]}
         />
         <p className="text-white/25 text-xs mt-3">
@@ -599,7 +599,7 @@ function RulesTab() {
             [
               "Batting",
               "40",
-              "Keeper Score + Left-Right Balance + Position Fit",
+              "Keeper Score + Left-Right Balance + Position Fit + No. 9 Batter",
             ],
             [
               "Bowling",
@@ -650,88 +650,91 @@ function RulesTab() {
         </p>
 
         <h3 className="text-white font-semibold text-sm mt-5 mb-2">
-          3. Position Fit Score (Max 34 pts)
+          3. Position Fit Score (Max 33 pts)
         </h3>
         <p className="text-white/40 text-xs mb-3">
-          Batters, wicket-keepers and all-rounders fill three groups of up to 3
-          players. Each player counts in one group only, and the groups are
-          filled together to give the highest total.
+          Batters, wicket-keepers and all-rounders fill three batting groups. Each
+          player counts in one group only, and the groups are filled together to
+          give the highest total.
         </p>
         <Table
           headers={["Group", "Rating (0–10)", "Max points"]}
           rows={[
             ["Top order (#1–3)", "Top order rating", "14"],
             ["Middle order (#4–6)", "Middle order rating", "12"],
-            ["Lower order (#7–9)", "Lower order rating", "8"],
+            ["Lower order (#7–8)", "Lower order rating", "7"],
           ]}
         />
         <div className="bg-surface-2/60 rounded-xl px-4 py-3 font-mono text-sm text-neon mt-3">
-          player contribution = (rating / 10) × (group max / 3)
+          player contribution = (rating / 10) × (group max / places in group)
         </div>
 
         <div className="mt-3 space-y-1 text-xs text-white/40">
           <p>• Bowlers add no batting points.</p>
-          <p>
-            • A batter can fill only groups that include one of their preferred
-            positions. With no preferred positions, any group is allowed.
-          </p>
+          <p>• Any batter or all-rounder can bat in any group.</p>
           <p>• An empty place in a group scores 0.</p>
         </div>
+
+        <h3 className="text-white font-semibold text-sm mt-5 mb-2">
+          4. No. 9 Batter (1 pt)
+        </h3>
+        <p className="text-white/40 text-xs">
+          1 point if a batter, wicket-keeper or all-rounder is left for No. 9
+          after filling #1–8, whatever their rating.
+        </p>
       </Section>
 
       {/* ── BOWLING SCORING ── */}
       <Section title="Bowling Score Breakdown">
         <h3 className="text-white font-semibold text-sm mb-2">
-          1. Total Overs Score (Max 3 pts)
+          1. Total Overs Score (Max 2 pts)
         </h3>
         <Table
           headers={["Overs", "Score"]}
           rows={[
-            ["24+", "3.0"],
-            ["23", "2.5"],
-            ["22", "2.0"],
-            ["21", "1.0"],
-            ["20", "0.5"],
-            ["< 20", "0"],
+            ["24+", "2.0"],
+            ["23", "1.5"],
+            ["22", "1.0"],
+            ["21", "0.5"],
+            ["≤ 20", "0"],
           ]}
         />
 
         <h3 className="text-white font-semibold text-sm mt-5 mb-2">
-          2. Pace Overs Score (Max 3 pts)
+          2. Pace Overs Score (Max 2 pts)
         </h3>
         <Table
           headers={["Pace Overs", "Score"]}
           rows={[
-            ["14+", "2.5"],
-            ["13", "2.0"],
-            ["12", "1.5"],
-            ["11", "1.0"],
-            ["10", "0.5"],
+            ["14+", "1.5"],
+            ["13", "1.2"],
+            ["12", "0.9"],
+            ["11", "0.6"],
+            ["10", "0.3"],
             ["< 10", "0"],
           ]}
         />
         <p className="text-white/25 text-xs mt-1">
-          +0.5 bonus if squad has both left-arm and right-arm pacers (cap 3.0
-          total).
+          +0.5 bonus for both left-arm and right-arm pacers (cap 2.0 total).
         </p>
 
         <h3 className="text-white font-semibold text-sm mt-5 mb-2">
-          3. Spin Overs Score (Max 3 pts)
+          3. Spin Overs Score (Max 2 pts)
         </h3>
         <Table
           headers={["Spin Overs", "Score"]}
           rows={[
-            ["10+", "2.5"],
-            ["9", "2.0"],
-            ["8", "1.5"],
-            ["7", "1.0"],
-            ["6", "0.5"],
+            ["10+", "1.5"],
+            ["9", "1.2"],
+            ["8", "0.9"],
+            ["7", "0.6"],
+            ["6", "0.3"],
             ["< 6", "0"],
           ]}
         />
         <p className="text-white/25 text-xs mt-1">
-          +0.5 bonus for complementary spin archetypes (off-spin + leg-spin
-          combo).
+          +0.5 bonus for complementary spin archetypes, e.g. off-spin and
+          leg-spin (cap 2.0 total).
         </p>
 
         <h3 className="text-white font-semibold text-sm mt-5 mb-2">
@@ -746,9 +749,9 @@ function RulesTab() {
         <Table
           headers={["Phase", "Multiplier", "Max Points"]}
           rows={[
-            ["Powerplay", "1.0×", "10"],
-            ["Middle", "1.1×", "11"],
-            ["Death", "1.0×", "10"],
+            ["Powerplay", "1.1×", "11"],
+            ["Middle", "1.2×", "12"],
+            ["Death", "1.1×", "11"],
           ]}
         />
       </Section>

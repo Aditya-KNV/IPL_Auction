@@ -27,38 +27,62 @@ const explainBalance = (score) => {
 };
 
 const explainPositions = (score) => {
-  if (score >= 28) return 'Excellent top, middle and lower order.';
-  if (score >= 20) return 'Solid batting groups with a few weak places.';
+  if (score >= 27) return 'Excellent top, middle and lower order.';
+  if (score >= 19) return 'Solid batting groups with a few weak places.';
   if (score >= 12) return 'Several weak places in the batting groups.';
   return 'Major batting gaps — groups are weak or short of batters.';
 };
 
+const explainNinthBatter = (score) => (score
+  ? 'A batter or all-rounder is available at No. 9.'
+  : 'No batter or all-rounder left for No. 9.');
+
+// Position fit plus the No. 9 point.
+const battingOrderTotal = (b) =>
+  Number((b.batting.positions + (b.batting.ninthBatter ?? 0)).toFixed(2));
+
 const explainTotalOvers = (score) => {
-  if (score >= 3) return '24+ overs covered — full bowling rotation available.';
-  if (score >= 2.5) return '23 overs — one over short of full cover.';
-  if (score >= 2) return '22 overs — a small but real bowling gap.';
-  if (score >= 1) return '21 overs — noticeable shortage of bowling options.';
-  if (score > 0) return '20 overs — bare minimum, no margin for error.';
-  return 'Under 20 overs — not enough bowlers to complete a match legally.';
+  if (score >= 2) return '24+ overs covered — full bowling rotation available.';
+  if (score >= 1.5) return '23 overs — one over short of full cover.';
+  if (score >= 1) return '22 overs — a small but real bowling gap.';
+  if (score > 0) return '21 overs — noticeable shortage of bowling options.';
+  return '20 overs or fewer — not enough bowling cover.';
 };
 
-const explainPaceOvers = (score) => {
-  if (score >= 2.8) return '14+ pace overs with both left-arm and right-arm variety (+0.5 bonus).';
-  if (score >= 2.5) return '14+ pace overs — dominant pace attack.';
-  if (score >= 1.5) return '12–13 pace overs — solid pace depth.';
-  if (score >= 1) return '11 pace overs — limited pace options.';
-  if (score > 0) return '10 pace overs — only bare pace cover.';
-  return 'Under 10 pace overs — critically short on fast bowling.';
+// Each possible pace or spin score comes from exactly one combination of overs
+// and bonus, so it can be described precisely.
+const PACE_TEXT = {
+  2:   '14+ pace overs with both left-arm and right-arm pacers.',
+  1.7: '13 pace overs with both left-arm and right-arm pacers.',
+  1.5: '14+ pace overs, but all from one arm.',
+  1.4: '12 pace overs with both left-arm and right-arm pacers.',
+  1.2: '13 pace overs, all from one arm.',
+  1.1: '11 pace overs with both left-arm and right-arm pacers.',
+  0.9: '12 pace overs, all from one arm.',
+  0.8: '10 pace overs with both left-arm and right-arm pacers.',
+  0.6: '11 pace overs, all from one arm.',
+  0.5: 'Under 10 pace overs; only the left/right arm bonus.',
+  0.3: '10 pace overs, all from one arm.',
+  0:   'Under 10 pace overs — critically short on fast bowling.',
 };
 
-const explainSpinOvers = (score) => {
-  if (score >= 2.8) return '10+ spin overs with a complementary bowling combination (+0.5 bonus).';
-  if (score >= 2.5) return '10+ spin overs — strong spin department.';
-  if (score >= 1.5) return '8–9 spin overs — decent spin cover.';
-  if (score >= 1) return '7 spin overs — limited spin options.';
-  if (score > 0) return '6 spin overs — minimal spin cover.';
-  return 'Under 6 spin overs — very little spin in the attack.';
+const SPIN_TEXT = {
+  2:   '10+ spin overs with a complementary spin pairing.',
+  1.7: '9 spin overs with a complementary spin pairing.',
+  1.5: '10+ spin overs without a complementary pairing.',
+  1.4: '8 spin overs with a complementary spin pairing.',
+  1.2: '9 spin overs without a complementary pairing.',
+  1.1: '7 spin overs with a complementary spin pairing.',
+  0.9: '8 spin overs without a complementary pairing.',
+  0.8: '6 spin overs with a complementary spin pairing.',
+  0.6: '7 spin overs without a complementary pairing.',
+  0.5: 'Under 6 spin overs; only the spin pairing bonus.',
+  0.3: '6 spin overs without a complementary pairing.',
+  0:   'Under 6 spin overs — very little spin in the attack.',
 };
+
+const explainPaceOvers = (score) => PACE_TEXT[score];
+const explainSpinOvers = (score) => SPIN_TEXT[score];
 
 const explainPhase = (score, max, phase) => {
   const pct = score / max;
@@ -129,26 +153,27 @@ const SCHEMA_SECTIONS = [
       { label: 'Wicket Keeper', max: 3, desc: '2+ keepers = 3 · 1 fit keeper (injury risk ≤ 3) = 2.5 · 1 keeper = 2 · none = 0' },
       { label: 'Left/Right Balance', max: 3, desc: '3 × (min(left, right) / max(left, right))' },
       {
-        label: 'Position Fit', max: 34, desc:
-          'Non-bowlers fill three groups of up to 3 players, one group each, chosen for the highest total\n' +
+        label: 'Position Fit', max: 33, desc:
+          'Non-bowlers fill three groups, one group each, chosen for the highest total\n' +
           'Top order (#1–3), 14 pts: player\'s top order rating\n' +
           'Middle order (#4–6), 12 pts: player\'s middle order rating\n' +
-          'Lower order (#7–9), 8 pts: player\'s lower order rating\n' +
-          'A batter counts only in groups that include a preferred position (no preference: any group)\n' +
-          'Player contribution = (rating / 10) × (group points / 3)\n',
+          'Lower order (#7–8), 7 pts: player\'s lower order rating\n' +
+          'Any batter or all-rounder can bat anywhere\n' +
+          'Player contribution = (rating / 10) × (group points / places in group)\n',
       },
+      { label: 'No. 9 Batter', max: 1, desc: '1 pt if a batter, wicket-keeper or all-rounder is left for No. 9' },
     ],
   },
   {
     title: 'Bowling — 40 pts',
     color: 'text-red-400',
     rows: [
-      { label: 'Total Overs', max: 3, desc: '≥24=3 · 23=2.5 · 22=2 · 21=1 · 20=0.5 · <20=0' },
-      { label: 'Pace Overs', max: 3, desc: '≥14=2.5 · 13=2 · 12=1.5 · 11=1 · 10=0.5 · <10=0 · +0.5 if left+right arm pacers' },
-      { label: 'Spin Overs', max: 3, desc: '≥10=2.5 · 9=2 · 8=1.5 · 7=1 · 6=0.5 · <6=0 · +0.5 for complementary spin combo' },
-      { label: 'Powerplay Bowling', max: 10, desc: 'Average powerplay rating of the top 4 bowlers × 1.0' },
-      { label: 'Middle Overs Bowling', max: 11, desc: 'Average middle-overs rating of the top 4 bowlers × 1.1' },
-      { label: 'Death Bowling', max: 10, desc: 'Average death-overs rating of the top 4 bowlers × 1.0' },
+      { label: 'Total Overs', max: 2, desc: '≥24=2 · 23=1.5 · 22=1 · 21=0.5 · ≤20=0' },
+      { label: 'Pace Overs', max: 2, desc: '≥14=1.5 · 13=1.2 · 12=0.9 · 11=0.6 · 10=0.3 · <10=0 · +0.5 if left+right arm pacers (max 2)' },
+      { label: 'Spin Overs', max: 2, desc: '≥10=1.5 · 9=1.2 · 8=0.9 · 7=0.6 · 6=0.3 · <6=0 · +0.5 for complementary spin combo (max 2)' },
+      { label: 'Powerplay Bowling', max: 11, desc: 'Average powerplay rating of the top 4 bowlers × 1.1' },
+      { label: 'Middle Overs Bowling', max: 12, desc: 'Average middle-overs rating of the top 4 bowlers × 1.2' },
+      { label: 'Death Bowling', max: 11, desc: 'Average death-overs rating of the top 4 bowlers × 1.1' },
     ],
   },
   {
@@ -171,19 +196,20 @@ const SCHEMA_SECTIONS_SQUAD = [
     rows: [
       { label: 'Wicket Keeper', max: 3, desc: 'Same as Playing 12 mode' },
       { label: 'Left/Right Balance', max: 3, desc: 'Same as Playing 12 mode' },
-      { label: 'Position Fit', max: 34, desc: 'Same as Playing 12 mode' },
+      { label: 'Position Fit', max: 33, desc: 'Same as Playing 12 mode' },
+      { label: 'No. 9 Batter', max: 1, desc: 'Same as Playing 12 mode' },
     ],
   },
   {
     title: 'Bowling — 40 pts',
     color: 'text-red-400',
     rows: [
-      { label: 'Total Overs', max: 3, desc: 'Same as Playing 12 mode' },
-      { label: 'Pace Overs', max: 3, desc: 'Same as Playing 12 mode' },
-      { label: 'Spin Overs', max: 3, desc: 'Same as Playing 12 mode' },
-      { label: 'Powerplay Bowling', max: 10, desc: 'Same as Playing 12 mode' },
-      { label: 'Middle Overs Bowling', max: 11, desc: 'Same as Playing 12 mode' },
-      { label: 'Death Bowling', max: 10, desc: 'Same as Playing 12 mode' },
+      { label: 'Total Overs', max: 2, desc: 'Same as Playing 12 mode' },
+      { label: 'Pace Overs', max: 2, desc: 'Same as Playing 12 mode' },
+      { label: 'Spin Overs', max: 2, desc: 'Same as Playing 12 mode' },
+      { label: 'Powerplay Bowling', max: 11, desc: 'Same as Playing 12 mode' },
+      { label: 'Middle Overs Bowling', max: 12, desc: 'Same as Playing 12 mode' },
+      { label: 'Death Bowling', max: 11, desc: 'Same as Playing 12 mode' },
     ],
   },
   {
@@ -408,7 +434,8 @@ const POSITION_LABEL = (pos) => {
   if (!pos) return null;
   if (pos <= 3) return 'Top Order';
   if (pos <= 6) return 'Middle Order';
-  if (pos <= 9) return 'Lower Order';
+  if (pos <= 8) return 'Lower Order';
+  if (pos === 9) return 'No. 9';
   return 'Tail';
 };
 
@@ -598,7 +625,10 @@ const TeamCard = ({ entry, mode }) => {
                   <div className="space-y-2">
                     <BreakdownRow label="Wicket Keeper" value={b.batting.wicketKeeper} max={3} explanation={explainWicketKeeper(b.batting.wicketKeeper)} />
                     <BreakdownRow label="Left/Right Balance" value={b.batting.leftRightBalance} max={3} explanation={explainBalance(b.batting.leftRightBalance)} />
-                    <BreakdownRow label="Position Fit" value={b.batting.positions} max={34} explanation={explainPositions(b.batting.positions)} />
+                    <BreakdownRow label="Position Fit" value={b.batting.positions} max={33} explanation={explainPositions(b.batting.positions)} />
+                    {b.batting.ninthBatter != null && (
+                      <BreakdownRow label="No. 9 Batter" value={b.batting.ninthBatter} max={1} explanation={explainNinthBatter(b.batting.ninthBatter)} />
+                    )}
                   </div>
 
                   {/* Batting order assignment for cross-checking */}
@@ -630,9 +660,9 @@ const TeamCard = ({ entry, mode }) => {
                           );
                         })}
                         <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] pt-1.5 text-[10px]">
-                          <span className="text-white/25 font-semibold uppercase tracking-wider">Total Position Fit</span>
+                          <span className="text-white/25 font-semibold uppercase tracking-wider">Total Batting Order</span>
                           <span className="tabular-nums font-black text-blue-400">
-                            {b.batting.positions}<span className="text-white/20 font-normal">/34</span>
+                            {battingOrderTotal(b)}<span className="text-white/20 font-normal">/34</span>
                           </span>
                         </div>
                       </div>
@@ -644,12 +674,12 @@ const TeamCard = ({ entry, mode }) => {
                 <div>
                   <p className="mb-2 text-xs font-bold uppercase tracking-wider text-red-400">Bowling Breakdown</p>
                   <div className="space-y-2">
-                    <BreakdownRow label="Total Overs" value={b.bowling.totalOvers} max={3} explanation={explainTotalOvers(b.bowling.totalOvers)} />
-                    <BreakdownRow label="Pace Overs" value={b.bowling.paceOvers} max={3} explanation={explainPaceOvers(b.bowling.paceOvers)} />
-                    <BreakdownRow label="Spin Overs" value={b.bowling.spinOvers} max={3} explanation={explainSpinOvers(b.bowling.spinOvers)} />
-                    <BreakdownRow label="Powerplay Bowling" value={b.bowling.powerplay} max={10} explanation={explainPhase(b.bowling.powerplay, 10, 'powerplay')} />
-                    <BreakdownRow label="Middle Overs" value={b.bowling.middle} max={11} explanation={explainPhase(b.bowling.middle, 11, 'middle-overs')} />
-                    <BreakdownRow label="Death Bowling" value={b.bowling.death} max={10} explanation={explainPhase(b.bowling.death, 10, 'death')} />
+                    <BreakdownRow label="Total Overs" value={b.bowling.totalOvers} max={2} explanation={explainTotalOvers(b.bowling.totalOvers)} />
+                    <BreakdownRow label="Pace Overs" value={b.bowling.paceOvers} max={2} explanation={explainPaceOvers(b.bowling.paceOvers)} />
+                    <BreakdownRow label="Spin Overs" value={b.bowling.spinOvers} max={2} explanation={explainSpinOvers(b.bowling.spinOvers)} />
+                    <BreakdownRow label="Powerplay Bowling" value={b.bowling.powerplay} max={11} explanation={explainPhase(b.bowling.powerplay, 11, 'powerplay')} />
+                    <BreakdownRow label="Middle Overs" value={b.bowling.middle} max={12} explanation={explainPhase(b.bowling.middle, 12, 'middle-overs')} />
+                    <BreakdownRow label="Death Bowling" value={b.bowling.death} max={11} explanation={explainPhase(b.bowling.death, 11, 'death')} />
                   </div>
 
                   {/* Phase assignment breakdown for cross-checking */}
@@ -751,17 +781,18 @@ function buildReportHtml(rankings, verdict, myTeamShortName, teamOwners = {}, al
           ${row('Total', b.batting.total, 40)}
           ${row('Wicket Keeper', b.batting.wicketKeeper, 3)}
           ${row('L/R Balance', b.batting.leftRightBalance, 3)}
-          ${row('Position Fit', b.batting.positions, 34)}
+          ${row('Position Fit', b.batting.positions, 33)}
+          ${row('No. 9 Batter', b.batting.ninthBatter ?? 0, 1)}
         </div>
         <div style="background:#0a0a14;border-radius:10px;padding:12px 14px;">
           <div style="font-size:9px;font-weight:900;letter-spacing:1.5px;color:#ff6b6b;text-transform:uppercase;margin-bottom:8px;">Bowling</div>
           ${row('Total', b.bowling.total, 40)}
-          ${row('Total Overs', b.bowling.totalOvers, 3)}
-          ${row('Pace Overs', b.bowling.paceOvers, 3)}
-          ${row('Spin Overs', b.bowling.spinOvers, 3)}
-          ${row('Powerplay', b.bowling.powerplay, 10)}
-          ${row('Middle Overs', b.bowling.middle, 11)}
-          ${row('Death', b.bowling.death, 10)}
+          ${row('Total Overs', b.bowling.totalOvers, 2)}
+          ${row('Pace Overs', b.bowling.paceOvers, 2)}
+          ${row('Spin Overs', b.bowling.spinOvers, 2)}
+          ${row('Powerplay', b.bowling.powerplay, 11)}
+          ${row('Middle Overs', b.bowling.middle, 12)}
+          ${row('Death', b.bowling.death, 11)}
         </div>
         <div style="background:#0a0a14;border-radius:10px;padding:12px 14px;grid-column:span 2;">
           <div style="font-size:9px;font-weight:900;letter-spacing:1.5px;color:#4caf50;text-transform:uppercase;margin-bottom:8px;">Other Metrics</div>
@@ -807,8 +838,8 @@ function buildReportHtml(rankings, verdict, myTeamShortName, teamOwners = {}, al
               </tr>`;
             }).join('')}
             <tr style="border-top:2px solid #2a2a3a;">
-              <td colspan="2" style="padding:6px 10px;font-size:9px;font-weight:900;color:#888;letter-spacing:1px;text-transform:uppercase;">Total Position Fit</td>
-              <td colspan="2" style="padding:6px 10px;text-align:right;font-weight:900;color:#4a9eff;font-size:13px;font-variant-numeric:tabular-nums;">${b.batting.positions}<span style="font-size:10px;color:#444;font-weight:400">/34</span></td>
+              <td colspan="2" style="padding:6px 10px;font-size:9px;font-weight:900;color:#888;letter-spacing:1px;text-transform:uppercase;">Total Batting Order</td>
+              <td colspan="2" style="padding:6px 10px;text-align:right;font-weight:900;color:#4a9eff;font-size:13px;font-variant-numeric:tabular-nums;">${battingOrderTotal(b)}<span style="font-size:10px;color:#444;font-weight:400">/34</span></td>
             </tr>
           </tbody>
         </table>
@@ -823,9 +854,9 @@ function buildReportHtml(rankings, verdict, myTeamShortName, teamOwners = {}, al
         <div style="font-size:9px;font-weight:900;letter-spacing:1.5px;color:#ff6b6b;text-transform:uppercase;margin-bottom:8px;">Bowling Phase Assignments (Top 4)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
           ${[
-            { key: 'powerplay', label: 'Powerplay', score: b.bowling.powerplay, max: 10 },
-            { key: 'middle',    label: 'Middle',    score: b.bowling.middle,    max: 11 },
-            { key: 'death',     label: 'Death',     score: b.bowling.death,     max: 10 },
+            { key: 'powerplay', label: 'Powerplay', score: b.bowling.powerplay, max: 11 },
+            { key: 'middle',    label: 'Middle',    score: b.bowling.middle,    max: 12 },
+            { key: 'death',     label: 'Death',     score: b.bowling.death,     max: 11 },
           ].map(({ key, label, score, max }) => {
             const bowlers = b.bowling.phaseAssignments[key] ?? [];
             return `

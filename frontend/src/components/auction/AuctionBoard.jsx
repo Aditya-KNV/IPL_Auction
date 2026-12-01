@@ -193,7 +193,6 @@ export default function AuctionBoard() {
     String(getBidderTeamId(highestBidder)) === String(myTeamAssignment.teamId));
   const roleColor  = currentPlayer ? (ROLE_COLOR[currentPlayer.role] || '#6b7280') : '#004FC7';
   const leadColor  = highestBidder?.color || (amLeading ? '#FFD060' : '#374151');
-  const battingPositions = currentPlayer?.tactical?.positions ?? [];
 
   const playerStats = currentPlayer && (
     <>
@@ -306,7 +305,7 @@ export default function AuctionBoard() {
 
             {currentPlayer ? (
               <>
-                {/* ── Top: player card (name, age, batting position, full stats) ── */}
+                {/* ── Top: player card (name, age, nationality, full stats) ── */}
                 <div className="auction-stage-scroll flex-1 min-h-0 overflow-y-auto custom-scrollbar
                                 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-center lg:px-8 lg:py-2">
                   <div className="glass-panel top-accent dot-matrix relative w-full max-w-4xl overflow-hidden flex-shrink-0
@@ -345,14 +344,6 @@ export default function AuctionBoard() {
                           <>
                             <span className="text-white/15">·</span>
                             <span className="text-[13px] text-white/40">{currentPlayer.nationality}</span>
-                          </>
-                        )}
-                        {battingPositions.length > 0 && (
-                          <>
-                            <span className="text-white/15">·</span>
-                            <span className="text-[13px] text-white/40">
-                              Batting Pos {battingPositions.join(', ')}
-                            </span>
                           </>
                         )}
                       </div>
