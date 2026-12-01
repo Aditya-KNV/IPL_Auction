@@ -7,6 +7,7 @@ const { getAssignedTeamIds } = require('../socket/roomStore');
 const acceleratedStore = require('../socket/acceleratedStore');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
 const { canTeamBuyPlayer } = require('../utils/teamRules');
+const { cancelPending, withRoomLock } = require('../services/trades');
 const { ensureRoomData } = require('../services/roomData');
 
 const NEXT_PLAYER_DELAY_MS = 200;
@@ -443,7 +444,12 @@ const startAuction = async (req, res) => {
     session.unsoldPlayers = [];
     session.withdrawnTeams = [];
     session.timerEndsAt = null;
-    await session.save();
+    session.tradingClosed = false;
+    // Offers from an earlier run end here; none can be accepted once it is active.
+    await withRoomLock(roomCode, async () => {
+      await session.save();
+      await cancelPending(roomCode);
+    });
 
     const io = getIO();
     io.to(roomCode).emit('auction:status', { status: 'active' });

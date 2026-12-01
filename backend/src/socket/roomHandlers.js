@@ -1,5 +1,6 @@
 const { createRoom, joinRoom, leaveRoom, leaveRoomExplicit, pickTeam, transferHost, removeAbsentUser, restoreRoom, getRoomBySocket } = require('./roomStore');
 const { createRoomData, ensureRoomData } = require('../services/roomData');
+const { leaveVoice } = require('./chatHandlers');
 const Team = require('../models/Team');
 const AuctionSession = require('../models/AuctionSession');
 
@@ -209,12 +210,14 @@ const _unsubscribe = (socket) => {
 };
 
 const _leave = (io, socket) => {
+  leaveVoice(io, socket);
   _unsubscribe(socket);
   const updatedRoom = leaveRoom(socket.id, { onHostTransfer: _onHostTransfer(io) });
   _broadcast(io, socket, updatedRoom);
 };
 
 const _leaveExplicit = (io, socket, options) => {
+  leaveVoice(io, socket);
   _unsubscribe(socket);
   const updatedRoom = leaveRoomExplicit(socket.id, { ...options, onHostTransfer: _onHostTransfer(io) });
   _broadcast(io, socket, updatedRoom);

@@ -9,6 +9,9 @@ import RoomLobby from "../components/room/RoomLobby";
 import AuctionBoard from "../components/auction/AuctionBoard";
 import ThemeToggle from "../components/common/ThemeToggle";
 import { useMyTeam } from "../hooks/useMyTeam";
+import { useTrades } from "../hooks/useTrades";
+import TradesPanel from "../components/teams/TradesPanel";
+import ChatDock from "../components/chat/ChatDock";
 import OtherTeamsPanel from "../components/auction/OtherTeamsPanel";
 import MyTeamPanel from "../components/auction/MyTeamPanel";
 import PlayerStatsModal from "../components/players/PlayerStatsModal";
@@ -67,9 +70,11 @@ function PlayersTab() {
     if (!socket) return;
     socket.on("auction:sold", load);
     socket.on("auction:unsold", load);
+    socket.on("trade:updated", load);
     return () => {
       socket.off("auction:sold", load);
       socket.off("auction:unsold", load);
+      socket.off("trade:updated", load);
     };
   }, [socket, role, status, auctionSetName, room?.code]);
 
@@ -297,7 +302,8 @@ function DownloadSquadsButton() {
   );
 }
 
-function TeamsTab() {
+function TeamsTab({ trading, incoming }) {
+  const [view, setView] = useState("squads");
   const { user } = useAuth();
   const { teamAssignments } = useRoom();
   const { myTeam, allTeams, squadByRole, loading } = useMyTeam();
@@ -322,18 +328,38 @@ function TeamsTab() {
         <DownloadSquadsButton />
       </div>
 
-      {myTeam && (
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[3px] text-white/25 mb-2">
-            My Team
-          </p>
-          <MyTeamPanel team={myTeam} squadByRole={squadByRole} />
-        </div>
-      )}
-
-      <div>
-        <OtherTeamsPanel teams={allTeams} myTeamId={myTeamId} teamAssignments={teamAssignments} />
+      <div className="flex gap-1 rounded-xl border border-white/[0.06] bg-surface p-1 sm:max-w-xs">
+        {[["squads", "Squads"], ["trades", "Trades"]].map(([key, label]) => (
+          <button key={key} type="button" onClick={() => setView(key)}
+            className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
+              view === key ? "bg-neon text-black" : "text-white/40 hover:text-white"
+            }`}>
+            {label}
+            {key === "trades" && incoming > 0 && (
+              <span className="ml-1.5 rounded-full bg-bid-red px-1.5 py-0.5 text-[9px] text-[#fff]">{incoming}</span>
+            )}
+          </button>
+        ))}
       </div>
+
+      {view === "trades" ? (
+        <TradesPanel trading={trading} teams={allTeams} myTeamId={myTeamId} />
+      ) : (
+        <>
+          {myTeam && (
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[3px] text-white/25 mb-2">
+                My Team
+              </p>
+              <MyTeamPanel team={myTeam} squadByRole={squadByRole} />
+            </div>
+          )}
+
+          <div>
+            <OtherTeamsPanel teams={allTeams} myTeamId={myTeamId} teamAssignments={teamAssignments} />
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -756,6 +782,21 @@ function RulesTab() {
         />
       </Section>
 
+      {/* ── TRADING ── */}
+      <Section title="Trading">
+        <Table
+          headers={["Rule", "Value"]}
+          rows={[
+            ["When", "After the auction ends, until the host closes trading"],
+            ["Who agrees", "One owner offers, the other accepts or rejects"],
+            ["Players", "Any number on each side, at least one each"],
+            ["Money", "Purses and player prices do not change"],
+            ["Limits", "Both squads must stay within the squad and overseas limits"],
+            ["Ratings", "Can be generated only after trading is closed"],
+          ]}
+        />
+      </Section>
+
       {/* ── SUPPLEMENTARY SCORES ── */}
       <Section title="Supplementary Score Formulas">
         <div className="space-y-4">
@@ -943,6 +984,12 @@ function InRoomLayout() {
   }, []);
 
   const myAssignment = user ? teamAssignments?.[user.id] : null;
+  const trading = useTrades(room?.code, myAssignment?.teamId);
+  // Offers waiting for my answer.
+  const incoming = trading.open
+    ? trading.trades.filter((t) => t.status === "pending"
+        && String(t.toTeam?._id) === String(myAssignment?.teamId)).length
+    : 0;
 
   return (
     <div className="h-full bg-obsidian overflow-hidden">
@@ -962,6 +1009,9 @@ function InRoomLayout() {
               {tab === "Auction" && room && (
                 <span className="absolute top-2 right-1 w-1.5 h-1.5 rounded-full bg-neon animate-live-blink" />
               )}
+              {tab === "Teams" && incoming > 0 && (
+                <span aria-label="Trade offer waiting" className="absolute top-2 right-1 w-2 h-2 rounded-full bg-bid-red" />
+              )}
             </button>
           ))}
 
@@ -973,6 +1023,7 @@ function InRoomLayout() {
           </div>
 
           <div className="flex-shrink-0 ml-auto pl-2 flex items-center gap-2">
+            <ChatDock />
             <ThemeToggle />
             <button onClick={() => { logout(); navigate('/login'); }}
               className="text-[11px] font-medium text-white/35 hover:text-white/70
@@ -1020,7 +1071,7 @@ function InRoomLayout() {
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Teams" ? "" : "hidden"}`}>
-          <TeamsTab />
+          <TeamsTab trading={trading} incoming={incoming} />
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Players" ? "" : "hidden"}`}>
@@ -1057,6 +1108,9 @@ function InRoomLayout() {
                 <path d={TAB_ICONS[tab]} />
               </svg>
               <span className="text-[10px] font-semibold leading-none">{tab}</span>
+              {tab === "Teams" && incoming > 0 && (
+                <span aria-label="Trade offer waiting" className="absolute top-2 right-[22%] w-2 h-2 rounded-full bg-bid-red" />
+              )}
               {tab === "Auction" && room && (
                 <span className="absolute top-1.5 right-1/4 w-1.5 h-1.5 rounded-full bg-neon animate-live-blink" />
               )}

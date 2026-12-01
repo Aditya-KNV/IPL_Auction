@@ -38,6 +38,7 @@ app.use('/api/teams', require('./routes/teams'));
 app.use('/api/auction', require('./routes/auction'));
 app.use('/api/rooms',   require('./routes/rooms'));
 app.use('/api/ranking', require('./routes/ranking'));
+app.use('/api/trades',  require('./routes/trades'));
 
 // Serve React frontend in production
 if (process.env.NODE_ENV === 'production') {

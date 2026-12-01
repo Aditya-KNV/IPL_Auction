@@ -4,6 +4,7 @@ import { useSocket } from '../context/SocketContext';
 import { useRoom } from '../context/RoomContext';
 import { useAuth } from '../context/AuthContext';
 import { useMyTeam } from '../hooks/useMyTeam';
+import { useTrades } from '../hooks/useTrades';
 import PlayerStatsModal from '../components/players/PlayerStatsModal';
 
 
@@ -1146,33 +1147,8 @@ export default function RankingPage() {
     };
   }, [socket]);
 
-  // Teams can only be rated once the auction has ended completely.
-  const [auctionEnded, setAuctionEnded] = useState(false);
-
-  useEffect(() => {
-    setAuctionEnded(false);
-    if (!room?.code) return undefined;
-    // A socket event is newer than the initial request, so it takes priority.
-    let stale = false;
-    const update = (ended) => {
-      stale = true;
-      setAuctionEnded(ended);
-    };
-    const onCompleted = () => update(true);
-    const onStatus = ({ status }) => update(status === 'completed');
-    socket?.on('auction:completed', onCompleted);
-    socket?.on('auction:status', onStatus);
-
-    api.get(`/auction/session?roomCode=${room.code}`)
-      .then((res) => { if (!stale) setAuctionEnded(res.data?.status === 'completed'); })
-      .catch(() => { if (!stale) setError('Failed to check the auction status.'); });
-
-    return () => {
-      stale = true;
-      socket?.off('auction:completed', onCompleted);
-      socket?.off('auction:status', onStatus);
-    };
-  }, [socket, room?.code]);
+  // Teams can be rated once the auction has ended and trading is closed.
+  const { auctionEnded, closed: ratingUnlocked } = useTrades(room?.code);
 
   const { user } = useAuth();
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
@@ -1292,15 +1268,17 @@ export default function RankingPage() {
         );
       })()}
 
-      {amHost && !auctionEnded && (
+      {amHost && !ratingUnlocked && (
         <p className="mb-2 text-center text-xs text-white/40">
-          Rating unlocks once the auction has ended.
+          {auctionEnded
+            ? 'Rating unlocks once you close trading (Teams tab → Trades).'
+            : 'Rating unlocks once the auction has ended and trading is closed.'}
         </p>
       )}
 
       {amHost && (
         <div className="mb-6 flex flex-col sm:flex-row gap-2 sm:gap-3">
-          <button onClick={() => handleGenerate('playing12')} disabled={!auctionEnded || loadingP12 || loadingSquad}
+          <button onClick={() => handleGenerate('playing12')} disabled={!ratingUnlocked || loadingP12 || loadingSquad}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
             {loadingP12 ? (
               <>
@@ -1320,7 +1298,7 @@ export default function RankingPage() {
             )}
           </button>
 
-          <button onClick={() => handleGenerate('squad')} disabled={!auctionEnded || loadingP12 || loadingSquad}
+          <button onClick={() => handleGenerate('squad')} disabled={!ratingUnlocked || loadingP12 || loadingSquad}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-surface-2 py-3 text-sm font-bold text-white/60 transition hover:border-neon/40 hover:text-neon disabled:cursor-not-allowed disabled:opacity-50">
             {loadingSquad ? (
               <>

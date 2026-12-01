@@ -2,6 +2,8 @@
 // is visible to another. Documents with roomCode = null are the master templates
 // loaded by seed.js; rooms are copied from them and never change them.
 const AuctionSession = require('../models/AuctionSession');
+const Trade = require('../models/Trade');
+const ChatMessage = require('../models/ChatMessage');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
 const timer = require('../socket/auctionTimer');
@@ -43,6 +45,7 @@ const resetSession = async (roomCode) => {
   session.timerEndsAt = null;
   session.latestRankings = null;
   session.latestVerdict = null;
+  session.tradingClosed = false;
   session.roomTeamAssignments = {}; // team IDs belong to the previous copy
   await session.save();
   return session;
@@ -63,7 +66,12 @@ const copyTemplates = async (roomCode) => {
 
   timer.stop(roomCode);
   acceleratedStore.reset(roomCode);
-  await Promise.all([Player.deleteMany({ roomCode }), Team.deleteMany({ roomCode })]);
+  await Promise.all([
+    Player.deleteMany({ roomCode }),
+    Team.deleteMany({ roomCode }),
+    Trade.deleteMany({ roomCode }),
+    ChatMessage.deleteMany({ roomCode }),
+  ]);
 
   await Player.insertMany(players.map((player) => ({
     ...withoutIdentity(player),

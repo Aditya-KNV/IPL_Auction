@@ -8,6 +8,8 @@ const Player = require("./models/Player");
 const Team = require("./models/Team");
 const AuctionSession = require("./models/AuctionSession");
 const User = require("./models/User");
+const Trade = require("./models/Trade");
+const ChatMessage = require("./models/ChatMessage");
 
 // ── Teams ─────────────────────────────────────────────────────────────────────
 
@@ -11888,7 +11890,7 @@ async function seed() {
   // Wipe everything: users, rooms, players and teams. Dropping the collections
   // also removes outdated indexes, which are rebuilt from the models.
   console.log(`Wiping database "${mongoose.connection.db.databaseName}"`);
-  for (const model of [User, Player, Team, AuctionSession]) {
+  for (const model of [User, Player, Team, AuctionSession, Trade, ChatMessage]) {
     await model.init(); // let automatic index creation finish before dropping
     try {
       await model.collection.drop();
@@ -11897,7 +11899,7 @@ async function seed() {
     }
     await model.createIndexes();
   }
-  console.log("Cleared all users, rooms, players and teams");
+  console.log("Cleared all users, rooms, players, teams, trades and chats");
 
   // Insert teams — use create() (not insertMany) so the pre-save hook
   // that initialises remainingPurse = purse is triggered for every document.
