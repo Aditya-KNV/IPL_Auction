@@ -5,38 +5,33 @@ const average = (values) => {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 };
 
-// ── Batting groups (34 pts) ───────────────────────────────────────────────────
-// Non-bowlers are placed in three groups of up to 3: top order, middle order and
-// lower order. Each player counts in at most one group, and the groups are filled
-// together so that the total batting points are as high as possible.
+// ── Batting order (34 pts) ────────────────────────────────────────────────────
+// Non-bowlers are placed in three groups: top order (#1–3), middle order (#4–6)
+// and lower order (#7–8). Any non-bowler can bat anywhere. Each player counts in
+// at most one group, and the groups are filled together so that the total batting
+// points are as high as possible. A non-bowler left over for #9 adds 1 point.
 // Each batter has one rating per group, taken straight from the batting phases:
 // powerplay = top order, middle = middle order, death = lower order.
 const BATTING_GROUPS = [
   { key: 'top',    phase: 'powerplay', positions: [1, 2, 3], max: 14 },
   { key: 'middle', phase: 'middle',    positions: [4, 5, 6], max: 12 },
-  { key: 'lower',  phase: 'death',     positions: [7, 8, 9], max: 8 },
+  { key: 'lower',  phase: 'death',     positions: [7, 8],    max: 7 },
 ];
-const GROUP_SIZE = 3;
+const NINTH_POSITION = 9;
+const NINTH_BATTER_POINTS = 1;
 
 // DP state = places available per group, encoded as top + 4*middle + 16*lower.
-const BATTING_STATES = 64;
+// Top and middle have 0–3 places and lower 0–2, giving states 0–47.
+const BATTING_STATES = 48;
 const FULL_STATE = BATTING_STATES - 1;
 
 // A player's rating (0–10) for a group.
 const battingGroupRating = (player, group) => player.batting?.phases?.[group.phase]?.rating ?? 0;
 
-// A batter can fill only the groups that include one of their preferred
-// positions. A batter with no preferred positions can fill any group.
-const canBatInGroup = (player, group) => {
-  const preferred = player.tactical?.positions ?? [];
-  return preferred.length === 0 || preferred.some((position) => group.positions.includes(position));
-};
-
-// Points a player adds in each of the three groups. Bowlers add none, and an
-// ineligible group is worth 0, so the DP never places a player in it.
+// Points a player adds in each of the three groups. Bowlers add none.
 const battingGroupPoints = (player) => BATTING_GROUPS.map((group) => (
-  player.role !== 'Bowler' && canBatInGroup(player, group)
-    ? (battingGroupRating(player, group) / 10) * (group.max / GROUP_SIZE)
+  player.role !== 'Bowler'
+    ? (battingGroupRating(player, group) / 10) * (group.max / group.positions.length)
     : 0
 ));
 
@@ -58,6 +53,9 @@ const addBatter = (best, points, offset, choice = null, choiceOffset = 0) => {
     if (choice) choice[choiceOffset + state] = picked;
   }
 };
+
+// With 9 or more non-bowlers, one is always left for #9 after filling #1–8.
+const ninthBatterPoints = (batters) => (batters >= NINTH_POSITION ? NINTH_BATTER_POINTS : 0);
 
 const keeperPoints = (keeperCount, firstKeeperInjuryRisk) => {
   if (keeperCount > 1) return 3;
@@ -119,7 +117,7 @@ const battingPositionScore = (players) => {
       position,
       group: group?.key ?? null,
       slotScore: group ? round(battingGroupRating(player, group)) : 0,
-      slotMax: group ? round(group.max / GROUP_SIZE) : 0,
+      slotMax: group ? round(group.max / group.positions.length) : 0,
       contribution: group ? round(points[3 * i + g]) : 0,
     };
   };
@@ -139,7 +137,14 @@ const battingPositionScore = (players) => {
   }
   battingOrder.sort((a, b) => a.position - b.position);
 
-  return { score: best[FULL_STATE], battingOrder };
+  const ninth = ninthBatterPoints(players.filter((p) => p.role !== 'Bowler').length);
+  if (ninth) {
+    Object.assign(battingOrder.find((e) => e.position === NINTH_POSITION), {
+      group: 'ninth', slotMax: ninth, contribution: ninth,
+    });
+  }
+
+  return { score: best[FULL_STATE], ninth, battingOrder };
 };
 
 const isPacer = (style = '') => /(fast|medium)/i.test(style);
@@ -255,11 +260,10 @@ const spinType = (style = '') => {
 };
 
 const totalOversPoints = (overs) => {
-  if (overs >= 24) return 3;
-  if (overs === 23) return 2.5;
-  if (overs === 22) return 2;
-  if (overs === 21) return 1;
-  if (overs === 20) return 0.5;
+  if (overs >= 24) return 2;
+  if (overs === 23) return 1.5;
+  if (overs === 22) return 1;
+  if (overs === 21) return 0.5;
   return 0;
 };
 
@@ -268,13 +272,13 @@ const totalOversScore = (players) =>
 
 const paceOversPoints = (overs, hasBothArms) => {
   let score = 0;
-  if (overs >= 14) score = 2.5;
-  else if (overs === 13) score = 2;
-  else if (overs === 12) score = 1.5;
-  else if (overs === 11) score = 1;
-  else if (overs === 10) score = 0.5;
+  if (overs >= 14) score = 1.5;
+  else if (overs === 13) score = 1.2;
+  else if (overs === 12) score = 0.9;
+  else if (overs === 11) score = 0.6;
+  else if (overs === 10) score = 0.3;
   if (hasBothArms) score += 0.5;
-  return clamp(score, 0, 3);
+  return clamp(score, 0, 2);
 };
 
 const paceOversScore = (players) => {
@@ -302,13 +306,13 @@ const hasSpinCombo = (mask) => {
 
 const spinOversPoints = (overs, archetypeMask) => {
   let score = 0;
-  if (overs >= 10) score = 2.5;
-  else if (overs === 9) score = 2;
-  else if (overs === 8) score = 1.5;
-  else if (overs === 7) score = 1;
-  else if (overs === 6) score = 0.5;
+  if (overs >= 10) score = 1.5;
+  else if (overs === 9) score = 1.2;
+  else if (overs === 8) score = 0.9;
+  else if (overs === 7) score = 0.6;
+  else if (overs === 6) score = 0.3;
   if (hasSpinCombo(archetypeMask)) score += 0.5;
-  return clamp(score, 0, 3);
+  return clamp(score, 0, 2);
 };
 
 const spinOversScore = (players) => {
@@ -328,9 +332,9 @@ const phaseRating = (player, phaseKey) => player.bowling?.phases?.[phaseKey] ?? 
 
 // [phase key, multiplier, max points]
 const BOWLING_PHASES = [
-  ['powerplay', 1.0, 10],
-  ['middle', 1.1, 11],
-  ['death', 1.0, 10],
+  ['powerplay', 1.1, 11],
+  ['middle', 1.2, 12],
+  ['death', 1.1, 11],
 ];
 
 // Returns { score, assigned } where assigned is the top-4 bowler list used for scoring.
@@ -388,14 +392,15 @@ const byId = (players) => [...players].sort((a, b) => {
 const battingScore = (players) => {
   const wicketKeeper = wicketKeeperScore(players);
   const balance = battingBalanceScore(players);
-  const { score: positions, battingOrder } = battingPositionScore(players);
+  const { score: positions, ninth, battingOrder } = battingPositionScore(players);
 
   return {
     wicketKeeper,
     balance,
     positions,
+    ninth,
     battingOrder,
-    total: wicketKeeper + balance + positions,
+    total: wicketKeeper + balance + positions + ninth,
   };
 };
 
@@ -439,6 +444,7 @@ const scoreBreakdown = (squad) => {
       wicketKeeper: round(batting.wicketKeeper),
       leftRightBalance: round(batting.balance),
       positions: round(batting.positions),
+      ninthBatter: batting.ninth,
       total: round(batting.total),
       battingOrder: batting.battingOrder,
     },
@@ -492,6 +498,7 @@ const scoreBreakdownSquad = (selected, squad) => {
       wicketKeeper: round(batting.wicketKeeper),
       leftRightBalance: round(batting.balance),
       positions: round(batting.positions),
+      ninthBatter: batting.ninth,
       total: round(batting.total),
       battingOrder: batting.battingOrder,
     },
@@ -538,6 +545,7 @@ module.exports = {
   isSpinner,
   isValidBackup,
   keeperPoints,
+  ninthBatterPoints,
   paceOversPoints,
   phaseRating,
   playerFitnessComposite,

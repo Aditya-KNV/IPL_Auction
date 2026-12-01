@@ -29,7 +29,6 @@ const InfoBox = ({ children }) => (
 export function PlayerStatsDetails({ player }) {
   const showBatting = hasBattingStats(player.role);
   const showBowling = hasBowlingStats(player.role);
-  const positions = player.tactical?.positions ?? [];
 
   return (
     <div className="space-y-5 px-5 py-4">
@@ -56,14 +55,6 @@ export function PlayerStatsDetails({ player }) {
             <StatBar label="Middle Order" value={player.batting?.phases?.middle?.rating    ?? 0} color="#3b82f6" />
             <StatBar label="Lower Order"  value={player.batting?.phases?.death?.rating     ?? 0} color="#3b82f6" />
           </div>
-          {positions.length > 0 && (
-            <div className="mt-3">
-              <InfoBox>
-                <span className="text-white/40">Batting positions: </span>
-                <span className="font-semibold text-white">{positions.join(', ')}</span>
-              </InfoBox>
-            </div>
-          )}
         </div>
       )}
 

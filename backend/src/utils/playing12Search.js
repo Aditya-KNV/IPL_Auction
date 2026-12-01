@@ -152,7 +152,8 @@ const createScorer = (f, mode) => {
 
     const batting = rules.keeperPoints(keepers, keeperRisk)
       + rules.balancePoints(left, batters)
-      + best[rules.BATTING_STATES - 1];
+      + best[rules.BATTING_STATES - 1]
+      + rules.ninthBatterPoints(batters);
     const bowling = rules.totalOversPoints(overs)
       + rules.paceOversPoints(paceOvers, arms === 3)
       + rules.spinOversPoints(spinOvers, spinMask)
