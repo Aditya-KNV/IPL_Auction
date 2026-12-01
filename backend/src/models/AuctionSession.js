@@ -22,6 +22,7 @@ const auctionSessionSchema = new mongoose.Schema({
   withdrawnTeams:       [{ type: mongoose.Schema.Types.ObjectId, ref: 'Team' }],
   timerDuration:        { type: Number, default: 10 },   // seconds for the first window
   timerEndsAt:          { type: Date,   default: null },  // absolute deadline, for reconnects
+  tradingClosed:        { type: Boolean, default: false }, // set by the host after the auction
   latestRankings:       { type: mongoose.Schema.Types.Mixed, default: null }, // Persisted latest ranking data
   latestVerdict:        { type: String, default: null },
   // Room metadata — persisted so the room can be restored after a server restart

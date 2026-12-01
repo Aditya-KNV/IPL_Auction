@@ -5,6 +5,7 @@ const AuctionSession = require('../models/AuctionSession');
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 const { registerRoomHandlers } = require('./roomHandlers');
+const { registerChatHandlers } = require('./chatHandlers');
 const { getRawRoom, getRawRoomByUserId } = require('./roomStore');
 const acceleratedStore = require('./acceleratedStore');
 const timer = require('./auctionTimer');
@@ -82,6 +83,7 @@ const initSocket = (server) => {
     console.log(`[socket] ${socket.user.username} connected (${socket.id})`);
 
     registerRoomHandlers(io, socket);
+    registerChatHandlers(io, socket);
 
     socket.on('join:team', (teamId) => socket.join(`team:${teamId}`));
     socket.on('join:auctioneer', () => socket.join('auctioneer'));
