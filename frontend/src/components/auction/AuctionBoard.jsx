@@ -3,6 +3,7 @@ import { useAuction }  from '../../hooks/useAuction';
 import { useMyTeam }   from '../../hooks/useMyTeam';
 import { useAuth }     from '../../context/AuthContext';
 import { useRoom }     from '../../context/RoomContext';
+import { useBlind }    from '../../hooks/useBlind';
 import { formatCroreAmount } from '../../utils/currency';
 import { setAudioMuted, isAudioMuted } from '../../utils/auctionAudio';
 
@@ -159,6 +160,7 @@ export default function AuctionBoard() {
 
   const { user }            = useAuth();
   const { room, teamAssignments } = useRoom();
+  const blind = useBlind();
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
   const myTeamAssignment = user ? teamAssignments?.[user.id] : null;
 
@@ -202,9 +204,9 @@ export default function AuctionBoard() {
           {[
             currentPlayer.role,
             currentPlayer.nationality,
-            currentPlayer.age && `${currentPlayer.age} yrs`,
-            currentPlayer.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed',
-            currentPlayer.bowling_style,
+            !blind && currentPlayer.age && `${currentPlayer.age} yrs`,
+            !blind && (currentPlayer.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed'),
+            !blind && currentPlayer.bowling_style,
           ].filter(Boolean).join(' · ')}
         </p>
       </div>
@@ -334,7 +336,7 @@ export default function AuctionBoard() {
                       </h1>
                       <div className="flex items-center justify-center gap-x-2 gap-y-0 flex-wrap mt-1 lg:mt-4 [&>span]:text-[11px] lg:[&>span]:text-[13px]">
                         <span className="text-[13px] font-semibold text-white/50 sm:hidden lg:inline xl:hidden">{currentPlayer.role}</span>
-                        {currentPlayer.age && (
+                        {!blind && currentPlayer.age && (
                           <>
                             <span className="text-white/15 sm:hidden">·</span>
                             <span className="text-[13px] text-white/40">{currentPlayer.age} yrs</span>
@@ -366,7 +368,7 @@ export default function AuctionBoard() {
 
                   <div className="lg:hidden glass-panel flex-shrink-0 [&_.player-price]:hidden">
                     <div className="grid grid-cols-2 border-b border-white/[0.06]">
-                      {[['stats', 'Player stats'], ['bids', 'Bid log']].map(([key, label]) => (
+                      {[['stats', blind ? 'Player' : 'Player stats'], ['bids', 'Bid log']].map(([key, label]) => (
                         <button key={key} onClick={() => setMobileView(key)}
                           className={`py-2 text-[11px] font-black uppercase tracking-wider border-b-2 ${
                             mobileView === key ? 'text-neon border-neon' : 'text-white/40 border-transparent'
@@ -482,7 +484,7 @@ export default function AuctionBoard() {
                  style={{ '--accent': 'rgb(var(--gold-bright))' }}>
             <div className="flex-shrink-0 flex items-center justify-between
                             px-4 py-3 border-b border-white/[0.05]">
-              <span className="text-[9px] font-black tracking-[2.5px] text-white/30 uppercase">Player Stats</span>
+              <span className="text-[9px] font-black tracking-[2.5px] text-white/30 uppercase">{blind ? 'Player' : 'Player Stats'}</span>
               {currentPlayer && (
                 <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border tracking-wider"
                       style={{ color: roleColor, background: roleColor + '15', borderColor: roleColor + '35' }}>

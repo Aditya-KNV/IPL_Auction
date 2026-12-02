@@ -5,6 +5,7 @@ import api from '../../services/api';
 import ConfirmDialog from '../common/ConfirmDialog';
 import { formatCroreAmount, normalizeCroreAmount } from '../../utils/currency';
 import { isOverseasPlayer } from '../../utils/playerDisplay';
+import { useBlind } from '../../hooks/useBlind';
 
 const ROLE_SHORT = { Batsman: 'BAT', Bowler: 'BWL', 'All-Rounder': 'AR', 'Wicket-Keeper': 'WK' };
 const STATUS_STYLE = {
@@ -106,6 +107,7 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(null); // { title, message, label, run }
 
+  const blind = useBlind();
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
   const { open, closed, trades, refresh } = trading;
 
@@ -182,7 +184,7 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
           </p>
           <p className="mt-0.5 text-xs text-white/40">
             {open && 'Exchange players with other owners. Purses and prices stay the same.'}
-            {closed && 'Squads are final. The host can now generate ratings.'}
+            {closed && (blind ? 'Squads are final. Owners can now rank the teams.' : 'Squads are final. The host can now generate ratings.')}
             {!open && !closed && 'It opens when the auction ends.'}
           </p>
         </div>

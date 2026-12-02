@@ -23,6 +23,11 @@ const auctionSessionSchema = new mongoose.Schema({
   timerDuration:        { type: Number, default: 10 },   // seconds for the first window
   timerEndsAt:          { type: Date,   default: null },  // absolute deadline, for reconnects
   tradingClosed:        { type: Boolean, default: false }, // set by the host after the auction
+  // 'rated': players carry ratings and teams are scored. 'blind': the ratings are
+  // removed and the owners rank each other's teams instead.
+  ratingMode:           { type: String, enum: ['rated', 'blind'], default: 'rated' },
+  blindVotes:           { type: mongoose.Schema.Types.Mixed, default: {} },  // { [teamId]: [teamId, …] best first }
+  blindResult:          { type: mongoose.Schema.Types.Mixed, default: null }, // set when the host reveals
   latestRankings:       { type: mongoose.Schema.Types.Mixed, default: null }, // Persisted latest ranking data
   latestVerdict:        { type: String, default: null },
   // Room metadata — persisted so the room can be restored after a server restart

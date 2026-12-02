@@ -166,6 +166,11 @@ export default function RoomLobby() {
           </button>
         </div>
         <p className="text-white/25 text-xs text-center mt-3">Share this code with others to join</p>
+        <p className="text-center mt-3">
+          <span className="inline-block rounded-full border border-white/[0.1] px-3 py-1 text-[11px] font-bold text-white/50">
+            {room.mode === 'blind' ? 'No ratings · owners rank the teams' : 'With ratings'}
+          </span>
+        </p>
       </div>
 
       {/* Team picker */}
