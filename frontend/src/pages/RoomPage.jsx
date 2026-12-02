@@ -16,6 +16,8 @@ import OtherTeamsPanel from "../components/auction/OtherTeamsPanel";
 import MyTeamPanel from "../components/auction/MyTeamPanel";
 import PlayerStatsModal from "../components/players/PlayerStatsModal";
 import RankingPage from "./RankingPage";
+import BlindRankingPage from "./BlindRankingPage";
+import { useBlind } from "../hooks/useBlind";
 import RatingFilters, { activeRatingFilters, meetsRatingFilters } from "../components/players/RatingFilters";
 import api from "../services/api";
 import { downloadSquadsPdf } from "../utils/squadsPdf";
@@ -492,14 +494,16 @@ const TABS = [
 ];
 
 function RulesTab() {
-  const Section = ({ title, children }) => (
+  const blind = useBlind();
+  // `rated` sections describe the scoring, which a no-ratings room does not use.
+  const Section = ({ title, rated, children }) => (rated && blind ? null : (
     <div className="bg-surface border border-white/[0.06] rounded-2xl p-6 mb-6">
       <h2 className="text-neon font-bold text-sm uppercase tracking-wider mb-4 border-b border-white/[0.06] pb-3">
         {title}
       </h2>
       {children}
     </div>
-  );
+  ));
 
   const Table = ({ headers, rows }) => (
     <div className="overflow-x-auto">
@@ -611,7 +615,7 @@ function RulesTab() {
       </Section>
 
       {/* ── TEAM SCORE OVERVIEW ── */}
-      <Section title="Team Score Overview (0–100)">
+      <Section title="Team Score Overview (0–100)" rated>
         <p className="text-white/60 text-sm mb-4">
           Final team score is the sum of 7 components:
         </p>
@@ -650,7 +654,7 @@ function RulesTab() {
       </Section>
 
       {/* ── BATTING SCORING ── */}
-      <Section title="Batting Score Breakdown">
+      <Section title="Batting Score Breakdown" rated>
         <h3 className="text-white font-semibold text-sm mb-2">
           1. Wicket-Keeper Score (Max 3 pts)
         </h3>
@@ -711,7 +715,7 @@ function RulesTab() {
       </Section>
 
       {/* ── BOWLING SCORING ── */}
-      <Section title="Bowling Score Breakdown">
+      <Section title="Bowling Score Breakdown" rated>
         <h3 className="text-white font-semibold text-sm mb-2">
           1. Total Overs Score (Max 2 pts)
         </h3>
@@ -782,6 +786,22 @@ function RulesTab() {
         />
       </Section>
 
+      {blind && (
+        <Section title="No-ratings ranking">
+          <Table
+            headers={["Rule", "Value"]}
+            rows={[
+              ["Player info", "Name, role, nationality, set and base price only"],
+              ["Who ranks", "Every owner, after the auction ends and trading is closed"],
+              ["What you rank", "All the other teams, best first (not your own)"],
+              ["Order", "The lowest average place wins; ties go to the team with more 1st places"],
+              ["Changes", "You can change your ranking until the host reveals the results"],
+              ["Reveal", "The host reveals the table; rankings are not shown one by one"],
+            ]}
+          />
+        </Section>
+      )}
+
       {/* ── TRADING ── */}
       <Section title="Trading">
         <Table
@@ -792,13 +812,13 @@ function RulesTab() {
             ["Players", "Any number on each side, at least one each"],
             ["Money", "Purses and player prices do not change"],
             ["Limits", "Both squads must stay within the squad and overseas limits"],
-            ["Ratings", "Can be generated only after trading is closed"],
+            [blind ? "Ranking" : "Ratings", blind ? "Opens after trading is closed" : "Can be generated only after trading is closed"],
           ]}
         />
       </Section>
 
       {/* ── SUPPLEMENTARY SCORES ── */}
-      <Section title="Supplementary Score Formulas">
+      <Section title="Supplementary Score Formulas" rated>
         <div className="space-y-4">
           {[
             {
@@ -895,7 +915,7 @@ function RulesTab() {
       </Section>
 
       {/* ── SQUAD RATING MODE ── */}
-      <Section title="Squad Rating Mode">
+      <Section title="Squad Rating Mode" rated>
         <p className="text-white/60 text-sm mb-4">
           When you click <strong className="text-neon">🛡️ Rate by Squad</strong>, the scoring formula changes to
           reward bench depth over tactical flexibility. The Playing 12 is still selected optimally, but the{" "}
@@ -983,6 +1003,7 @@ function InRoomLayout() {
     }
   }, []);
 
+  const blind = useBlind();
   const myAssignment = user ? teamAssignments?.[user.id] : null;
   const trading = useTrades(room?.code, myAssignment?.teamId);
   // Offers waiting for my answer.
@@ -1079,7 +1100,7 @@ function InRoomLayout() {
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Rankings" ? "" : "hidden"}`}>
-          <RankingPage />
+          {blind ? <BlindRankingPage /> : <RankingPage />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Rules" ? "" : "hidden"}`}>

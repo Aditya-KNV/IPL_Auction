@@ -445,6 +445,8 @@ const startAuction = async (req, res) => {
     session.withdrawnTeams = [];
     session.timerEndsAt = null;
     session.tradingClosed = false;
+    session.blindVotes = {};
+    session.blindResult = null;
     // Offers from an earlier run end here; none can be accepted once it is active.
     await withRoomLock(roomCode, async () => {
       await session.save();

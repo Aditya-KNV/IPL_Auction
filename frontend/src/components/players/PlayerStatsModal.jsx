@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBlind } from '../../hooks/useBlind';
 import { STATUS_COLOR, getDisplayStatus, hasBattingStats, hasBowlingStats } from '../../utils/playerDisplay';
 
 const StatBar = ({ label, value, max = 10, color = 'rgb(var(--neon))' }) => (
@@ -27,6 +28,7 @@ const InfoBox = ({ children }) => (
 // The stats that matter when judging a player. Used by the popup and the
 // auction side panel.
 export function PlayerStatsDetails({ player }) {
+  const blind = useBlind();
   const showBatting = hasBattingStats(player.role);
   const showBowling = hasBowlingStats(player.role);
 
@@ -47,7 +49,7 @@ export function PlayerStatsDetails({ player }) {
       </div>
 
       {/* Batting */}
-      {showBatting && (
+      {!blind && showBatting && (
         <div>
           <SectionTitle color="#3b82f6" className="mb-3">Batting</SectionTitle>
           <div className="space-y-3">
@@ -59,7 +61,7 @@ export function PlayerStatsDetails({ player }) {
       )}
 
       {/* Bowling */}
-      {showBowling && (
+      {!blind && showBowling && (
         <div>
           <SectionTitle color="#ef4444" className="mb-3">Bowling</SectionTitle>
           <div className="space-y-3">
@@ -77,17 +79,17 @@ export function PlayerStatsDetails({ player }) {
       )}
 
       {/* Impact */}
-      <div>
+      {!blind && <div>
         <SectionTitle color="#f59e0b" className="mb-3">Impact</SectionTitle>
         <div className="space-y-3">
           <StatBar label="Match Winner" value={player.role_impact?.match_winner ?? 0} color="#f59e0b" />
           <StatBar label="Clutch"       value={player.role_impact?.clutch       ?? 0} color="#f59e0b" />
           <StatBar label="Consistency"  value={player.role_impact?.consistency  ?? 0} color="#f59e0b" />
         </div>
-      </div>
+      </div>}
 
       {/* Fitness & Tactical */}
-      <div>
+      {!blind && <div>
         <SectionTitle color="rgb(var(--neon))" className="mb-3">Fitness & Tactical</SectionTitle>
         <div className="space-y-3">
           <StatBar label="Stamina"                      value={player.fitness?.stamina ?? 0}     color="rgb(var(--neon))" />
@@ -100,12 +102,13 @@ export function PlayerStatsDetails({ player }) {
             <span className="font-semibold text-white">{player.tactical?.captaincy ?? 0}</span>
           </InfoBox>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
 
 export default function PlayerStatsModal({ player, onClose }) {
+  const blind = useBlind();
   const displayStatus = getDisplayStatus(player);
 
   return (
@@ -121,8 +124,9 @@ export default function PlayerStatsModal({ player, onClose }) {
               <h2 className="text-xl font-black text-white">{player.name}</h2>
             </div>
             <p className="mt-0.5 text-xs text-white/30">
-              {player.nationality} · {player.age} yrs · {player.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed'}
-              {player.bowling_style ? ` · ${player.bowling_style}` : ''}
+              {player.nationality}
+              {!blind && ` · ${player.age} yrs · ${player.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed'}`}
+              {!blind && player.bowling_style ? ` · ${player.bowling_style}` : ''}
               {player.auctionSetName ? ` · ${player.auctionSetName}` : ''}
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">

@@ -1,6 +1,5 @@
 const { createRoom, joinRoom, leaveRoom, leaveRoomExplicit, pickTeam, transferHost, removeAbsentUser, restoreRoom, getRoomBySocket } = require('./roomStore');
 const { createRoomData, ensureRoomData } = require('../services/roomData');
-const { leaveVoice } = require('./chatHandlers');
 const Team = require('../models/Team');
 const AuctionSession = require('../models/AuctionSession');
 
@@ -14,17 +13,18 @@ const registerRoomHandlers = (io, socket) => {
   // ── room:create ────────────────────────────────────────────────────────────
   // Client sends: (no payload needed — user info comes from socket.user)
   // Server emits to caller: room:created  { room }
-  socket.on('room:create', async () => {
+  socket.on('room:create', async (payload) => {
     // If already in a room, leave it first
     const existing = getRoomBySocket(socket.id);
     if (existing) _leave(io, socket);
 
     // Create the room first so we have the code for the scoped session reset
-    const room = createRoom(socket.id, userId, username);
+    const mode = payload?.mode === 'blind' ? 'blind' : 'rated';
+    const room = createRoom(socket.id, userId, username, mode);
     socket.join(room.code);
 
     try {
-      await createRoomData(room.code);
+      await createRoomData(room.code, mode);
       // Persist hostUserId so the room can be restored after a server restart
       await AuctionSession.findOneAndUpdate(
         { roomCode: room.code },
@@ -72,10 +72,10 @@ const registerRoomHandlers = (io, socket) => {
     if (result.error === 'Room not found') {
       try {
         const session = await AuctionSession.findOne({ roomCode })
-          .select('roomHostUserId roomTeamAssignments status')
+          .select('roomHostUserId roomTeamAssignments status ratingMode')
           .lean();
         if (session?.roomHostUserId) {
-          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {});
+          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {}, session.ratingMode);
           result = joinRoom(roomCode, socket.id, userId, username);
         }
       } catch (err) {
@@ -210,14 +210,12 @@ const _unsubscribe = (socket) => {
 };
 
 const _leave = (io, socket) => {
-  leaveVoice(io, socket);
   _unsubscribe(socket);
   const updatedRoom = leaveRoom(socket.id, { onHostTransfer: _onHostTransfer(io) });
   _broadcast(io, socket, updatedRoom);
 };
 
 const _leaveExplicit = (io, socket, options) => {
-  leaveVoice(io, socket);
   _unsubscribe(socket);
   const updatedRoom = leaveRoomExplicit(socket.id, { ...options, onHostTransfer: _onHostTransfer(io) });
   _broadcast(io, socket, updatedRoom);

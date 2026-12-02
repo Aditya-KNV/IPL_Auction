@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatCroreAmount } from '../../utils/currency';
+import { useBlind } from '../../hooks/useBlind';
 
 const ROLE_CONFIG = {
   Batsman:         { label: 'BAT', color: '#3b82f6' },
@@ -24,11 +25,13 @@ const InjuryTag = ({ risk }) => {
   );
 };
 
-export default function PlayerCard({ player, currentBid, highlighted, compact, onViewStats }) {
+export default function PlayerCard({ player, currentBid, highlighted, compact, onViewStats: showStats }) {
+  const blind      = useBlind();
+  const onViewStats = blind ? null : showStats;
   const role       = ROLE_CONFIG[player.role] ?? { label: '?', color: '#6b7280' };
   const isLive     = highlighted && currentBid > 0;
-  const injuryRisk = player.fitness?.injury_risk ?? 0;
-  const captaincy  = player.tactical?.captaincy ?? 0;
+  const injuryRisk = blind ? 0 : (player.fitness?.injury_risk ?? 0);
+  const captaincy  = blind ? 0 : (player.tactical?.captaincy ?? 0);
   const auctionSet = player.auctionSetName;
 
   return (
@@ -109,7 +112,7 @@ export default function PlayerCard({ player, currentBid, highlighted, compact, o
             {player.nationality && (
               <span className="text-[11px] text-white/30">{player.nationality}</span>
             )}
-            {player.age && (
+            {!blind && player.age && (
               <span className="text-[11px] text-white/20">{player.age}y</span>
             )}
             {highlighted && injuryRisk >= 4 && <InjuryTag risk={injuryRisk} />}

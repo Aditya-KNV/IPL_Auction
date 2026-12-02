@@ -98,9 +98,9 @@ export const RoomProvider = ({ children }) => {
   }, [socket, user, state.status]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
-  const createRoom = useCallback(() => {
+  const createRoom = useCallback((mode = 'rated') => {
     dispatch({ type: 'CLEAR_ERROR' });
-    socket?.emit('room:create');
+    socket?.emit('room:create', { mode });
   }, [socket]);
 
   const joinRoom = useCallback((code) => {
