@@ -1,5 +1,5 @@
 import React from 'react';
-import { useBlind } from '../../hooks/useBlind';
+import { useRatingsHidden } from '../../hooks/useRatingsHidden';
 import { hasBattingStats, hasBowlingStats } from '../../utils/playerDisplay';
 
 const BATTING_FIELDS = [
@@ -40,9 +40,9 @@ export const meetsRatingFilters = (player, filters) =>
   });
 
 export default function RatingFilters({ role, mins, onChange }) {
-  const blind = useBlind();
+  const hidden = useRatingsHidden();
   const groups = groupsFor(role);
-  if (blind || !groups.length) return null;
+  if (hidden || !groups.length) return null;
 
   return (
     <div className="w-full flex flex-col gap-2 lg:flex-row lg:gap-6">

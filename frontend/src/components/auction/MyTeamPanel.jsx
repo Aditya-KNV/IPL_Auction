@@ -62,6 +62,11 @@ const PlayerRow = ({ player, onClick }) => {
         <span className="text-sm text-white/70 font-medium truncate">
           {player.name}
           {isOverseasPlayer(player) && <span className="ml-1 text-sky-400">✈</span>}
+          {player.tradedFrom && (
+            <span className="ml-1.5 text-[9px] font-bold text-gold-bright" title={`Traded from ${player.tradedFrom.name}`}>
+              ⇄ {player.tradedFrom.shortName}
+            </span>
+          )}
         </span>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0 ml-2">

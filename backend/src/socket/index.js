@@ -5,11 +5,11 @@ const AuctionSession = require('../models/AuctionSession');
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 const { registerRoomHandlers } = require('./roomHandlers');
-const { registerChatHandlers } = require('./chatHandlers');
 const { getRawRoom, getRawRoomByUserId } = require('./roomStore');
 const acceleratedStore = require('./acceleratedStore');
 const timer = require('./auctionTimer');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
+const { viewPlayers } = require('../utils/playerView');
 const { canTeamBuyPlayer, MAX_OVERSEAS_SQUAD, MAX_OVERSEAS_PLAYING } = require('../utils/teamRules');
 
 let io;
@@ -83,7 +83,6 @@ const initSocket = (server) => {
     console.log(`[socket] ${socket.user.username} connected (${socket.id})`);
 
     registerRoomHandlers(io, socket);
-    registerChatHandlers(io, socket);
 
     socket.on('join:team', (teamId) => socket.join(`team:${teamId}`));
     socket.on('join:auctioneer', () => socket.join('auctioneer'));
@@ -145,9 +144,12 @@ const initSocket = (server) => {
         }
 
         const hasExistingBid = !!currentSession.currentHighestBidder;
-        const minRequired = getMinNextBid(currentSession.currentBid, hasExistingBid);
-        if (normalizedAmount < minRequired) {
-          return reject(`Minimum bid is Rs ${minRequired} Cr`);
+        if (hasExistingBid && String(currentSession.currentHighestBidder) === String(teamId)) {
+          return reject('You already have the highest bid');
+        }
+        const nextBid = getMinNextBid(currentSession.currentBid, hasExistingBid);
+        if (normalizedAmount !== nextBid) {
+          return reject(`The price has moved. The next bid is Rs ${nextBid} Cr`);
         }
 
         // Resolve current player via in-memory cache — only hits DB on first bid per player
@@ -165,9 +167,14 @@ const initSocket = (server) => {
         const timerEndsAt = timer.getExpiresAt(roomCode) ? new Date(timer.getExpiresAt(roomCode)) : null;
 
         const updated = await AuctionSession.findOneAndUpdate(
-          hasExistingBid
-            ? { roomCode, status: 'active', currentPlayer: currentSession.currentPlayer, currentBid: { $lt: normalizedAmount } }
-            : { roomCode, status: 'active', currentPlayer: currentSession.currentPlayer, currentHighestBidder: null },
+          // Only if nobody has bid since the price was read above.
+          {
+            roomCode,
+            status: 'active',
+            currentPlayer: currentSession.currentPlayer,
+            currentBid: currentSession.currentBid,
+            currentHighestBidder: currentSession.currentHighestBidder ?? null,
+          },
           {
             $set: {
               currentBid: normalizedAmount,
@@ -185,7 +192,7 @@ const initSocket = (server) => {
           if (!fresh || fresh.status !== 'active') {
             return reject(fresh?.status === 'paused' ? 'Auction is paused' : 'Auction is not active');
           }
-          return reject(`Bid too low - minimum is Rs ${getMinNextBid(fresh.currentBid)} Cr`);
+          return reject(`The price has moved. The next bid is Rs ${getMinNextBid(fresh.currentBid, true)} Cr`);
         }
 
         // withdrawnTeams was reset to [] in the update above — emit directly
@@ -261,6 +268,23 @@ const initSocket = (server) => {
       }
     });
 
+    // ── settings:update-ratings ──────────────────────────────────────────────
+    // The host decides whether players' ratings are sent to the room.
+    socket.on('settings:update-ratings', async ({ show } = {}) => {
+      try {
+        const rawRoom = getRawRoom(socket.id);
+        if (!rawRoom || rawRoom.hostId !== socket.id) {
+          return socket.emit('room:error', { message: 'Only the host can change settings' });
+        }
+        rawRoom.showRatings = !!show;
+        await AuctionSession.findOneAndUpdate({ roomCode: rawRoom.code }, { $set: { showRatings: !!show } });
+        io.to(rawRoom.code).emit('settings:ratings-updated', { showRatings: !!show });
+      } catch (err) {
+        console.error('[settings:update-ratings] error:', err.message);
+        socket.emit('room:error', { message: 'Failed to change the setting' });
+      }
+    });
+
     // ── accelerated:init ─────────────────────────────────────────────────────
     socket.on('accelerated:init', async ({ maxPicks } = {}) => {
       try {
@@ -279,7 +303,7 @@ const initSocket = (server) => {
         if (result.error) return socket.emit('room:error', { message: result.error });
 
         io.to(roomCode).emit('accelerated:open', {
-          players:          result.players,
+          players:          viewPlayers(result.players, roomCode),
           maxPicks:         max,
           expectedTeamIds:  result.assignedTeamIds,
           submittedTeamIds: [],

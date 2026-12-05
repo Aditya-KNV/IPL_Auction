@@ -79,10 +79,13 @@ const playerSchema = new mongoose.Schema({
     default: 'available',
   },
   team: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', default: null },
+  // The team that gave the player away in the latest trade; null if never traded.
+  tradedFrom: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', default: null },
 
   imageUrl: { type: String, default: '' },
 }, { timestamps: true });
 
 playerSchema.index({ roomCode: 1, status: 1, auctionSetOrder: 1 });
+playerSchema.index({ roomCode: 1, team: 1 });
 
 module.exports = mongoose.model('Player', playerSchema);

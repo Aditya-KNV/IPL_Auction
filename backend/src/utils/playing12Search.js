@@ -239,6 +239,8 @@ const searchChunk = (features, scorer, size, { prefix, start }) => {
 const defaultWorkerCount = () => {
   const configured = Number.parseInt(process.env.RANKING_WORKERS, 10);
   if (configured > 0) return configured;
+  // Render reports the host's cores, not the small share the service gets.
+  if (process.env.RENDER) return 1;
   const cores = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
   return Math.max(1, cores - 1); // leave one core for the web server
 };

@@ -43,6 +43,7 @@ const canTeamBuyPlayer = async (teamId, player, teamDoc = null) => {
 };
 
 module.exports = {
+  STARTING_PURSE: 140, // Crores each team has when a room is created
   MAX_OVERSEAS_PLAYERS: 8,  // legacy alias kept for safety
   MAX_OVERSEAS_SQUAD: 8,    // legacy alias kept for safety
   MAX_OVERSEAS_PLAYING,

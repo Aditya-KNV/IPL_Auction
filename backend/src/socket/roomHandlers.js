@@ -13,18 +13,17 @@ const registerRoomHandlers = (io, socket) => {
   // ── room:create ────────────────────────────────────────────────────────────
   // Client sends: (no payload needed — user info comes from socket.user)
   // Server emits to caller: room:created  { room }
-  socket.on('room:create', async (payload) => {
+  socket.on('room:create', async () => {
     // If already in a room, leave it first
     const existing = getRoomBySocket(socket.id);
     if (existing) _leave(io, socket);
 
     // Create the room first so we have the code for the scoped session reset
-    const mode = payload?.mode === 'blind' ? 'blind' : 'rated';
-    const room = createRoom(socket.id, userId, username, mode);
+    const room = createRoom(socket.id, userId, username);
     socket.join(room.code);
 
     try {
-      await createRoomData(room.code, mode);
+      await createRoomData(room.code);
       // Persist hostUserId so the room can be restored after a server restart
       await AuctionSession.findOneAndUpdate(
         { roomCode: room.code },
@@ -72,10 +71,10 @@ const registerRoomHandlers = (io, socket) => {
     if (result.error === 'Room not found') {
       try {
         const session = await AuctionSession.findOne({ roomCode })
-          .select('roomHostUserId roomTeamAssignments status ratingMode')
+          .select('roomHostUserId roomTeamAssignments status showRatings')
           .lean();
         if (session?.roomHostUserId) {
-          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {}, session.ratingMode);
+          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {}, session.showRatings);
           result = joinRoom(roomCode, socket.id, userId, username);
         }
       } catch (err) {

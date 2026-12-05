@@ -140,8 +140,8 @@ const exchange = async (roomCode, trade) => {
     },
   );
 
-  await Player.updateMany({ roomCode, _id: { $in: offered } }, { $set: { team: to._id } });
-  await Player.updateMany({ roomCode, _id: { $in: requested } }, { $set: { team: from._id } });
+  await Player.updateMany({ roomCode, _id: { $in: offered } }, { $set: { team: to._id, tradedFrom: from._id } });
+  await Player.updateMany({ roomCode, _id: { $in: requested } }, { $set: { team: from._id, tradedFrom: to._id } });
   await Promise.all([swap(from, offered, requested), swap(to, requested, offered)]);
   await AuctionSession.updateOne({ roomCode }, { $set: { latestRankings: null, latestVerdict: null } });
 

@@ -1,6 +1,7 @@
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
+const compression = require('compression');
 const path = require('path');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
@@ -25,6 +26,8 @@ const server = http.createServer(app);
 initSocket(server);
 
 // Middleware
+// Level 1 shrinks the JSON and scripts to a fraction for very little CPU.
+app.use(compression({ level: 1 }));
 app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
 app.use(express.json());
 
@@ -43,6 +46,8 @@ app.use('/api/trades',  require('./routes/trades'));
 // Serve React frontend in production
 if (process.env.NODE_ENV === 'production') {
   const buildPath = path.join(__dirname, '../../frontend/build');
+  // Files under /static have a content hash in their name, so they never change.
+  app.use('/static', express.static(path.join(buildPath, 'static'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(buildPath));
   app.get('*', (req, res) =>
     res.sendFile(path.join(buildPath, 'index.html'))

@@ -3,9 +3,10 @@
 // loaded by seed.js; rooms are copied from them and never change them.
 const AuctionSession = require('../models/AuctionSession');
 const Trade = require('../models/Trade');
-const ChatMessage = require('../models/ChatMessage');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
+const { STAT_FIELDS } = require('../utils/playerView');
+const { STARTING_PURSE } = require('../utils/teamRules');
 const timer = require('../socket/auctionTimer');
 const acceleratedStore = require('../socket/acceleratedStore');
 
@@ -32,17 +33,25 @@ const prepareIndexes = () => {
 
 const withoutIdentity = ({ _id, __v, createdAt, updatedAt, ...doc }) => doc;
 
-// Keeps who the player is; drops every rating and stat (the schema fills in defaults).
-const STAT_FIELDS = ['age', 'batting_style', 'bowling_style', 'batting', 'bowling', 'role_impact', 'fitness', 'tactical'];
-const withoutStats = (doc) => {
-  const copy = { ...doc };
-  STAT_FIELDS.forEach((field) => delete copy[field]);
-  return copy;
+// Rooms once created "without ratings" had their stats removed. Ratings are now
+// only hidden, so copy them back from the templates.
+const restoreStats = async (roomCode) => {
+  const sessions = AuctionSession.collection;
+  if (!await sessions.findOne({ roomCode, ratingMode: 'blind' })) return;
+  const templates = await Player.find({ roomCode: null }).lean();
+  if (templates.length) {
+    await Player.bulkWrite(templates.map((template) => ({
+      updateOne: {
+        filter: { roomCode, name: template.name },
+        update: { $set: Object.fromEntries(STAT_FIELDS.map((field) => [field, template[field]])) },
+      },
+    })));
+  }
+  await sessions.updateOne({ roomCode }, { $unset: { ratingMode: '', blindVotes: '', blindResult: '' } });
 };
 
-const resetSession = async (roomCode, mode) => {
+const resetSession = async (roomCode) => {
   const session = (await AuctionSession.findOne({ roomCode })) ?? new AuctionSession({ roomCode });
-  if (mode) session.ratingMode = mode;
   session.status = 'waiting';
   session.currentPlayer = null;
   session.currentBid = 0;
@@ -52,8 +61,12 @@ const resetSession = async (roomCode, mode) => {
   session.unsoldPlayers = [];
   session.withdrawnTeams = [];
   session.timerEndsAt = null;
-  session.blindVotes = {};
-  session.blindResult = null;
+  session.lineups = {};
+  session.lineupsLocked = false;
+  session.lineupScores = null;
+  session.ownerVotes = {};
+  session.ownerResult = null;
+  session.showRatings = false;
   session.latestRankings = null;
   session.latestVerdict = null;
   session.tradingClosed = false;
@@ -63,7 +76,7 @@ const resetSession = async (roomCode, mode) => {
 };
 
 // Gives the room a brand-new copy of the players and teams and a clean session.
-const copyTemplates = async (roomCode, mode) => {
+const copyTemplates = async (roomCode) => {
   if (!roomCode) throw new Error('roomCode required');
   await prepareIndexes();
 
@@ -75,20 +88,16 @@ const copyTemplates = async (roomCode, mode) => {
     throw new Error('No template players or teams found. Run "npm run seed" first.');
   }
 
-  // A room whose ratings are hidden never holds them: its copy has none.
-  const blind = mode === 'blind';
-
   timer.stop(roomCode);
   acceleratedStore.reset(roomCode);
   await Promise.all([
     Player.deleteMany({ roomCode }),
     Team.deleteMany({ roomCode }),
     Trade.deleteMany({ roomCode }),
-    ChatMessage.deleteMany({ roomCode }),
   ]);
 
   await Player.insertMany(players.map((player) => ({
-    ...(blind ? withoutStats(withoutIdentity(player)) : withoutIdentity(player)),
+    ...withoutIdentity(player),
     roomCode,
     status: 'available',
     soldPrice: null,
@@ -98,13 +107,15 @@ const copyTemplates = async (roomCode, mode) => {
   await Team.insertMany(teams.map((team) => ({
     ...withoutIdentity(team),
     roomCode,
-    remainingPurse: team.purse,
+    // Set here, so a new amount applies without re-seeding the database.
+    purse: STARTING_PURSE,
+    remainingPurse: STARTING_PURSE,
     players: [],
     playing12: [],
     rating: null,
   })));
 
-  return resetSession(roomCode, mode);
+  return resetSession(roomCode);
 };
 
 // One setup at a time per room — two users joining together must not both copy.
@@ -119,7 +130,7 @@ const once = (roomCode, task) => {
 };
 
 // For a newly created room.
-const createRoomData = (roomCode, mode = 'rated') => once(roomCode, () => copyTemplates(roomCode, mode));
+const createRoomData = (roomCode) => once(roomCode, () => copyTemplates(roomCode));
 
 // For an existing room: copies the data only if the room has none yet.
 const ensureRoomData = (roomCode) => once(roomCode, async () => {
@@ -127,10 +138,8 @@ const ensureRoomData = (roomCode) => once(roomCode, async () => {
     Team.exists({ roomCode }),
     Player.exists({ roomCode }),
   ]);
-  if (!team || !player) {
-    const session = await AuctionSession.findOne({ roomCode }).select('ratingMode').lean();
-    await copyTemplates(roomCode, session?.ratingMode);
-  }
+  if (!team || !player) await copyTemplates(roomCode);
+  else await restoreStats(roomCode);
 });
 
 module.exports = { createRoomData, ensureRoomData };
