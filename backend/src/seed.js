@@ -9,6 +9,7 @@ const Team = require("./models/Team");
 const AuctionSession = require("./models/AuctionSession");
 const User = require("./models/User");
 const Trade = require("./models/Trade");
+const { assignSets } = require("./utils/auctionSets");
 
 // ── Teams ─────────────────────────────────────────────────────────────────────
 
@@ -11798,11 +11799,7 @@ const SET_10 = [
 
 // ── Seed function ─────────────────────────────────────────────────────────────
 
-// Marquee sets 1 and 2 are fixed. Everyone else is grouped by role, ranked by
-// an overall score, and split into three tiers so the strongest players come
-// up in the first set of each role. Auction order after the marquee sets:
-//   Batters 1, Bowlers 1, All-Rounders 1, Wicket-Keepers 1, then the same for
-//   tier 2, then tier 3.
+// Marquee sets 1 and 2 are fixed; utils/auctionSets.js groups everyone else.
 const REMAINING_POOL = [
   ...SET_3,
   ...SET_4,
@@ -11814,73 +11811,14 @@ const REMAINING_POOL = [
   ...SET_10,
 ];
 
-const avg = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+const inSet = (players, name, order) =>
+  players.map((player) => ({ ...player, auctionSetName: name, auctionSetOrder: order }));
 
-const battingScore = (p) => {
-  const ph = p.batting.phases;
-  return (
-    0.3 * ph.powerplay.rating + 0.4 * ph.middle.rating + 0.3 * ph.death.rating
-  );
-};
-
-const bowlingScore = (p) => {
-  const ph = p.bowling.phases;
-  return 0.3 * ph.powerplay + 0.4 * ph.middle + 0.3 * ph.death;
-};
-
-const overallScore = (p) => {
-  const impact = avg([
-    p.role_impact.match_winner,
-    p.role_impact.clutch,
-    p.role_impact.consistency,
-  ]);
-  let skill;
-  if (p.role === "Bowler") skill = bowlingScore(p);
-  else if (p.role === "All-Rounder")
-    skill = (battingScore(p) + bowlingScore(p)) / 2;
-  else skill = battingScore(p);
-  return 0.6 * skill + 0.4 * impact + 0.05 * p.basePrice;
-};
-
-// Rank within a role (best first) and cut into 3 near-equal tiers.
-const tiersByRole = (role) => {
-  const ranked = REMAINING_POOL.filter((p) => p.role === role).sort(
-    (a, b) => overallScore(b) - overallScore(a),
-  );
-  const size = Math.ceil(ranked.length / 3);
-  return [
-    ranked.slice(0, size),
-    ranked.slice(size, size * 2),
-    ranked.slice(size * 2),
-  ];
-};
-
-const ROLE_GROUPS = [
-  { label: "Batters", tiers: tiersByRole("Batsman") },
-  { label: "Bowlers", tiers: tiersByRole("Bowler") },
-  { label: "All-Rounders", tiers: tiersByRole("All-Rounder") },
-  { label: "Wicket-Keepers", tiers: tiersByRole("Wicket-Keeper") },
-];
-
-const PLAYER_SETS = [
-  { name: "Marquee Set 1", order: 1, players: MARQUEE_SET_1 },
-  { name: "Marquee Set 2", order: 2, players: MARQUEE_SET_2 },
-  ...[0, 1, 2].flatMap((tier) =>
-    ROLE_GROUPS.map(({ label, tiers }, i) => ({
-      name: `${label} ${tier + 1}`,
-      order: 3 + tier * ROLE_GROUPS.length + i,
-      players: tiers[tier],
-    })),
-  ),
-];
-
-const PLAYERS = PLAYER_SETS.flatMap(({ name, order, players }) =>
-  players.map((player) => ({
-    ...player,
-    auctionSetName: name,
-    auctionSetOrder: order,
-  })),
-);
+const PLAYERS = assignSets([
+  ...inSet(MARQUEE_SET_1, "Marquee Set 1", 1),
+  ...inSet(MARQUEE_SET_2, "Marquee Set 2", 2),
+  ...REMAINING_POOL,
+]);
 
 async function seed() {
   await mongoose.connect(process.env.MONGO_URI);

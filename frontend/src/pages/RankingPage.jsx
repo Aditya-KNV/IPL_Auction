@@ -5,19 +5,21 @@ import { useRoom } from '../context/RoomContext';
 import { useAuth } from '../context/AuthContext';
 import { useMyTeam } from '../hooks/useMyTeam';
 import { useTrades } from '../hooks/useTrades';
+import { TABLE_HEAD } from '../components/common/PageBand';
+import { PANEL_TEAMS } from '../components/auth/panelTeams';
+import { calm } from '../utils/teamColors';
 import PlayerStatsModal from '../components/players/PlayerStatsModal';
 import LineupGrid from '../components/teams/LineupGrid';
 
 
-const MEDAL = ['🥇', '🥈', '🥉'];
 
 // ── Explanation helpers ───────────────────────────────────────────────────────
 
 const explainWicketKeeper = (score) => {
   if (score === 3) return 'Two or more keepers — excellent backup if one gets injured.';
-  if (score === 2.5) return 'One keeper with low injury risk — reliable but no real backup.';
-  if (score >= 2) return 'One keeper — squad has no backup if they get injured.';
-  return 'No wicket keeper — a critical structural gap.';
+  if (score >= 2) return 'One keeper with low injury risk — reliable but no real backup.';
+  if (score >= 1) return 'One keeper with high injury risk and no backup.';
+  return 'No wicket keeper — a critical structural gap, scored −5.';
 };
 
 const explainBalance = (score) => {
@@ -152,7 +154,7 @@ const SCHEMA_SECTIONS = [
     title: 'Batting — 40 pts',
     color: 'text-blue-400',
     rows: [
-      { label: 'Wicket Keeper', max: 3, desc: '2+ keepers = 3 · 1 fit keeper (injury risk ≤ 3) = 2.5 · 1 keeper = 2 · none = 0' },
+      { label: 'Wicket Keeper', max: 3, desc: '2+ keepers = 3 · 1 keeper with low injury risk (≤ 3) = 2 · 1 keeper with high injury risk (over 3) = 1 · none = −5' },
       { label: 'Left/Right Balance', max: 3, desc: '3 × (min(left, right) / max(left, right))' },
       {
         label: 'Position Fit', max: 33, desc:
@@ -247,12 +249,12 @@ const InfoModal = ({ onClose, mode }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
       <div
-        className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.08] bg-obsidian p-6 shadow-2xl custom-scrollbar"
+        className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto border-2 border-white bg-obsidian p-6 custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-black text-neon">Rating Schema</h2>
+            <h2 className="section-title">Rating Schema</h2>
             <p className="mt-0.5 text-xs text-white/30">
               {mode === 'squad' ? 'Squad mode — bench strength replaces tactical' : 'Playing 12 mode — how each team\'s score out of 100 is calculated'}
             </p>
@@ -331,7 +333,7 @@ const BenchStrengthPanel = ({ benchStrength }) => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-sm text-white/70 font-semibold">Bench Strength</span>
-            <span className="rounded-full bg-neon/10 border border-neon/20 px-2 py-0.5 text-[10px] font-bold text-neon">
+            <span className="rounded-full bg-neon/10 border border-neon/20 px-2 py-0.5 text-[12px] font-bold text-neon">
               All clear
             </span>
           </div>
@@ -350,7 +352,7 @@ const BenchStrengthPanel = ({ benchStrength }) => {
       <div className="flex items-center justify-between px-3 py-2.5 bg-surface/60 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-white/70">Bench Strength</span>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+          <span className={`rounded-full px-2 py-0.5 text-[12px] font-bold ${
             backed === total ? 'bg-neon/10 border border-neon/20 text-neon' :
             backed > 0      ? 'bg-amber-500/15 text-amber-400' :
                               'bg-bid-red/15 text-bid-red'
@@ -365,7 +367,7 @@ const BenchStrengthPanel = ({ benchStrength }) => {
 
       {/* Subheading */}
       <div className="px-3 pt-2.5 pb-1">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-white/25">
+        <p className="text-[12px] font-bold uppercase tracking-wider text-white/25">
           Injury-risk players in playing 12 (risk &gt; 4)
         </p>
       </div>
@@ -380,18 +382,18 @@ const BenchStrengthPanel = ({ benchStrength }) => {
           >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`flex-shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold ${
+                <span className={`flex-shrink-0 rounded border px-1.5 py-0.5 text-[12px] font-bold ${
                   ROLE_BADGE[d.role] ?? 'text-white/40 bg-white/[0.05] border-white/10'
                 }`}>
                   {d.role === 'Wicket-Keeper' ? 'WK' : d.role === 'All-Rounder' ? 'AR'
                     : d.role === 'Batsman' ? 'BAT' : 'BWL'}
                 </span>
                 <span className="text-xs font-semibold text-white truncate">{d.name}</span>
-                <span className="flex-shrink-0 text-[10px] text-white/30">
+                <span className="flex-shrink-0 text-[12px] text-white/30">
                   {d.nationality}{d.bowling_style ? ` · ${d.bowling_style}` : ''}
                 </span>
               </div>
-              <span className={`flex-shrink-0 text-[10px] font-bold rounded px-1.5 py-0.5 ${
+              <span className={`flex-shrink-0 text-[12px] font-bold rounded px-1.5 py-0.5 ${
                 d.hasBackup ? 'bg-neon/10 text-neon' : 'bg-bid-red/15 text-bid-red'
               }`}>
                 Risk {d.injuryRisk}/10
@@ -399,9 +401,9 @@ const BenchStrengthPanel = ({ benchStrength }) => {
             </div>
 
             <div className="mt-1.5 flex items-center gap-1.5">
-              <span className="text-[10px] text-white/30 font-semibold uppercase tracking-wide">Backup:</span>
+              <span className="text-[12px] text-white/30 font-semibold uppercase tracking-wide">Backup:</span>
               {d.hasBackup ? (
-                <span className="flex items-center gap-1 text-[10px]">
+                <span className="flex items-center gap-1 text-[12px]">
                   <span className={`rounded border px-1 py-0.5 font-bold ${
                     ROLE_BADGE[d.backupRole] ?? 'text-white/40 bg-white/[0.05] border-white/10'
                   }`}>
@@ -413,13 +415,13 @@ const BenchStrengthPanel = ({ benchStrength }) => {
                   <span className="text-white/20">(on bench)</span>
                 </span>
               ) : (
-                <span className="text-[10px] font-bold text-bid-red">No Backup — not covered</span>
+                <span className="text-[12px] font-bold text-bid-red">No Backup — not covered</span>
               )}
             </div>
           </div>
         ))}
 
-        <p className="text-[10px] text-white/20 pt-0.5">{explainBenchStrength(score)}</p>
+        <p className="text-[12px] text-white/20 pt-0.5">{explainBenchStrength(score)}</p>
       </div>
     </div>
   );
@@ -459,7 +461,7 @@ const Playing12 = ({ players }) => {
     }
   };
 
-  if (!players?.length) return <p className="text-xs text-white/30">No squad data available.</p>;
+  if (!players?.length) return <p className="text-base text-white/60">No squad data available.</p>;
 
   const byPosition = {};
   players.forEach((p) => { if (p.battingPosition) byPosition[p.battingPosition] = p; });
@@ -469,7 +471,7 @@ const Playing12 = ({ players }) => {
       {selectedPlayer && (
         <PlayerStatsModal player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
       )}
-      <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-2 md:grid-flow-col md:grid-cols-2 md:grid-rows-6">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((pos) => {
           const p = byPosition[pos];
           const posLabel = POSITION_LABEL(pos);
@@ -478,12 +480,12 @@ const Playing12 = ({ players }) => {
             return (
               <div key={pos}
                 className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.06] px-2.5 py-2 opacity-30">
-                <div className="w-6 flex-shrink-0 text-center text-xs font-black tabular-nums text-neon">{pos}</div>
+                <div className="w-8 flex-shrink-0 text-center text-lg font-black tabular-nums text-neon">{pos}</div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-white/20">— Empty —</p>
-                  {posLabel && <p className="truncate text-[10px] text-white/15">{posLabel}</p>}
+                  <p className="truncate text-lg font-semibold text-white/20">— Empty —</p>
+                  {posLabel && <p className="truncate text-sm text-white/15">{posLabel}</p>}
                 </div>
-                <span className="flex-shrink-0 rounded border border-white/[0.06] bg-surface px-1.5 py-0.5 text-[9px] font-bold text-white/15">—</span>
+                <span className="flex-shrink-0 rounded border border-white/[0.06] bg-surface px-2 py-0.5 text-base font-bold text-white/15">—</span>
               </div>
             );
           }
@@ -494,15 +496,15 @@ const Playing12 = ({ players }) => {
               onClick={() => openStats(String(p._id))}
               className={`flex items-center gap-2 rounded-lg border border-white/[0.06] bg-obsidian/60 px-2.5 py-2 cursor-pointer transition hover:bg-white/[0.04] ${isLoading ? 'opacity-60' : ''}`}
             >
-              <div className="w-6 flex-shrink-0 text-center text-xs font-black tabular-nums text-neon">{pos}</div>
+              <div className="w-8 flex-shrink-0 text-center text-lg font-black tabular-nums text-neon">{pos}</div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-white">{p.name}</p>
-                <p className="truncate text-[10px] text-white/30">
+                <p className="truncate text-xl font-semibold text-white">{p.name}</p>
+                <p className="truncate text-sm text-white/60">
                   {p.nationality} · {p.batting_style === 'left-handed' ? 'LHB' : 'RHB'}
-                  {posLabel && <span className="ml-1 text-white/20">· {posLabel}</span>}
+                  {posLabel && <span className="ml-1">· {posLabel}</span>}
                 </p>
               </div>
-              <span className="flex-shrink-0 rounded border border-white/[0.08] bg-surface-2 px-1.5 py-0.5 text-[9px] font-bold text-white/50">
+              <span className="flex-shrink-0 rounded border border-white/[0.08] bg-surface-2 px-2 py-0.5 text-base font-bold text-white/70">
                 {p.role === 'Wicket-Keeper' ? 'WK' : p.role === 'All-Rounder' ? 'AR' : p.role === 'Batsman' ? 'BAT' : 'BWL'}
               </span>
               {isLoading && (
@@ -519,12 +521,24 @@ const Playing12 = ({ players }) => {
   );
 };
 
+const teamColour = (code) => calm(PANEL_TEAMS.find((t) => t.code === code)?.colour) || '#55534e';
+
 // ── Team card ─────────────────────────────────────────────────────────────────
 
-const TeamCard = ({ entry, mode }) => {
+// The scores as a table: a dark heading, then one row per team.
+export const ScoreTable = ({ children }) => (
+  <div className="panel">
+    <div className="flex justify-between px-4 py-2.5 text-xs font-bold" style={TABLE_HEAD}>
+      <span>Position and team</span><span>Score</span>
+    </div>
+    {children}
+  </div>
+);
+
+// Also used for the machine's scores of hand-picked line-ups.
+export const TeamCard = ({ entry, mode }) => {
   const [expanded, setExpanded] = useState(false);
-  const [tab, setTab] = useState('scores');
-  const medal = MEDAL[entry.rank - 1] ?? `#${entry.rank}`;
+  const [tab, setTab] = useState('scores');
 
   const isSquad = mode === 'squad';
   const playing12Breakdown = entry.breakdown ?? null;
@@ -535,14 +549,16 @@ const TeamCard = ({ entry, mode }) => {
   const hasData = b != null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-surface/70">
-      <button className="w-full p-5 text-left" onClick={() => setExpanded((v) => !v)}>
+    <div className="overflow-hidden border-b border-white/[0.16] last:border-b-0"
+      style={{ borderLeft: `8px solid ${teamColour(entry.teamShortName)}` }}>
+      <button className="w-full px-4 py-3 text-left hover:bg-white/[0.06]" onClick={() => setExpanded((v) => !v)}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-2xl leading-none">{medal}</span>
+            <span className="font-bebas w-8 text-4xl leading-none text-white">{entry.rank}</span>
             <div>
-              <p className="text-lg font-black text-white">{entry.teamName}</p>
-              <p className="font-mono text-xs text-white/30">{entry.teamShortName}</p>
+              <p className="font-bebas text-[26px] uppercase leading-tight text-white">{entry.teamName}</p>
+              <p className="text-xs font-bold text-white/50">{entry.teamShortName}</p>
+              {entry.note && <p className="mt-0.5 text-xs text-white/50">{entry.note}</p>}
             </div>
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">
@@ -561,7 +577,7 @@ const TeamCard = ({ entry, mode }) => {
           {!hasData ? (
             <div className="px-5 py-8 text-center">
               <p className="text-sm text-white/30">
-                Click <span className="font-semibold text-white/60">{isSquad ? '🛡️ Rate by Squad' : '🏏 Rate by Playing 12'}</span> above to generate this view.
+                Click <span className="font-semibold text-white/60">{isSquad ? 'Rate by Squad' : 'Rate by Playing 12'}</span> above to generate this view.
               </p>
             </div>
           ) : (
@@ -570,8 +586,8 @@ const TeamCard = ({ entry, mode }) => {
           <div className="flex border-b border-white/[0.06]">
             {['scores', 'playing12'].map((t) => (
               <button key={t} onClick={() => setTab(t)}
-                className={`px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition ${
-                  tab === t ? 'border-b-2 border-neon text-neon' : 'text-white/30 hover:text-white/60'
+                className={`px-5 py-3 text-base font-bold uppercase tracking-wider transition ${
+                  tab === t ? 'border-b-2 border-neon text-neon' : 'text-white/60 hover:text-white'
                 }`}>
                 {t === 'scores' ? 'Score Breakdown' : 'Playing 12'}
               </button>
@@ -636,7 +652,7 @@ const TeamCard = ({ entry, mode }) => {
                   {/* Batting order assignment for cross-checking */}
                   {b.batting.battingOrder?.length > 0 && (
                     <div className="mt-3">
-                      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/25">Batting Order Assignment</p>
+                      <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wider text-white/25">Batting Order Assignment</p>
                       <div className="rounded-lg border border-white/[0.06] bg-obsidian/60 px-3 py-2 space-y-1">
                         {Array.from({ length: 12 }, (_, i) => i + 1).map((pos) => {
                           const entry = b.batting.battingOrder.find((e) => e.position === pos);
@@ -653,7 +669,7 @@ const TeamCard = ({ entry, mode }) => {
                                 <span className="text-white/70 font-medium">{entry.name}</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="tabular-nums text-[10px] text-white/30">
+                                <span className="tabular-nums text-[12px] text-white/30">
                                   {entry.contribution != null ? entry.contribution.toFixed(2) : '—'}
                                   <span className="text-white/15">/{entry.slotMax != null ? entry.slotMax.toFixed(2) : '—'}</span>
                                 </span>
@@ -661,7 +677,7 @@ const TeamCard = ({ entry, mode }) => {
                             </div>
                           );
                         })}
-                        <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] pt-1.5 text-[10px]">
+                        <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] pt-1.5 text-[12px]">
                           <span className="text-white/25 font-semibold uppercase tracking-wider">Total Batting Order</span>
                           <span className="tabular-nums font-black text-blue-400">
                             {battingOrderTotal(b)}<span className="text-white/20 font-normal">/34</span>
@@ -687,7 +703,7 @@ const TeamCard = ({ entry, mode }) => {
                   {/* Phase assignment breakdown for cross-checking */}
                   {b.bowling.phaseAssignments && (
                     <div className="mt-3 space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/25">Phase Assignments (top 4 per phase)</p>
+                      <p className="text-[12px] font-bold uppercase tracking-wider text-white/25">Phase Assignments (top 4 per phase)</p>
                       {[
                         { key: 'powerplay', label: 'Powerplay' },
                         { key: 'middle',    label: 'Middle' },
@@ -697,12 +713,12 @@ const TeamCard = ({ entry, mode }) => {
                         if (!bowlers.length) return null;
                         return (
                           <div key={key} className="rounded-lg border border-white/[0.06] bg-obsidian/60 px-3 py-2">
-                            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-bid-red">{label}</p>
+                            <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wider text-bid-red">{label}</p>
                             <div className="space-y-1">
                               {bowlers.map((b) => (
                                 <div key={b.name} className="flex items-center justify-between text-xs">
                                   <span className="text-white/70 font-medium">{b.name}</span>
-                                  <span className="tabular-nums text-[10px] text-white/30">{b.rating ?? b.base}</span>
+                                  <span className="tabular-nums text-[12px] text-white/30">{b.rating ?? b.base}</span>
                                 </div>
                               ))}
                             </div>
@@ -1201,17 +1217,11 @@ export default function RankingPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl p-3 md:p-6">
+    <div>
       {showInfo && <InfoModal onClose={() => setShowInfo(false)} mode={mode} />}
 
-      <div className="mb-4 md:mb-6 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[3px] text-white/25 mb-1">Analysis</p>
-          <h1 className="font-bebas text-4xl tracking-wider text-white">Team Rankings</h1>
-          <p className="mt-1 text-sm text-white/30">
-            Deterministic scoring based on squad composition and role balance
-          </p>
-        </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-lg text-white/70">Deterministic scoring based on squad composition and role balance</p>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {hasRankings && (() => {
             const hasP12   = data.rankings.some((r) => r.breakdown != null);
@@ -1226,15 +1236,15 @@ export default function RankingPage() {
               return (
                 <div className="flex gap-1.5">
                   <button onClick={() => handleDownload('playing12')} title="Download Playing 12 report"
-                    className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-white/50 transition hover:border-neon/40 hover:text-neon">
+                    className="flex items-center gap-1 border-2 border-white bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-white/50 transition hover:border-neon/40 hover:text-neon">
                     {dlIcon} P12
                   </button>
                   <button onClick={() => handleDownload('squad')} title="Download Squad report"
-                    className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-white/50 transition hover:border-sky-400/50 hover:text-sky-400">
+                    className="flex items-center gap-1 border-2 border-white bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-white/50 transition hover:border-sky-400/50 hover:text-sky-400">
                     {dlIcon} Squad
                   </button>
                   <button onClick={() => handleDownload('both')} title="Download combined P12 + Squad report"
-                    className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-white/50 transition hover:border-purple-400/50 hover:text-purple-400">
+                    className="flex items-center gap-1 border-2 border-white bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-white/50 transition hover:border-purple-400/50 hover:text-purple-400">
                     {dlIcon} Both
                   </button>
                 </div>
@@ -1242,13 +1252,13 @@ export default function RankingPage() {
             }
             return (
               <button onClick={() => handleDownload(hasSquad ? 'squad' : 'playing12')} title="Download ratings report"
-                className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-surface-2 px-3 py-1.5 text-xs font-semibold text-white/50 transition hover:border-neon/40 hover:text-neon">
+                className="flex items-center gap-1.5 border-2 border-white bg-surface px-3 py-1.5 text-xs font-semibold text-white/50 transition hover:border-neon/40 hover:text-neon">
                 {dlIcon} Download Report
               </button>
             );
           })()}
           <button onClick={() => setShowInfo(true)} title="How are teams rated?"
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-surface-2 text-white/30 transition hover:border-neon/40 hover:text-neon">
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center border-2 border-white bg-surface text-white transition hover:border-neon/40 hover:text-neon">
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z" />
@@ -1263,9 +1273,9 @@ export default function RankingPage() {
         const hasSquad = data.rankings.some((r) => r.squadBreakdown != null);
         if (!hasP12 && !hasSquad) return null;
         return (
-          <div className="mb-5 flex gap-2 rounded-xl border border-white/[0.06] bg-surface/60 p-1">
+          <div className="seg mb-5 max-w-md">
             <button id="mode-playing12" disabled={!hasP12} onClick={() => setMode('playing12')}
-              title={hasP12 ? undefined : 'Click "🏏 Rate by Playing 12" to generate'}
+              title={hasP12 ? undefined : 'Click "Rate by Playing 12" to generate'}
               className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 !hasP12
                   ? 'cursor-not-allowed opacity-30 text-white/20'
@@ -1273,10 +1283,10 @@ export default function RankingPage() {
                     ? 'bg-neon text-black shadow'
                     : 'text-white/40 hover:text-white'
               }`}>
-              🏏 Playing 12{!hasP12 && <span className="ml-1 text-[9px] font-normal">(not generated)</span>}
+              Playing 12{!hasP12 && <span className="ml-1 text-[12px] font-normal">(not generated)</span>}
             </button>
             <button id="mode-squad" disabled={!hasSquad} onClick={() => setMode('squad')}
-              title={hasSquad ? undefined : 'Click "🛡️ Rate by Squad" to generate'}
+              title={hasSquad ? undefined : 'Click "Rate by Squad" to generate'}
               className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 !hasSquad
                   ? 'cursor-not-allowed opacity-30 text-white/20'
@@ -1284,22 +1294,22 @@ export default function RankingPage() {
                     ? 'bg-neon text-black shadow'
                     : 'text-white/40 hover:text-white'
               }`}>
-              🛡️ Squad{!hasSquad && <span className="ml-1 text-[9px] font-normal">(not generated)</span>}
+              Squad{!hasSquad && <span className="ml-1 text-[12px] font-normal">(not generated)</span>}
             </button>
           </div>
         );
       })()}
 
       {amHost && !ratingUnlocked && (
-        <p className="mb-2 text-center text-xs text-white/40">
+        <p className="mb-3 text-base text-white/70">
           {auctionEnded
-            ? 'Rating unlocks once you close trading (Teams tab → Trades).'
+            ? 'Rating unlocks once you close trading (Trades tab).'
             : 'Rating unlocks once the auction has ended and trading is closed.'}
         </p>
       )}
 
       {amHost && (
-        <div className="mb-6 flex flex-col sm:flex-row gap-2 sm:gap-3">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
           <button onClick={() => handleGenerate('playing12')} disabled={!ratingUnlocked || loadingP12 || loadingSquad}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
             {loadingP12 ? (
@@ -1315,13 +1325,13 @@ export default function RankingPage() {
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
-                🏏 Rate by Playing 12
+                Rate by Playing 12
               </>
             )}
           </button>
 
           <button onClick={() => handleGenerate('squad')} disabled={!ratingUnlocked || loadingP12 || loadingSquad}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-surface-2 py-3 text-sm font-bold text-white/60 transition hover:border-neon/40 hover:text-neon disabled:cursor-not-allowed disabled:opacity-50">
+            className="flex flex-1 items-center justify-center gap-2 border-2 border-white bg-surface py-3 text-sm font-bold text-white/60 transition hover:border-neon/40 hover:text-neon disabled:cursor-not-allowed disabled:opacity-50">
             {loadingSquad ? (
               <>
                 <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -1336,7 +1346,7 @@ export default function RankingPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                🛡️ Rate by Squad
+                Rate by Squad
               </>
             )}
           </button>
@@ -1350,7 +1360,7 @@ export default function RankingPage() {
       )}
 
       {data && data.rankings?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.06] bg-surface/50 p-12 text-center">
+        <div className="flex flex-col items-center justify-center border-2 border-dashed border-white/[0.2] p-12 text-center">
           <svg className="mb-4 h-12 w-12 text-white/10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1}
               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -1360,19 +1370,19 @@ export default function RankingPage() {
         </div>
       ) : data && data.rankings?.length > 0 ? (
         <>
-          <div className="mb-5 rounded-2xl border border-white/[0.06] bg-surface-2 p-5">
+          <div className="panel mb-5 p-5">
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-neon">Ranking Verdict</p>
-            <p className="text-sm leading-relaxed text-white/70">{data.verdict}</p>
+            <p className="text-lg leading-relaxed text-white/80">{data.verdict}</p>
           </div>
 
           {/* Every team's best 12 in one view; the full breakdowns follow. */}
-          <div className="mb-5 lg:relative lg:left-1/2 lg:w-[min(96vw,80rem)] lg:-translate-x-1/2">
-            <p className="mb-2 text-[10px] font-black uppercase tracking-[3px] text-white/30">All teams · best 12</p>
+          <div className="mb-5">
+            <p className="section-title mb-2">All teams · best 12</p>
             <LineupGrid myTeamId={myTeam?._id} cards={bestTwelves(data.rankings, mode, allTeams, teamAssignments)} />
           </div>
 
           {/* Sorted by the active mode's score */}
-          <div className="space-y-3">
+          <ScoreTable>
             {[...data.rankings]
               .sort((a, b) =>
                 mode === 'squad'
@@ -1386,7 +1396,7 @@ export default function RankingPage() {
               .map((entry) => (
                 <TeamCard key={`${entry.teamShortName}-${mode}`} entry={entry} mode={mode} />
               ))}
-          </div>
+          </ScoreTable>
         </>
       ) : null}
     </div>

@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { getSession, startAuction, pauseAuction, resumeAuction, endAuction } = require('../controllers/auctionController');
+const { getSession, startAuction, pauseAuction, resumeAuction, endAuction, getHistory } = require('../controllers/auctionController');
 const { protect } = require('../middleware/auth');
 const { getRawRoomByCode } = require('../socket/roomStore');
 
@@ -14,6 +14,7 @@ const hostOnly = (req, res, next) => {
 };
 
 router.get('/session',  protect, getSession);
+router.get('/history',  protect, getHistory);
 router.post('/start',   protect, hostOnly, startAuction);
 router.post('/pause',   protect, hostOnly, pauseAuction);
 router.post('/resume',  protect, hostOnly, resumeAuction);

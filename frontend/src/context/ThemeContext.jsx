@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'theme';
+const STORAGE_KEY = 'saleroom-theme';
 
 const getInitialTheme = () => {
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return stored === 'dark' ? 'dark' : 'light';
 };
 
 export const ThemeProvider = ({ children }) => {

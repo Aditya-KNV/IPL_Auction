@@ -12,11 +12,11 @@ export default function ConfirmDialog({
   // (e.g. the auction status strip) creates a new containing block for `fixed`
   // descendants, which would otherwise confine this overlay to that ancestor's box.
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
          onClick={onCancel}>
-      <div className="bg-surface border border-white/[0.08] rounded-2xl w-full max-w-sm shadow-2xl p-6"
+      <div className="panel w-full max-w-sm p-6"
            onClick={(e) => e.stopPropagation()}>
-        <h3 className="text-white font-bold text-base">{title}</h3>
+        <h3 className="section-title">{title}</h3>
         {message && <p className="text-white/50 text-sm mt-2 leading-relaxed">{message}</p>}
 
         <div className="flex gap-2 mt-6">

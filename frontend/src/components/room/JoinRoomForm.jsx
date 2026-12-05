@@ -27,10 +27,9 @@ export default function JoinRoomForm() {
   };
 
   return (
-    <div className="border border-white/[0.08] bg-surface rounded-2xl p-6 flex flex-col gap-4">
+    <div className="panel p-5 flex flex-col gap-4">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[2px] text-white/25 mb-1">Join</p>
-        <h2 className="text-xl font-black text-white">Enter a Room</h2>
+        <h2 className="section-title">Enter a Room</h2>
         <p className="text-white/40 text-sm mt-1">Enter the 6-character code shared by the host.</p>
       </div>
 
@@ -40,7 +39,7 @@ export default function JoinRoomForm() {
           onChange={e => { setCode(e.target.value.toUpperCase()); setError(''); }}
           maxLength={6}
           placeholder="e.g. AB3X7K"
-          className="w-full bg-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-white text-lg
+          className="w-full bg-surface-2 border-2 border-white px-4 py-3 text-white text-lg
                      font-mono tracking-widest placeholder-white/20 text-center uppercase
                      focus:outline-none focus:border-neon/50 transition"
         />
@@ -49,9 +48,9 @@ export default function JoinRoomForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full border border-white/[0.1] bg-surface-2 text-white font-bold py-3 rounded-xl transition
+          className="w-full border-2 border-white text-white font-bold py-3 transition
                      flex items-center justify-center gap-2
-                     hover:border-neon/40 hover:text-neon
+                     hover:bg-white/[0.06]
                      disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading && (

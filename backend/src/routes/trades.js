@@ -67,7 +67,13 @@ router.post('/:id/:action(accept|reject|cancel)', protect, inRoom(async (req, re
   await trades.respondToTrade({ roomCode, tradeId, teamId, action });
   announce(roomCode);
   // A trade clears saved ratings.
-  if (action === 'accept') announce(roomCode, 'auction:rankings-updated');
+  if (action === 'accept') {
+    announce(roomCode, 'auction:rankings-updated');
+    // The trade is saved by now, so a failure to describe it only loses the pop-up.
+    trades.describeTrade(tradeId)
+      .then((summary) => getIO().to(roomCode).emit('trade:completed', summary))
+      .catch((err) => console.error('[trades]', err.message));
+  }
   res.json({ message: 'Done' });
 }));
 

@@ -11,10 +11,22 @@ const liftedForeground = (floor) => ({ opacityValue }) => (
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
+    // Square corners throughout; only dots and avatars stay round.
+    borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '9999px' },
     extend: {
+      // One step larger than Tailwind's defaults, for easier reading.
+      fontSize: {
+        xs:    ['0.875rem', '1.25rem'],
+        sm:    ['1rem',     '1.45rem'],
+        base:  ['1.125rem', '1.65rem'],
+        lg:    ['1.25rem',  '1.75rem'],
+        xl:    ['1.4rem',   '1.85rem'],
+        '2xl': ['1.65rem',  '2.1rem'],
+      },
       fontFamily: {
-        bebas: ['"Bebas Neue"', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        sans:  ['Saira', 'system-ui', 'sans-serif'],
+        bebas: ['Saira', 'sans-serif'],
+        inter: ['Saira', 'sans-serif'],
       },
       colors: {
         // legacy (kept for backward compat)
@@ -85,7 +97,7 @@ module.exports = {
         unsoldPop:     { '0%':{ transform:'scale(.4)',opacity:'0' }, '100%':{ transform:'scale(1)',opacity:'1' } },
         tickerScroll:  { '0%':{ transform:'translateX(0)' }, '100%':{ transform:'translateX(-50%)' } },
         liveBlink:     { '0%,100%':{ opacity:'1',transform:'scale(1)' }, '50%':{ opacity:'.45',transform:'scale(.75)' } },
-        hammerBob:     { '0%,100%':{ transform:'rotate(-18deg)' }, '50%':{ transform:'rotate(10deg)' } },
+        hammerBob:     { '0%,40%,100%':{ transform:'rotate(26deg)' }, '55%,75%':{ transform:'rotate(-14deg)' }, '65%':{ transform:'rotate(-4deg)' } },
       },
     },
   },

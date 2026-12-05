@@ -168,6 +168,22 @@ const closeTrading = (roomCode) =>
     await cancelPending(roomCode);
   });
 
+// What everyone in the room is told about a completed trade.
+const describeTrade = async (tradeId) => {
+  const trade = await Trade.findById(tradeId)
+    .populate('fromTeam toTeam', 'name shortName color')
+    .populate('offered requested', 'name')
+    .lean();
+  const team = ({ name, shortName, color }) => ({ name, shortName, color });
+  return {
+    id: String(trade._id),
+    from: team(trade.fromTeam),
+    to: team(trade.toTeam),
+    offered: trade.offered.map((player) => player.name),
+    requested: trade.requested.map((player) => player.name),
+  };
+};
+
 // Completed trades are public to the room; other offers only to the two teams.
 const listTrades = (roomCode, teamId) => {
   const visible = [{ status: 'accepted' }];
@@ -183,6 +199,7 @@ module.exports = {
   TradeError,
   cancelPending,
   closeTrading,
+  describeTrade,
   getTradingState,
   listTrades,
   proposeTrade,

@@ -31,10 +31,10 @@ const topMetric = (entry) => {
 
 const explainBatting = (b) => {
   const parts = [];
-  // wicketKeeperScore returns 3 (2+ keepers), 2.5 (1 fit keeper), 2 (1 keeper), 0 (none)
+  // wicketKeeperScore returns 3 (2+ keepers), 2 (1 fit keeper), 1 (1 injury-prone keeper), -5 (none)
   if (b.wicketKeeper >= 3) parts.push('two or more keepers (full backup)');
-  else if (b.wicketKeeper >= 2.5) parts.push('one fit keeper (low injury risk)');
-  else if (b.wicketKeeper >= 2) parts.push('one keeper (no backup)');
+  else if (b.wicketKeeper >= 2) parts.push('one fit keeper (low injury risk)');
+  else if (b.wicketKeeper >= 1) parts.push('one keeper with high injury risk (no backup)');
   else parts.push('no wicket keeper (critical gap)');
 
   // battingBalanceScore max is 3
@@ -134,6 +134,8 @@ const annotateWithBattingOrder = (squad, breakdown) => {
       return a.battingPosition - b.battingPosition;
     });
 };
+
+exports.annotateWithBattingOrder = annotateWithBattingOrder;
 
 // ── Background computation — runs after HTTP response is sent ─────────────────
 const _runRankings = async (roomCode, mode, sessionQuery) => {

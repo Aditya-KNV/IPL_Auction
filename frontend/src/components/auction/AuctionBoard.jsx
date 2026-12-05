@@ -1,120 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuction }  from '../../hooks/useAuction';
 import { useMyTeam }   from '../../hooks/useMyTeam';
+import { useRoomChat } from '../../hooks/useRoomChat';
+import { useReactionPrefs } from '../../hooks/useReactionPrefs';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useAuth }     from '../../context/AuthContext';
 import { useRoom }     from '../../context/RoomContext';
 import { useRatingsHidden }    from '../../hooks/useRatingsHidden';
 import { formatCroreAmount } from '../../utils/currency';
+import { participatingTeams } from '../../utils/participatingTeams';
+import { isOverseasPlayer } from '../../utils/playerDisplay';
 import { setAudioMuted, isAudioMuted } from '../../utils/auctionAudio';
 
 import { PlayerStatsDetails } from '../players/PlayerStatsModal';
 import BidPanel          from './BidPanel';
 import BidFeed           from './BidFeed';
-import AuctionTimer      from './AuctionTimer';
+import AuctionHistory    from './AuctionHistory';
+import PriceBlock        from './PriceBlock';
+import PurseList         from './PurseList';
+import RoomChat          from './RoomChat';
+import ReactionWave      from './ReactionWave';
+import SaleOverlay       from './SaleOverlay';
 import AuctionControls   from './AuctionControls';
 import AcceleratedModal  from './AcceleratedModal';
 import SoldTicker        from './SoldTicker';
+import Gavel             from './Gavel';
 
-// ── helpers ──────────────────────────────────────────────────────────────────
 const getBidderTeamId = (b) => b?.id || b?._id || null;
 
-const ROLE_COLOR = {
-  Batsman:        '#3b82f6',
-  Bowler:         '#ef4444',
-  'All-Rounder':  '#a855f7',
-  'Wicket-Keeper':'#f59e0b',
-};
-const ROLE_LABEL = {
-  Batsman:'BAT', Bowler:'BWL', 'All-Rounder':'AR', 'Wicket-Keeper':'WK',
-};
-
-// Smooth odometer counter hook
-function useOdometer(target) {
-  const [display, setDisplay] = useState(target);
-  const rafRef   = useRef(null);
-  // Tracks the true live (possibly mid-animation) value, so a target change that
-  // interrupts an in-flight animation continues smoothly from wherever the
-  // display actually is, rather than from a stale "last fully-settled" value.
-  const valueRef = useRef(target);
-
-  useEffect(() => {
-    const from = valueRef.current;
-    const to   = target;
-
-    cancelAnimationFrame(rafRef.current);
-
-    if (from === to) return;
-
-    const duration = 600;
-    const start    = performance.now();
-
-    const tick = (now) => {
-      // Clamp to [0, 1] on both ends — without the lower clamp, a `now` that lands
-      // before `start` (e.g. from React StrictMode's dev-only double-invocation of
-      // this effect scheduling a second rAF in the same frame) makes p negative,
-      // which sends the ease-out curve negative and the displayed value crashes
-      // toward/below zero for a frame or two.
-      const p = Math.max(0, Math.min((now - start) / duration, 1));
-      const e = 1 - Math.pow(1 - p, 3); // ease-out cubic
-      const v = from + (to - from) * e;
-      valueRef.current = v;
-      setDisplay(v);
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-      else { valueRef.current = to; setDisplay(to); }
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [target]);
-
-  return display;
-}
-
-// ── SoldFlash overlay ────────────────────────────────────────────────────────
-const SoldFlash = ({ soldFlash }) => {
-  if (!soldFlash) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      <div className="bg-obsidian/95 border border-neon/25 rounded-3xl
-                      px-12 py-10 text-center shadow-[0_0_60px_rgb(var(--neon)/.25)]
-                      animate-sold-pop">
-        <p className="font-bebas text-7xl tracking-widest text-neon neon-glow">SOLD!</p>
-        <p className="text-white text-xl font-bold mt-1">{soldFlash.player?.name}</p>
-        <p className="font-bebas text-4xl text-gold-bright gold-glow mt-2">
-          ₹ {formatCroreAmount(soldFlash.amount)} CR
-        </p>
-        <p className="text-white/50 mt-1 text-base">to {soldFlash.team?.name}</p>
-        {soldFlash.auto && (
-          <p className="text-gold-bright text-xs mt-3 border border-gold-bright/25 px-3 py-1 rounded-full inline-block">
-            Auto-sold · timer expired
-          </p>
-        )}
-      </div>
-    </div>
-  );
-};
-
-const UnsoldFlash = ({ player }) => {
-  if (!player) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      <div className="bg-obsidian/95 border border-bid-red/25 rounded-3xl
-                      px-12 py-10 text-center shadow-[0_0_60px_rgba(255,51,85,.2)]
-                      animate-unsold-pop">
-        <p className="font-bebas text-7xl tracking-widest text-bid-red red-bloom">UNSOLD!</p>
-        <p className="text-white text-xl font-bold mt-1">{player?.name}</p>
-        <p className="text-white/40 mt-1">{player?.role}</p>
-      </div>
-    </div>
-  );
-};
-
-// ── Status badges ────────────────────────────────────────────────────────────
 const STATUS_STYLE = {
-  active:    'bg-neon/10 text-neon border-neon/25',
-  paused:    'bg-orange-400/10 text-orange-300 border-orange-400/25',
-  waiting:   'bg-white/[0.05] text-white/40 border-white/[0.08]',
-  completed: 'bg-blue-400/10 text-blue-300 border-blue-400/25',
+  active:    'bg-neon text-black border-white',
+  paused:    'bg-gold-bright/10 text-gold-bright border-gold-bright',
+  waiting:   'text-white/60 border-white',
+  completed: 'text-white border-white',
 };
 
 // ── Spinner ──────────────────────────────────────────────────────────────────
@@ -125,42 +43,37 @@ const Spinner = () => (
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
       </svg>
-      <p className="text-neon/60 text-sm tracking-wider">Loading auction…</p>
+      <p className="text-white/60 text-sm">Loading auction…</p>
     </div>
   </div>
 );
 
 const EmptyStage = ({ status }) => (
-  <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-6">
-    {status === 'completed' ? (
-      <>
-        <svg className="w-10 h-10 text-neon/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <p className="text-neon/60 font-semibold tracking-wide">Auction Complete</p>
-        <p className="text-white/25 text-xs">All players have been processed</p>
-      </>
-    ) : (
-      <>
-        <div className="w-12 h-12 rounded-full border border-white/[0.06] flex items-center justify-center">
-          <span className="text-2xl animate-hammer-bob inline-block">🔨</span>
-        </div>
-        <p className="text-white/30 text-sm">Waiting for next player…</p>
-      </>
-    )}
+  <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 px-6 text-center">
+    <Gavel className="h-20 w-20 text-gold-bright" />
+    <p className="font-wide text-lg font-extrabold text-white">
+      {status === 'completed' ? 'Auction complete' : 'Waiting for the next player…'}
+    </p>
+    {status === 'completed' && <p className="text-sm text-white/60">Every player has been processed.</p>}
   </div>
 );
 
+const Heading = ({ children }) => <h2 className="mb-1.5 text-[17px] font-bold text-white">{children}</h2>;
+
 // ── Main AuctionBoard ────────────────────────────────────────────────────────
 export default function AuctionBoard() {
-  const [mobileView,   setMobileView]   = useState('stats'); // below the card on phones
+  const [mobileView,   setMobileView]   = useState('purses');
+  const [showHistory,  setShowHistory]  = useState(false);
+  const [showStats,    setShowStats]    = useState(false); // right column, when ratings are on
   const [muted,        setMuted]        = useState(isAudioMuted());
   const [soldHistory,  setSoldHistory]  = useState([]);
 
   const { user }            = useAuth();
   const { room, teamAssignments } = useRoom();
   const hidden = useRatingsHidden();
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const chat = useRoomChat();
+  const [see, toggleSee] = useReactionPrefs();
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
   const myTeamAssignment = user ? teamAssignments?.[user.id] : null;
 
@@ -182,41 +95,65 @@ export default function AuctionBoard() {
 
   const toggleMute = () => { const n = !muted; setMuted(n); setAudioMuted(n); };
 
-  // Odometer display
-  const displayBid = useOdometer(currentBid);
-
   if (auctionLoading || teamLoading) return <Spinner />;
 
-  const isActive   = session?.status === 'active';
-  const statusKey  = session?.status ?? 'waiting';
-  const soldCount  = session?.soldPlayers?.length ?? 0;
-  const unsoldCount= session?.unsoldPlayers?.length ?? 0;
-  const amLeading  = !!(myTeamAssignment && highestBidder &&
-    String(getBidderTeamId(highestBidder)) === String(myTeamAssignment.teamId));
-  const roleColor  = currentPlayer ? (ROLE_COLOR[currentPlayer.role] || '#6b7280') : '#004FC7';
-  const leadColor  = highestBidder?.color || (amLeading ? '#FFD060' : '#374151');
+  const isActive    = session?.status === 'active';
+  const statusKey   = session?.status ?? 'waiting';
+  const soldCount   = session?.soldPlayers?.length ?? 0;
+  const unsoldCount = session?.unsoldPlayers?.length ?? 0;
+  const leaderId    = getBidderTeamId(highestBidder);
+  const amLeading   = !!(myTeamAssignment && highestBidder &&
+    String(leaderId) === String(myTeamAssignment.teamId));
+  const teams = participatingTeams(allTeams, teamAssignments);
 
   const playerStats = currentPlayer && (
-    <>
-      <div className="hidden lg:block px-5 pt-3">
-        <p className="text-white font-bold text-[15px] truncate">{currentPlayer.name}</p>
-        <p className="text-white/30 text-[11px] mt-0.5">
-          {[
-            currentPlayer.role,
-            currentPlayer.nationality,
-            !hidden && currentPlayer.age && `${currentPlayer.age} yrs`,
-            !hidden && (currentPlayer.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed'),
-            !hidden && currentPlayer.bowling_style,
-          ].filter(Boolean).join(' · ')}
-        </p>
-      </div>
-      <PlayerStatsDetails player={currentPlayer} />
-    </>
+    <PlayerStatsDetails key={currentPlayer._id} player={currentPlayer} />
   );
+  const purses = <PurseList teams={teams} myTeamId={myTeamAssignment?.teamId} leaderId={leaderId} />;
+  const roomChat = <RoomChat chat={chat} myTeam={myTeamAssignment} see={see} onToggle={toggleSee} />;
+
+  const lotHeader = currentPlayer && (
+    <div className="px-4 pb-3 pt-3 lg:px-7 lg:pb-4 lg:pt-5">
+      <div className="flex justify-between gap-3 border-b border-white pb-2 text-sm text-white lg:text-base">
+        <span className="truncate font-bold">{currentPlayer.auctionSetName || 'Up for auction'}</span>
+        <span className="flex-shrink-0">Base ₹{formatCroreAmount(currentPlayer.basePrice)} Cr</span>
+      </div>
+      <h1 className="font-bebas mt-2 break-words text-[42px] uppercase leading-[0.92] text-white lg:text-[clamp(44px,min(4.8vw,11vh),96px)]">
+        {currentPlayer.name}
+      </h1>
+      <p className="mt-1 text-sm text-white/60 lg:text-lg">
+        {[
+          currentPlayer.role,
+          currentPlayer.nationality && `${currentPlayer.nationality}${isOverseasPlayer(currentPlayer) ? ' (overseas)' : ''}`,
+          !hidden && currentPlayer.age && `${currentPlayer.age} yrs`,
+          !hidden && currentPlayer.batting_style && (currentPlayer.batting_style === 'left-handed' ? 'Left-handed' : 'Right-handed'),
+          !hidden && currentPlayer.bowling_style,
+        ].filter(Boolean).join(' · ')}
+      </p>
+    </div>
+  );
+
+  const price = (
+    <PriceBlock currentBid={currentBid} highestBidder={highestBidder} amLeading={amLeading}
+      timeLeft={timeLeft} timerTotal={timerTotal} active={isActive} />
+  );
+
+  const bidProps = {
+    currentBid, minNextBid, highestBidder, withdrawnTeams, currentPlayer, bidError,
+    onBid: placeBid, onWithdraw: withdraw,
+  };
+  const bidDock = currentPlayer && (
+    <div className="flex flex-shrink-0 items-stretch border-b-2 border-white">
+      <BidPanel mode="bid" {...bidProps} />
+      <BidPanel mode="withdraw" {...bidProps} />
+    </div>
+  );
+
+  const sale = <SaleOverlay sold={soldFlash} unsold={unsoldFlash} />;
+  const statsToggle = !hidden && !!currentPlayer;
 
   return (
     <>
-      {/* ── Modals ── */}
       {accelerated && (
         <AcceleratedModal
           players={accelerated.players}
@@ -232,284 +169,134 @@ export default function AuctionBoard() {
           onCancel={cancelAcceleratedMode}
         />
       )}
-      <SoldFlash  soldFlash={soldFlash} />
-      <UnsoldFlash player={unsoldFlash} />
 
-      {/* ── Shell ── */}
-      <div className="auction-shell flex flex-col gap-2 p-2 lg:gap-3 lg:p-3 bg-obsidian h-full overflow-hidden
-                      relative stadium-backdrop">
+      <div className="auction-shell flex h-full flex-col overflow-hidden bg-obsidian">
 
         {/* ── Status strip ── */}
-        <div className="glass-panel top-accent flex-shrink-0 flex flex-wrap items-center justify-between gap-2
-                        px-3 py-2 z-10 lg:h-[54px] lg:flex-nowrap lg:px-5 lg:py-0"
-             style={{ '--accent': roleColor, borderRadius: '18px' }}>
-          <div className="flex items-center gap-3 lg:gap-4">
-            <span className="text-white/40 text-xs lg:text-sm font-semibold">
+        <div className="z-30 flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-white
+                        bg-obsidian px-3 py-1.5 lg:h-[56px] lg:flex-nowrap lg:px-8 lg:py-0">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold text-white/60 lg:text-sm">
               {soldCount} sold · {unsoldCount} unsold
             </span>
-
             <button onClick={toggleMute} title={muted ? 'Unmute' : 'Mute'}
-              className="flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-full
-                         border border-white/[0.08] bg-white/[0.04]
-                         text-white/30 hover:text-white/60 hover:bg-white/[0.08] transition">
+              className="flex h-9 w-9 items-center justify-center border border-white text-white transition hover:bg-surface-3">
               {muted
                 ? <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5v14a1 1 0 01-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>
                 : <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-6.586-3H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.414l4.293-4.293A1 1 0 0112 5v14a1 1 0 01-1.293.95L5.414 15z" /></svg>
               }
             </button>
           </div>
-
+          {myTeamAssignment && (
+            <span className="hidden text-sm text-white/60 xl:inline">You are {myTeamAssignment.name}</span>
+          )}
           <div className="contents lg:flex lg:items-center lg:gap-3">
             {amHost && (
-              <div className="flex justify-center">
-                <AuctionControls session={session} onRefetch={refetch} onAccelerated={initAcceleratedMode} />
-              </div>
+              <AuctionControls session={session} onRefetch={refetch} onAccelerated={initAcceleratedMode} />
             )}
-            {isActive && (
-              <div className="hidden lg:flex items-center gap-1.5 px-1">
-                <span className="w-2 h-2 rounded-full bg-bid-red animate-live-blink" />
-                <span className="text-bid-red text-[11px] font-black tracking-[1.5px]">LIVE</span>
-              </div>
-            )}
-            <span className={`${amHost ? 'hidden sm:inline-block' : ''} px-3.5 py-1.5 rounded-full text-[11px] font-black border tracking-[1.2px] uppercase
+            <span className={`${amHost ? 'hidden sm:inline-block' : ''} border px-3 py-1 text-[13px] font-black uppercase tracking-wider
                               ${STATUS_STYLE[statusKey] ?? STATUS_STYLE.waiting}`}>
-              {statusKey}
+              {isActive ? 'Live' : statusKey}
             </span>
           </div>
         </div>
 
-        {/* ── Bento grid ── */}
-        <div className="auction-grid flex-1 min-h-0 grid overflow-hidden gap-3
-                        grid-cols-1 lg:grid-cols-[180px_minmax(0,1fr)_300px] xl:grid-cols-[220px_minmax(0,1fr)_400px]
-                        grid-rows-[minmax(0,1fr)]">
-
-          {/* LEFT — Bid Log ──────────────────────────────── */}
-          <aside className="glass-panel top-accent hidden lg:flex flex-col min-h-0 overflow-hidden"
-                 style={{ '--accent': 'rgb(var(--bid-red))' }}>
-            <div className="flex-shrink-0 flex items-center justify-between
-                            px-4 py-3 border-b border-white/[0.05]">
-              <span className="text-[9px] font-black tracking-[2.5px] text-white/30 uppercase">Bid Log</span>
-              {isActive && (
-                <span className="text-[9px] font-black text-bid-red bg-bid-red/10
-                                 border border-bid-red/25 px-2 py-0.5 rounded-full">
-                  ● LIVE
-                </span>
-              )}
-            </div>
-            <div className="flex-1 min-h-0 overflow-hidden">
-              <BidFeed bids={bidHistory} currentPlayer={currentPlayer} />
-            </div>
-          </aside>
-
-          {/* CENTER — Main stage (~80% width): player card / bid controls / withdraw ── */}
-          <main className="auction-stage flex flex-col gap-2 lg:gap-3 min-h-0 min-w-0 overflow-hidden relative"
-                style={{ background: `radial-gradient(ellipse 70% 65% at 50% 40%, ${roleColor}12 0%, transparent 70%)` }}>
-
-            {currentPlayer ? (
-              <>
-                {/* ── Top: player card (name, age, nationality, full stats) ── */}
-                <div className="auction-stage-scroll flex-1 min-h-0 overflow-y-auto custom-scrollbar
-                                flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-center lg:px-8 lg:py-2">
-                  <div className="glass-panel top-accent dot-matrix relative w-full max-w-4xl overflow-hidden flex-shrink-0
-                                  flex items-center justify-center gap-8 lg:gap-6 2xl:gap-14 px-3 py-2 lg:my-auto lg:px-6 lg:py-4 xl:py-8 2xl:px-10"
-                       style={{ '--accent': roleColor }}>
-
-                    {/* Role capsule (fills the left of the wide card) */}
-                    <div className="hidden sm:flex lg:hidden xl:flex flex-col items-center gap-2 flex-shrink-0 z-[1]">
-                      <span className="text-[9px] font-black tracking-[2px] text-white/30 uppercase">Role</span>
-                      <span className="font-bebas text-2xl leading-none px-4 py-2 rounded-xl border"
-                            style={{ color: roleColor, borderColor: roleColor + '35', background: roleColor + '12' }}>
-                        {currentPlayer.role}
-                      </span>
-                    </div>
-                    <div className="hidden sm:block lg:hidden xl:block w-px h-20 flex-shrink-0"
-                         style={{ background: `linear-gradient(to bottom, transparent, rgb(var(--fg) / 0.12), transparent)` }} />
-
-                    {/* Name + meta (center) */}
-                    <div className="flex-1 min-w-0 text-center z-[1]">
-                      <p className="text-[10px] font-bold tracking-[3px] text-white/30 uppercase mb-1 lg:mb-2">
-                        {currentPlayer.auctionSetName || 'UP FOR AUCTION'}
-                      </p>
-                      <h1 className="font-bebas text-4xl sm:text-6xl lg:text-5xl xl:text-6xl 2xl:text-[80px] leading-none text-white tracking-[2px]"
-                          style={{ textShadow: `0 4px 32px ${roleColor}55, 0 1px 0 rgba(0,0,0,.3)` }}>
-                        {currentPlayer.name}
-                      </h1>
-                      <div className="flex items-center justify-center gap-x-2 gap-y-0 flex-wrap mt-1 lg:mt-4 [&>span]:text-[11px] lg:[&>span]:text-[13px]">
-                        <span className="text-[13px] font-semibold text-white/50 sm:hidden lg:inline xl:hidden">{currentPlayer.role}</span>
-                        {!hidden && currentPlayer.age && (
-                          <>
-                            <span className="text-white/15 sm:hidden">·</span>
-                            <span className="text-[13px] text-white/40">{currentPlayer.age} yrs</span>
-                          </>
-                        )}
-                        {currentPlayer.nationality && (
-                          <>
-                            {!hidden && currentPlayer.age ? <span className="text-white/15">·</span> : null}
-                            <span className="text-[13px] text-white/40">{currentPlayer.nationality}</span>
-                          </>
-                        )}
-                      </div>
-                      <p className="sm:hidden lg:block xl:hidden text-xs font-bold text-gold-bright">
-                        Base ₹{formatCroreAmount(currentPlayer.basePrice)} Cr
-                      </p>
-                    </div>
-
-                    <div className="hidden sm:block lg:hidden xl:block w-px h-20 flex-shrink-0"
-                         style={{ background: `linear-gradient(to bottom, transparent, rgb(var(--fg) / 0.12), transparent)` }} />
-                    {/* Base price capsule (fills the right of the wide card) */}
-                    <div className="hidden sm:flex lg:hidden xl:flex flex-col items-center gap-2 flex-shrink-0 z-[1]">
-                      <span className="text-[9px] font-black tracking-[2px] text-white/30 uppercase">Base Price</span>
-                      <span className="font-bebas text-2xl leading-none px-4 py-2 rounded-xl border
-                                       text-gold-bright border-gold-bright/30 bg-gold-bright/[0.08]">
-                        ₹{formatCroreAmount(currentPlayer.basePrice)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="lg:hidden glass-panel flex-shrink-0 [&_.player-price]:hidden">
-                    <div className="grid grid-cols-2 border-b border-white/[0.06]">
-                      {[['stats', hidden ? 'Player' : 'Player stats'], ['bids', 'Bid log']].map(([key, label]) => (
-                        <button key={key} onClick={() => setMobileView(key)}
-                          className={`py-2 text-[11px] font-black uppercase tracking-wider border-b-2 ${
-                            mobileView === key ? 'text-neon border-neon' : 'text-white/40 border-transparent'
-                          }`}>
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    {mobileView === 'stats'
-                      ? playerStats
-                      : <BidFeed bids={bidHistory} currentPlayer={currentPlayer} />}
-                  </div>
+        {wide ? (
+          <div className="auction-grid grid min-h-0 flex-1 grid-cols-[330px_minmax(0,1fr)_260px] grid-rows-[minmax(0,1fr)] xl:grid-cols-[430px_minmax(0,1fr)_310px]">
+            {/* LEFT: bids, then chat */}
+            <aside className="flex min-h-0 flex-col gap-3 border-r-2 border-white p-5">
+              <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto">
+                <div role="group" aria-label="Bid log or auction history" className="sticky top-0 z-[1] mb-2 grid grid-cols-2 border-2 border-white bg-obsidian">
+                  {[[false, 'This lot'], [true, 'History']].map(([value, label]) => (
+                    <button key={label} type="button" aria-pressed={showHistory === value} onClick={() => setShowHistory(value)}
+                      className={`py-1.5 text-sm font-bold transition ${showHistory === value ? 'bg-neon text-black' : 'text-white/60'}`}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
-
-                {/* ── Middle: current bid + leader + timer, quick bid buttons ── */}
-                <div className="flex-shrink-0 flex justify-center lg:px-4">
-                <div className="glass-panel top-accent flex-shrink-0 w-full max-w-xl overflow-hidden"
-                     style={{ '--accent': 'rgb(var(--neon))' }}>
-                  <div className="flex items-center justify-center px-4 py-1.5 lg:py-3 gap-0
-                                  border-b border-white/[0.06]">
-                    {/* Current bid (odometer) */}
-                    <div className="flex-1">
-                      <p className="text-[8px] font-black tracking-[2px] text-white/25 uppercase mb-0.5">
-                        Current Bid
-                      </p>
-                      <div className="flex items-baseline gap-1">
-                        <span className="font-bebas text-2xl text-neon leading-none">₹</span>
-                        <span className="font-bebas text-4xl lg:text-[48px] text-neon leading-none tabular-nums neon-glow">
-                          {formatCroreAmount(displayBid)}
-                        </span>
-                        <span className="font-bebas text-xl text-neon/40 leading-none">CR</span>
-                      </div>
-                    </div>
-
-                    <div className="w-px self-stretch mx-3"
-                         style={{ background: `linear-gradient(to bottom, transparent, rgb(var(--fg) / 0.12), transparent)` }} />
-
-                    {/* Leading team */}
-                    <div className="flex flex-col items-center gap-1 px-2">
-                      <p className="text-[8px] font-black tracking-[2px] text-white/25 uppercase">Leading</p>
-                      {highestBidder ? (
-                        <>
-                          <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full flex items-center justify-center
-                                          text-[10px] font-black border-2"
-                               style={{ borderColor: leadColor, color: leadColor, background: leadColor + '22', boxShadow: `0 0 16px ${leadColor}30` }}>
-                            {highestBidder.shortName?.slice(0, 3) ?? '?'}
-                          </div>
-                          <p className="text-[9px] font-bold" style={{ color: leadColor }}>
-                            {highestBidder.shortName}
-                          </p>
-                          {amLeading && (
-                            <span className="text-[8px] font-black text-neon tracking-widest">★ YOU</span>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-[10px] text-white/20">No bids</p>
-                      )}
-                    </div>
-
-                    <div className="w-px self-stretch mx-3"
-                         style={{ background: `linear-gradient(to bottom, transparent, rgb(var(--fg) / 0.12), transparent)` }} />
-
-                    {/* Timer */}
-                    <AuctionTimer
-                      timeLeft={timeLeft}
-                      totalDuration={timerTotal}
-                      active={isActive && !!currentPlayer}
-                    />
-                  </div>
-
-                  {/* Quick bid buttons */}
-                  <BidPanel
-                    mode="bid"
-                    currentBid={currentBid}
-                    minNextBid={minNextBid}
-                    highestBidder={highestBidder}
-                    withdrawnTeams={withdrawnTeams}
-                    currentPlayer={currentPlayer}
-                    bidError={bidError}
-                    onBid={placeBid}
-                    onWithdraw={withdraw}
-                  />
-                </div>
-                </div>
-
-                {/* ── Bottom: withdraw — always docked, never clipped ── */}
-                <div className="flex-shrink-0 flex justify-center lg:px-4 lg:pb-1">
-                <div className="glass-panel top-accent flex-shrink-0 w-full max-w-xl overflow-hidden"
-                     style={{ '--accent': 'rgb(var(--bid-red))' }}>
-                  <BidPanel
-                    mode="withdraw"
-                    currentBid={currentBid}
-                    minNextBid={minNextBid}
-                    highestBidder={highestBidder}
-                    withdrawnTeams={withdrawnTeams}
-                    currentPlayer={currentPlayer}
-                    bidError={bidError}
-                    onBid={placeBid}
-                    onWithdraw={withdraw}
-                  />
-                </div>
-                </div>
-              </>
-            ) : (
-              <div className="flex-1 min-h-0 flex items-center justify-center">
-                <EmptyStage status={session?.status} />
+                {showHistory ? <AuctionHistory /> : <BidFeed bids={bidHistory} />}
               </div>
-            )}
-          </main>
+              <div className="flex-shrink-0">{roomChat}</div>
+            </aside>
 
-          {/* RIGHT — Player stats ───────────────────────── */}
-          <aside className="glass-panel top-accent hidden lg:flex flex-col min-h-0 overflow-hidden"
-                 style={{ '--accent': 'rgb(var(--gold-bright))' }}>
-            <div className="flex-shrink-0 flex items-center justify-between
-                            px-4 py-3 border-b border-white/[0.05]">
-              <span className="text-[9px] font-black tracking-[2.5px] text-white/30 uppercase">{hidden ? 'Player' : 'Player Stats'}</span>
-              {currentPlayer && (
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border tracking-wider"
-                      style={{ color: roleColor, background: roleColor + '15', borderColor: roleColor + '35' }}>
-                  {ROLE_LABEL[currentPlayer.role] ?? currentPlayer.role}
-                </span>
-              )}
-            </div>
-            {/* keyed by player so the scroll position resets for each new player */}
-            <div key={currentPlayer?._id ?? 'none'}
-                 className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              {!currentPlayer ? (
-                <div className="flex items-center justify-center h-full px-6 text-center">
-                  <p className="text-white/20 text-xs">No player currently up for auction</p>
-                </div>
+            {/* CENTRE: the lot */}
+            <main className="auction-stage relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+              {currentPlayer ? (
+                <>
+                  {lotHeader}
+                  <div className="min-h-0 flex-1">{price}</div>
+                  {bidDock}
+                </>
               ) : (
-                playerStats
+                <EmptyStage status={session?.status} />
               )}
-            </div>
-          </aside>
-        </div>
+              {sale}
+            </main>
 
-        {/* ── Bottom ticker ── */}
-        <div className="hidden lg:block flex-shrink-0">
+            {/* RIGHT: purses and the player. With ratings on the stats are long,
+                so the two take turns behind a toggle. */}
+            <aside className="custom-scrollbar min-h-0 overflow-y-auto border-l-2 border-white">
+              {statsToggle && (
+                <div className="sticky top-0 z-[1] bg-obsidian px-5 pb-1 pt-5">
+                  <div role="group" aria-label="Purses or player stats" className="grid grid-cols-2 border-2 border-white">
+                    {[[false, 'Purses'], [true, 'Player stats']].map(([value, label]) => (
+                      <button key={label} type="button" aria-pressed={showStats === value} onClick={() => setShowStats(value)}
+                        className={`py-1.5 text-sm font-bold transition ${showStats === value ? 'bg-neon text-black' : 'text-white/60'}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {!(statsToggle && showStats) && (
+                <div className={`px-5 ${statsToggle ? 'pt-2' : 'pt-5'}`}>
+                  <Heading>Purse remaining, ₹ Cr</Heading>
+                  {purses}
+                </div>
+              )}
+              {currentPlayer && (!statsToggle || showStats) && (
+                <div className={statsToggle ? 'mt-2' : 'mt-4'}>
+                  {!statsToggle && <div className="px-5"><Heading>Player</Heading></div>}
+                  {playerStats}
+                </div>
+              )}
+            </aside>
+          </div>
+        ) : (
+          <div className="auction-stage relative flex min-h-0 flex-1 flex-col">
+            <div className="auction-stage-scroll min-h-0 flex-1 overflow-y-auto">
+              {currentPlayer ? (
+                <>
+                  {lotHeader}
+                  <div className="h-[150px] [&>div]:min-h-0">{price}</div>
+                </>
+              ) : (
+                <EmptyStage status={session?.status} />
+              )}
+              {/* Phones have no stickers or bid log: the screen is kept for bidding. */}
+              <div className="grid grid-cols-3 border-y border-white">
+                {[['history', 'History'], ['purses', 'Purses'], ['stats', hidden ? 'Player' : 'Player stats']].map(([key, label]) => (
+                  <button key={key} onClick={() => setMobileView(key)} aria-pressed={mobileView === key}
+                    className={`py-2.5 text-xs font-bold ${mobileView === key ? 'bg-neon text-black' : 'text-white/60'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className={mobileView === 'stats' ? '[&_.player-price]:hidden' : 'px-4 py-2'}>
+                {mobileView === 'history' && <AuctionHistory />}
+                {mobileView === 'purses' && purses}
+                {mobileView === 'stats' && (playerStats || <p className="px-4 py-3 text-sm text-white/50">No player up for auction</p>)}
+              </div>
+            </div>
+            {bidDock}
+            {sale}
+          </div>
+        )}
+
+        <div className="hidden flex-shrink-0 lg:block">
           <SoldTicker soldHistory={soldHistory} />
         </div>
+        {wide && <ReactionWave reactions={chat.reactions} see={see} />}
       </div>
     </>
   );

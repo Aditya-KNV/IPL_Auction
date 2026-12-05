@@ -104,12 +104,14 @@ function GlobalAuctionSounds() {
 function AppShell() {
   const location = useLocation();
   const isRoomRoute = location.pathname === '/room';
+  // The sign-in pages bring their own header.
+  const isAuthRoute = ['/login', '/register'].includes(location.pathname);
 
   return (
     <>
       <GlobalAuctionSounds />
-      {!isRoomRoute && <Navbar />}
-      <div className={isRoomRoute ? 'app-height overflow-hidden' : 'pt-[73px] min-h-screen'}>
+      {!isRoomRoute && !isAuthRoute && <Navbar />}
+      <div className={isRoomRoute ? 'app-height overflow-hidden' : isAuthRoute ? '' : 'pt-[73px] min-h-screen'}>
         <Routes>
           <Route path="/login"    element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

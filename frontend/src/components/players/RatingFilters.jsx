@@ -48,13 +48,13 @@ export default function RatingFilters({ role, mins, onChange }) {
     <div className="w-full flex flex-col gap-2 lg:flex-row lg:gap-6">
       {groups.map((group) => (
         <fieldset key={group.title} className="min-w-0">
-          <legend className={`mb-1 text-[10px] font-black uppercase tracking-widest ${group.color}`}>
+          <legend className={`mb-1 text-[12px] font-black uppercase tracking-widest ${group.color}`}>
             {group.title} · minimum rating
           </legend>
           <div className="grid grid-cols-3 gap-2">
             {group.fields.map((field) => (
               <label key={field.key} className="flex flex-col gap-0.5 min-w-0">
-                <span className="truncate text-[11px] text-white/40">{field.label}</span>
+                <span className="truncate text-[13px] text-white/40">{field.label}</span>
                 <input
                   type="number" inputMode="decimal" min={0} max={10} step={0.5} placeholder="Any"
                   value={mins[field.key] ?? ''}

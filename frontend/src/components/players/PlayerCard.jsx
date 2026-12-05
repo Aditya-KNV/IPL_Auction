@@ -18,7 +18,7 @@ const InjuryTag = ({ risk }) => {
     ? { text: 'Med Risk',  color: '#f97316', bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.22)' }
     : { text: 'Low Risk',  color: '#eab308', bg: 'rgba(234,179,8,0.08)',  border: 'rgba(234,179,8,0.22)'  };
   return (
-    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
+    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-semibold"
           style={{ color: cfg.color, background: cfg.bg, border: `1px solid ${cfg.border}` }}>
       {cfg.text}
     </span>
@@ -93,27 +93,27 @@ export default function PlayerCard({ player, currentBid, highlighted, compact, o
           {highlighted && (
             <div className="flex items-center gap-1.5 mb-1">
               <span className="w-1.5 h-1.5 rounded-full bg-bid-red animate-pulse flex-shrink-0" />
-              <span className="text-[10px] font-semibold text-bid-red/80 tracking-wide">Live</span>
+              <span className="text-[12px] font-semibold text-bid-red/80 tracking-wide">Live</span>
             </div>
           )}
 
           {/* Name */}
-          <h2 className={`font-semibold text-white leading-tight truncate ${compact ? 'text-[14px]' : 'text-[15px]'}`}>
+          <h2 className={`font-semibold text-white leading-tight truncate ${compact ? 'text-[16px]' : 'text-[17px]'}`}>
             {player.name}
           </h2>
 
           {/* Meta row */}
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             {/* Role badge */}
-            <span className="text-[11px] font-semibold rounded-md px-1.5 py-0.5 leading-none"
+            <span className="text-[13px] font-semibold rounded-md px-1.5 py-0.5 leading-none"
                   style={{ color: role.color, background: role.color + '15' }}>
               {role.label}
             </span>
             {player.nationality && (
-              <span className="text-[11px] text-white/30">{player.nationality}</span>
+              <span className="text-[13px] text-white/30">{player.nationality}</span>
             )}
             {!hidden && player.age && (
-              <span className="text-[11px] text-white/20">{player.age}y</span>
+              <span className="text-[13px] text-white/20">{player.age}y</span>
             )}
             {highlighted && injuryRisk >= 4 && <InjuryTag risk={injuryRisk} />}
           </div>
@@ -123,16 +123,16 @@ export default function PlayerCard({ player, currentBid, highlighted, compact, o
         <div className="flex-shrink-0 text-right min-w-[52px]">
           {isLive ? (
             <>
-              <p className="text-[9px] font-medium uppercase tracking-wider text-white/25 mb-0.5">Bid</p>
+              <p className="text-[12px] font-medium uppercase tracking-wider text-white/25 mb-0.5">Bid</p>
               <p className="font-bebas text-[28px] leading-none tabular-nums text-neon neon-glow">
                 {formatCroreAmount(currentBid)}
-                <span className="text-[11px] font-sans font-normal text-neon/40 ml-0.5">Cr</span>
+                <span className="text-[13px] font-sans font-normal text-neon/40 ml-0.5">Cr</span>
               </p>
             </>
           ) : (
             <>
-              <p className="text-[9px] font-medium uppercase tracking-wider text-white/25 mb-0.5">Base</p>
-              <p className="text-[13px] font-semibold text-white/45 tabular-nums">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-white/25 mb-0.5">Base</p>
+              <p className="text-[15px] font-semibold text-white/45 tabular-nums">
                 ₹{formatCroreAmount(player.basePrice)} Cr
               </p>
             </>
@@ -145,19 +145,19 @@ export default function PlayerCard({ player, currentBid, highlighted, compact, o
         <div className="flex items-center gap-2 px-4 pb-3 pt-0"
              style={{ borderTop: '1px solid rgb(var(--fg) / 0.04)' }}>
           {auctionSet && (
-            <span className="text-[10px] font-medium rounded-full px-2 py-0.5"
+            <span className="text-[12px] font-medium rounded-full px-2 py-0.5"
                   style={{ color: 'rgb(var(--gold-bright) / 0.85)', background: 'rgb(var(--gold-bright) / 0.06)', border: '1px solid rgb(var(--gold-bright) / 0.15)' }}>
               {auctionSet}
             </span>
           )}
           {captaincy > 0 && (
-            <span className="text-[10px] font-medium rounded-full px-2 py-0.5"
+            <span className="text-[12px] font-medium rounded-full px-2 py-0.5"
                   style={{ color: 'rgba(45,212,191,0.7)', background: 'rgba(45,212,191,0.06)', border: '1px solid rgba(45,212,191,0.15)' }}>
               C {captaincy}
             </span>
           )}
           {onViewStats && (
-            <div className="ml-auto flex items-center gap-1 text-[10px] text-white/20">
+            <div className="ml-auto flex items-center gap-1 text-[12px] text-white/20">
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>

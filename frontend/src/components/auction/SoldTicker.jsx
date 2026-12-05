@@ -9,13 +9,12 @@ import { formatCroreAmount } from '../../utils/currency';
 export default function SoldTicker({ soldHistory = [] }) {
   if (!soldHistory.length) {
     return (
-      <div className="glass-panel top-accent h-[40px] flex items-center overflow-hidden flex-shrink-0"
-           style={{ '--accent': 'rgb(var(--gold-bright))', borderRadius: '18px' }}>
+      <div className="h-[36px] border-t-2 border-white flex items-center overflow-hidden flex-shrink-0">
         <div className="flex-shrink-0 px-3 h-full flex items-center
-                        bg-gradient-to-b from-neon to-neon-dim text-black text-[9px] font-black tracking-[2px] uppercase">
-          RECENT SALES
+                        bg-neon text-black text-xs font-bold">
+          Recent sales
         </div>
-        <p className="text-white/20 text-[10px] px-4">No sales yet — auction in progress</p>
+        <p className="text-white/50 text-xs px-4">No sales yet — auction in progress</p>
       </div>
     );
   }
@@ -29,13 +28,12 @@ export default function SoldTicker({ soldHistory = [] }) {
   const items = shouldLoop ? [...soldHistory, ...soldHistory] : soldHistory;
 
   return (
-    <div className="glass-panel top-accent h-[40px] flex items-center overflow-hidden flex-shrink-0"
-         style={{ '--accent': 'rgb(var(--gold-bright))', borderRadius: '18px' }}>
+    <div className="h-[36px] border-t-2 border-white flex items-center overflow-hidden flex-shrink-0">
       {/* Label tab */}
       <div className="flex-shrink-0 px-3 h-full flex items-center
-                      bg-gradient-to-b from-neon to-neon-dim text-black text-[9px] font-black tracking-[2px] uppercase
+                      bg-neon text-black text-xs font-bold
                       z-10">
-        RECENT SALES
+        Recent sales
       </div>
 
       {/* Scrolling track */}
@@ -43,18 +41,18 @@ export default function SoldTicker({ soldHistory = [] }) {
         <div className={`flex items-center whitespace-nowrap ${shouldLoop ? 'animate-ticker-scroll' : ''}`}>
           {items.map((sale, i) => (
             <React.Fragment key={i}>
-              <span className="inline-flex items-center gap-1.5 px-5 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-5 text-[13px] font-semibold">
                 <span className="text-white tracking-wide">{sale.player?.name ?? '—'}</span>
                 <span className="text-white/30">→</span>
                 <span className="font-black tracking-wider"
                       style={{ color: sale.team?.color || '#ffffff' }}>
                   {sale.team?.shortName ?? '?'}
                 </span>
-                <span className="font-bebas text-[13px] text-neon tracking-wider">
-                  [{formatCroreAmount(sale.amount)} CR]
+                <span className="font-bold text-white">
+                  ₹{formatCroreAmount(sale.amount)} Cr
                 </span>
               </span>
-              <span className="text-white/20 text-[8px] mx-1">◆</span>
+              <span className="text-white/20 text-[12px] mx-1">◆</span>
             </React.Fragment>
           ))}
         </div>
