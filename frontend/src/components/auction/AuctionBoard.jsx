@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuction }  from '../../hooks/useAuction';
 import { useMyTeam }   from '../../hooks/useMyTeam';
 import { useAuth }     from '../../context/AuthContext';
@@ -14,6 +14,7 @@ import AuctionTimer      from './AuctionTimer';
 import AuctionControls   from './AuctionControls';
 import AcceleratedModal  from './AcceleratedModal';
 import SoldTicker        from './SoldTicker';
+import Gavel             from './Gavel';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const getBidderTeamId = (b) => b?.id || b?._id || null;
@@ -27,48 +28,6 @@ const ROLE_COLOR = {
 const ROLE_LABEL = {
   Batsman:'BAT', Bowler:'BWL', 'All-Rounder':'AR', 'Wicket-Keeper':'WK',
 };
-
-// Smooth odometer counter hook
-function useOdometer(target) {
-  const [display, setDisplay] = useState(target);
-  const rafRef   = useRef(null);
-  // Tracks the true live (possibly mid-animation) value, so a target change that
-  // interrupts an in-flight animation continues smoothly from wherever the
-  // display actually is, rather than from a stale "last fully-settled" value.
-  const valueRef = useRef(target);
-
-  useEffect(() => {
-    const from = valueRef.current;
-    const to   = target;
-
-    cancelAnimationFrame(rafRef.current);
-
-    if (from === to) return;
-
-    const duration = 600;
-    const start    = performance.now();
-
-    const tick = (now) => {
-      // Clamp to [0, 1] on both ends — without the lower clamp, a `now` that lands
-      // before `start` (e.g. from React StrictMode's dev-only double-invocation of
-      // this effect scheduling a second rAF in the same frame) makes p negative,
-      // which sends the ease-out curve negative and the displayed value crashes
-      // toward/below zero for a frame or two.
-      const p = Math.max(0, Math.min((now - start) / duration, 1));
-      const e = 1 - Math.pow(1 - p, 3); // ease-out cubic
-      const v = from + (to - from) * e;
-      valueRef.current = v;
-      setDisplay(v);
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-      else { valueRef.current = to; setDisplay(to); }
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [target]);
-
-  return display;
-}
 
 // ── SoldFlash overlay ────────────────────────────────────────────────────────
 const SoldFlash = ({ soldFlash }) => {
@@ -143,8 +102,8 @@ const EmptyStage = ({ status }) => (
       </>
     ) : (
       <>
-        <div className="w-12 h-12 rounded-full border border-white/[0.06] flex items-center justify-center">
-          <span className="text-2xl animate-hammer-bob inline-block">🔨</span>
+        <div className="w-24 h-24 rounded-full border border-white/[0.06] flex items-center justify-center">
+          <Gavel className="w-16 h-16 text-gold-bright" />
         </div>
         <p className="text-white/30 text-sm">Waiting for next player…</p>
       </>
@@ -181,9 +140,6 @@ export default function AuctionBoard() {
   }, [soldFlash]);
 
   const toggleMute = () => { const n = !muted; setMuted(n); setAudioMuted(n); };
-
-  // Odometer display
-  const displayBid = useOdometer(currentBid);
 
   if (auctionLoading || teamLoading) return <Spinner />;
 
@@ -397,7 +353,7 @@ export default function AuctionBoard() {
                       <div className="flex items-baseline gap-1">
                         <span className="font-bebas text-2xl text-neon leading-none">₹</span>
                         <span className="font-bebas text-4xl lg:text-[48px] text-neon leading-none tabular-nums neon-glow">
-                          {formatCroreAmount(displayBid)}
+                          {formatCroreAmount(currentBid)}
                         </span>
                         <span className="font-bebas text-xl text-neon/40 leading-none">CR</span>
                       </div>

@@ -57,10 +57,12 @@ const addBatter = (best, points, offset, choice = null, choiceOffset = 0) => {
 // With 9 or more non-bowlers, one is always left for #9 after filling #1–8.
 const ninthBatterPoints = (batters) => (batters >= NINTH_POSITION ? NINTH_BATTER_POINTS : 0);
 
+const NO_KEEPER_POINTS = -5;
+
 const keeperPoints = (keeperCount, firstKeeperInjuryRisk) => {
   if (keeperCount > 1) return 3;
-  if (keeperCount === 1) return firstKeeperInjuryRisk <= 3 ? 2.5 : 2;
-  return 0;
+  if (keeperCount === 1) return firstKeeperInjuryRisk <= 3 ? 2 : 1;
+  return NO_KEEPER_POINTS; // no keeper counts against the team
 };
 
 const wicketKeeperScore = (players) => {
@@ -145,6 +147,33 @@ const battingPositionScore = (players) => {
   }
 
   return { score: best[FULL_STATE], ninth, battingOrder };
+};
+
+// The same points for a batting order somebody chose: players stay where they
+// were put. `order[0]` opens; positions 1–3 are top, 4–6 middle, 7–8 lower and a
+// non-bowler at #9 adds the extra point.
+const orderedPositionScore = (order) => {
+  let score = 0;
+  let ninth = 0;
+  const battingOrder = order.map((player, index) => {
+    const position = index + 1;
+    const g = BATTING_GROUPS.findIndex((group) => group.positions.includes(position));
+    const group = BATTING_GROUPS[g];
+    const extra = position === NINTH_POSITION && player.role !== 'Bowler' ? NINTH_BATTER_POINTS : 0;
+    const points = group ? battingGroupPoints(player)[g] : 0;
+    score += points;
+    ninth += extra;
+    return {
+      playerId: String(player._id),
+      name: player.name,
+      position,
+      group: extra ? 'ninth' : group?.key ?? null,
+      slotScore: group ? round(battingGroupRating(player, group)) : 0,
+      slotMax: group ? round(group.max / group.positions.length) : extra,
+      contribution: round(points + extra),
+    };
+  });
+  return { score, ninth, battingOrder };
 };
 
 const isPacer = (style = '') => /(fast|medium)/i.test(style);
@@ -389,10 +418,14 @@ const byId = (players) => [...players].sort((a, b) => {
   return x < y ? -1 : 1;
 });
 
-const battingScore = (players) => {
+// `order` is the same players in a chosen batting order; without it the best
+// order is used.
+const battingScore = (players, order = null) => {
   const wicketKeeper = wicketKeeperScore(players);
   const balance = battingBalanceScore(players);
-  const { score: positions, ninth, battingOrder } = battingPositionScore(players);
+  const { score: positions, ninth, battingOrder } = order
+    ? orderedPositionScore(order)
+    : battingPositionScore(players);
 
   return {
     wicketKeeper,
@@ -428,9 +461,9 @@ const bowlingScore = (players) => {
   };
 };
 
-const scoreBreakdown = (squad) => {
+const scoreBreakdown = (squad, order = null) => {
   const players = byId(squad);
-  const batting = battingScore(players);
+  const batting = battingScore(players, order);
   const bowling = bowlingScore(players);
   const fitness = fitnessScore(players);
   const impact = impactScore(players);
@@ -472,10 +505,10 @@ const scoreBreakdown = (squad) => {
 // no tactical (0), plus benchStrength=10pts.
 // playing12: the selected 12 player objects
 // fullSquad: ALL players belonging to the team (including bench)
-const scoreBreakdownSquad = (selected, squad) => {
+const scoreBreakdownSquad = (selected, squad, order = null) => {
   const playing12 = byId(selected);
   const fullSquad = byId(squad);
-  const batting = battingScore(playing12);
+  const batting = battingScore(playing12, order);
   const bowling = bowlingScore(playing12);
 
   // Reduced multipliers: fitness max=2 (×0.2), impact max=3 (×0.3)

@@ -85,7 +85,7 @@ module.exports = {
         unsoldPop:     { '0%':{ transform:'scale(.4)',opacity:'0' }, '100%':{ transform:'scale(1)',opacity:'1' } },
         tickerScroll:  { '0%':{ transform:'translateX(0)' }, '100%':{ transform:'translateX(-50%)' } },
         liveBlink:     { '0%,100%':{ opacity:'1',transform:'scale(1)' }, '50%':{ opacity:'.45',transform:'scale(.75)' } },
-        hammerBob:     { '0%,100%':{ transform:'rotate(-18deg)' }, '50%':{ transform:'rotate(10deg)' } },
+        hammerBob:     { '0%,40%,100%':{ transform:'rotate(26deg)' }, '55%,75%':{ transform:'rotate(-14deg)' }, '65%':{ transform:'rotate(-4deg)' } },
       },
     },
   },

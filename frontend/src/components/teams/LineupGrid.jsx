@@ -3,10 +3,11 @@ import { isOverseasPlayer } from '../../utils/playerDisplay';
 
 const ROLE_COLOR = { Batsman: '#3b82f6', Bowler: '#ef4444', 'All-Rounder': '#a855f7', 'Wicket-Keeper': '#f59e0b' };
 
-const Names = ({ players, highlight }) => (
+const Names = ({ players, highlight, numbered }) => (
   <ol>
-    {players.map((player) => (
+    {players.map((player, index) => (
       <li key={player._id} className="flex items-center gap-1 text-[11px] leading-[17px]">
+        {numbered && <span className="w-3.5 flex-shrink-0 text-right text-[9px] tabular-nums text-white/30">{index + 1}</span>}
         <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: ROLE_COLOR[player.role] ?? '#6b7280' }} />
         <span className={`truncate ${player._id === highlight ? 'font-bold text-neon' : 'text-white/70'}`} title={`${player.name} · ${player.role}`}>
           {player.name}
@@ -41,7 +42,7 @@ const TeamCard = ({ card, mine }) => {
       </div>
 
       {starters.length
-        ? <Names players={starters} highlight={highlight} />
+        ? <Names players={starters} highlight={highlight} numbered />
         : <p className="py-3 text-center text-[11px] text-white/25">No line-up yet</p>}
 
       <div className="mt-auto flex gap-1 pt-1.5">

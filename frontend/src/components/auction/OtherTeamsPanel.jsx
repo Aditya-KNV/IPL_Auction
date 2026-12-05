@@ -3,6 +3,7 @@ import { formatCroreAmount, normalizeCroreAmount } from '../../utils/currency';
 import PlayerStatsModal from '../players/PlayerStatsModal';
 import { useRoom } from '../../context/RoomContext';
 import api from '../../services/api';
+import { participatingTeams } from '../../utils/participatingTeams';
 
 const ROLE_COLOR = {
   Batsman:        '#3b82f6',
@@ -169,14 +170,16 @@ export default function OtherTeamsPanel({ teams, myTeamId, teamAssignments = {} 
     }
   };
 
-  if (!teams?.length) return (
+  const taking = participatingTeams(teams, teamAssignments);
+
+  if (!taking.length) return (
     <div className="flex items-center justify-center h-full">
-      <p className="text-white/20 text-xs">No teams registered</p>
+      <p className="text-white/20 text-xs">No teams picked yet</p>
     </div>
   );
 
-  const myTeam   = teams.find(t => String(t._id) === String(myTeamId));
-  const others   = teams.filter(t => String(t._id) !== String(myTeamId))
+  const myTeam   = taking.find(t => String(t._id) === String(myTeamId));
+  const others   = taking.filter(t => String(t._id) !== String(myTeamId))
                         .sort((a, b) => (b.remainingPurse ?? 0) - (a.remainingPurse ?? 0));
   const displayList = myTeam ? [myTeam, ...others] : others;
 

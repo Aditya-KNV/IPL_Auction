@@ -7,6 +7,7 @@ const Player = require('../models/Player');
 const Team = require('../models/Team');
 const { STAT_FIELDS } = require('../utils/playerView');
 const { STARTING_PURSE } = require('../utils/teamRules');
+const { assignSets } = require('../utils/auctionSets');
 const timer = require('../socket/auctionTimer');
 const acceleratedStore = require('../socket/acceleratedStore');
 
@@ -96,7 +97,8 @@ const copyTemplates = async (roomCode) => {
     Trade.deleteMany({ roomCode }),
   ]);
 
-  await Player.insertMany(players.map((player) => ({
+  // Sets are worked out here, so a new grouping applies without re-seeding.
+  await Player.insertMany(assignSets(players).map((player) => ({
     ...withoutIdentity(player),
     roomCode,
     status: 'available',

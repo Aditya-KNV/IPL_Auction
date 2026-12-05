@@ -19,6 +19,7 @@ import RatingFilters, { activeRatingFilters, meetsRatingFilters } from "../compo
 import api from "../services/api";
 import { useRatingsHidden } from "../hooks/useRatingsHidden";
 import { downloadSquadsPdf } from "../utils/squadsPdf";
+import { participatingTeams } from "../utils/participatingTeams";
 import { STATUS_COLOR, getDisplayStatus } from "../utils/playerDisplay";
 
 const STATUS_OPTIONS = [
@@ -317,7 +318,7 @@ function DownloadSquadsButton() {
       const owners = Object.fromEntries(
         Object.values(teamAssignments ?? {}).map((a) => [String(a.teamId), a.claimedBy]),
       );
-      await downloadSquadsPdf({ teams: data, roomCode: room.code, owners });
+      await downloadSquadsPdf({ teams: participatingTeams(data, teamAssignments), roomCode: room.code, owners });
     } catch (err) {
       console.error(err);
       setError("Could not create the PDF. Please try again.");
@@ -712,9 +713,9 @@ function RulesTab() {
           headers={["Condition", "Points"]}
           rows={[
             ["2+ keepers in squad", "3.0"],
-            ["1 keeper, injury risk ≤ 3", "2.5"],
-            ["1 keeper, normal risk", "2.0"],
-            ["No keeper", "0"],
+            ["1 keeper, low injury risk (≤ 3)", "2.0"],
+            ["1 keeper, high injury risk (over 3)", "1.0"],
+            ["No keeper", "−5"],
           ]}
         />
 
@@ -840,12 +841,14 @@ function RulesTab() {
         <Table
           headers={["Rule", "Value"]}
           rows={[
-            ["Line-up", "Each owner picks 11 starters (max 4 overseas) and 4 subs"],
+            ["Line-up", "Each owner picks 11 starters (max 4 overseas) in batting order 1–11, and 4 subs"],
             ["Bench", "Every other player in the squad"],
             ["Visibility", "Saved line-ups are visible to the whole room"],
+            ["Teams shown", "Only teams that someone picked (or that hold players)"],
             ["Voting", "After the host locks line-ups, owners rank all teams except their own"],
             ["Order", "Lowest average place wins; ties go to more 1st places"],
-            ["Machine score", "The 11 plus whichever one of the 4 subs scores highest; starters are not changed"],
+            ["Machine score", "Uses your batting order: 1–3 top, 4–6 middle, 7–8 lower, +1 for a non-bowler at 9"],
+            ["Impact sub", "The best of your 4 subs bats wherever it scores most; those below move down one"],
           ]}
         />
       </Section>

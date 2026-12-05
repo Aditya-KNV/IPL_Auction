@@ -1,5 +1,5 @@
-// Manual ranking. After trading closes each owner picks a playing 11 and four
-// subs; the rest of the squad is the bench. Line-ups are visible to the room as
+// Manual ranking. After trading closes each owner picks a playing 11, in batting
+// order, and four subs; the rest of the squad is the bench. Line-ups are visible to the room as
 // soon as they are saved. Once the host locks them, owners rank the other teams
 // and the host can also have the machine score the hand-picked line-ups.
 const mongoose = require('mongoose');
@@ -9,6 +9,7 @@ const Team = require('../models/Team');
 const { getIO } = require('../socket');
 const { getRawRoomByCode } = require('../socket/roomStore');
 const { scoreBreakdown, scoreBreakdownSquad } = require('../utils/teamScoring');
+const { annotateWithBattingOrder } = require('./rankingController');
 const { isOverseasPlayer, MAX_OVERSEAS_PLAYING } = require('../utils/teamRules');
 
 const XI_SIZE = 11;
@@ -58,8 +59,9 @@ const tally = (teams, votes) => {
   return rows.map((row, index) => ({ ...row, position: index + 1 }));
 };
 
-// Scores one hand-picked line-up: the starters plus whichever sub gives the
-// higher score. Only the four subs are tried; the starters are never changed.
+// Scores one hand-picked line-up in the owner's batting order: the starters plus
+// whichever sub, batting wherever suits best, gives the highest score. The
+// starters are never changed or reordered; those below the sub move down one.
 const scoreLineup = (squad, lineup, mode) => {
   const byId = new Map(squad.map((player) => [String(player._id), player]));
   const starters = lineup.xi.map((id) => byId.get(String(id))).filter(Boolean);
@@ -69,22 +71,28 @@ const scoreLineup = (squad, lineup, mode) => {
     .filter((sub) => sub && (!isOverseasPlayer(sub) || overseas < MAX_OVERSEAS_PLAYING))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const score = (players) => (mode === 'squad'
-    ? scoreBreakdownSquad(players, squad)
-    : scoreBreakdown(players));
+  const score = (order) => (mode === 'squad'
+    ? scoreBreakdownSquad(order, squad, order)
+    : scoreBreakdown(order, order));
 
-  let best = eligible.length ? null : { sub: null, breakdown: score(starters) };
+  let best = eligible.length ? null : { sub: null, position: null, order: starters, breakdown: score(starters) };
   for (const sub of eligible) {
-    const breakdown = score([...starters, sub]);
-    if (!best || breakdown.final > best.breakdown.final) best = { sub, breakdown };
+    // Lowest place first, so on a tie the sub bats as late as possible.
+    for (let index = starters.length; index >= 0; index -= 1) {
+      const order = [...starters.slice(0, index), sub, ...starters.slice(index)];
+      const breakdown = score(order);
+      if (!best || breakdown.final > best.breakdown.final) best = { sub, position: index + 1, order, breakdown };
+    }
   }
-  const { breakdown, sub } = best;
+  const { breakdown, sub, position, order } = best;
   return {
     score: round(breakdown.final),
-    impactSub: sub ? { _id: String(sub._id), name: sub.name } : null,
+    impactSub: sub ? { _id: String(sub._id), name: sub.name, position } : null,
     batting: round(breakdown.batting.total),
     bowling: round(breakdown.bowling.total),
     bench: mode === 'squad' ? round(breakdown.benchStrength.score) : null,
+    breakdown,
+    players: annotateWithBattingOrder(order, breakdown),
   };
 };
 
@@ -126,6 +134,12 @@ const requireHost = (isHost) => {
   if (!isHost) throw new RankingError('Only the room host can do that.', 403);
 };
 
+// Only teams taking part are shown and ranked: ones with an owner or players.
+const participating = (teams, owners, players) => {
+  const holding = new Set(players.map((p) => String(p.team)));
+  return teams.filter((team) => owners[String(team._id)] || holding.has(String(team._id)));
+};
+
 const squadsOf = (roomCode, fields) => Player.find({ roomCode, status: 'sold' }).select(fields).lean();
 
 // Writes only while the session is still in the state the check was made in.
@@ -138,10 +152,11 @@ const update = async (roomCode, condition, change, message) => {
 // GET /api/ranking/manual?roomCode= — line-ups and voting status. Ballots stay private.
 exports.get = guard(async (req, res) => {
   const { roomCode, session, ready, myTeamId, owners } = await load(req);
-  const [teams, players] = await Promise.all([
+  const [allTeams, players] = await Promise.all([
     Team.find({ roomCode }).select('name shortName color').sort({ name: 1 }).lean(),
     squadsOf(roomCode, 'name role nationality team'),
   ]);
+  const teams = participating(allTeams, owners, players);
   const votes = session?.ownerVotes ?? {};
   res.json({
     ready,
@@ -243,14 +258,19 @@ exports.score = guard(async (req, res) => {
 
 // POST /api/ranking/manual/vote — { roomCode, order: [teamId, …] } best first
 exports.vote = guard(async (req, res) => {
-  const { roomCode, session, ready, myTeamId } = await load(req);
+  const { roomCode, session, ready, myTeamId, owners } = await load(req);
   requireReady(ready);
   if (!myTeamId) throw new RankingError('Pick a team to take part in the ranking.', 403);
   if (!session.lineupsLocked) throw new RankingError('Voting opens when the host locks the line-ups.');
 
-  const teams = await Team.find({ roomCode }).select('_id').lean();
+  const [allTeams, players] = await Promise.all([
+    Team.find({ roomCode }).select('_id').lean(),
+    squadsOf(roomCode, 'team'),
+  ]);
+  const teams = participating(allTeams, owners, players);
   const others = teams.map((team) => String(team._id)).filter((id) => id !== String(myTeamId));
   const order = Array.isArray(req.body.order) ? req.body.order.map(String) : [];
+  if (!others.length) throw new RankingError('There is no other team to rank.');
   const valid = order.length === others.length
     && order.every((id) => mongoose.isValidObjectId(id))
     && new Set(order).size === order.length
@@ -275,7 +295,11 @@ exports.reveal = guard(async (req, res) => {
     throw new RankingError(`${waiting.length} owner(s) have not ranked yet.`, 409);
   }
 
-  const teams = await Team.find({ roomCode }).select('name shortName color').lean();
+  const [allTeams, players] = await Promise.all([
+    Team.find({ roomCode }).select('name shortName color').lean(),
+    squadsOf(roomCode, 'team'),
+  ]);
+  const teams = participating(allTeams, owners, players);
   const result = { rows: tally(teams, votes), voters: Object.keys(votes).length, revealedAt: new Date() };
   await update(roomCode, { ownerResult: null, lineupsLocked: true },
     { $set: { ownerResult: result } }, 'The results have already been revealed.');
