@@ -91,7 +91,7 @@ export const downloadSquadsPdf = async ({ teams, roomCode, owners = {} }) => {
       body: squad.length
         ? squad.map((player, index) => [
           index + 1,
-          player.name,
+          player.name + (player.tradedFrom ? ` (traded from ${player.tradedFrom.shortName})` : ''),
           player.role,
           player.nationality + (isOverseasPlayer(player) ? ' (Overseas)' : ''),
           player.soldPrice != null ? crore(player.soldPrice) : '-',

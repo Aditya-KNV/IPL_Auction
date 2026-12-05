@@ -117,6 +117,13 @@ export const useAuction = () => {
     fetchSession();
   }, [fetchSession, room?.code]);
 
+  // The host showed or hid ratings: fetch the current player again.
+  useEffect(() => {
+    if (!socket) return undefined;
+    socket.on('settings:ratings-updated', fetchSession);
+    return () => socket.off('settings:ratings-updated', fetchSession);
+  }, [socket, fetchSession]);
+
   // ── Socket events ─────────────────────────────────────────────────────────
   // IMPORTANT: always pass the named handler to socket.off — generic
   // socket.off('event') removes ALL listeners including other hooks'.

@@ -46,7 +46,7 @@ const serializeRoom = (room) => ({
   users:       [...room.users.values()],
   teamAssignments: Object.fromEntries(room.teamAssignments),
   createdAt:   room.createdAt,
-  mode:        room.mode,
+  showRatings: !!room.showRatings,
 });
 
 // ── Room cleanup (empty room TTL) ─────────────────────────────────────────────
@@ -103,11 +103,11 @@ const scheduleHostTransfer = (code, onTransfer) => {
 
 // ── Core operations ───────────────────────────────────────────────────────────
 
-const createRoom = (socketId, userId, username, mode = 'rated') => {
+const createRoom = (socketId, userId, username) => {
   const code = generateCode();
   const room = {
     code,
-    mode:       mode === 'blind' ? 'blind' : 'rated',
+    showRatings: false,
     hostId:     socketId,
     hostUserId: userId,
     users:      new Map([[socketId, { socketId, userId, username }]]),
@@ -258,11 +258,11 @@ const transferHost = (fromSocketId, toSocketId) => {
  * hostUserId: the userId of the original host
  * teamAssignments: plain object { [userId]: { teamId, name, shortName, color, claimedBy } }
  */
-const restoreRoom = (code, hostUserId, teamAssignments = {}, mode = 'rated') => {
+const restoreRoom = (code, hostUserId, teamAssignments = {}, showRatings = false) => {
   if (rooms.has(code)) return; // already in memory
   const room = {
     code,
-    mode:       mode === 'blind' ? 'blind' : 'rated',
+    showRatings: !!showRatings,
     hostId:     null,        // no socket connected yet
     hostUserId: String(hostUserId),
     users:      new Map(),

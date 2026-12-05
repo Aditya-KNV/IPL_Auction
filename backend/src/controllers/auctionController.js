@@ -7,6 +7,7 @@ const { getAssignedTeamIds } = require('../socket/roomStore');
 const acceleratedStore = require('../socket/acceleratedStore');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
 const { canTeamBuyPlayer } = require('../utils/teamRules');
+const { viewPlayer } = require('../utils/playerView');
 const { cancelPending, withRoomLock } = require('../services/trades');
 const { ensureRoomData } = require('../services/roomData');
 
@@ -136,7 +137,7 @@ const bringNextPlayer = async (session, io, roomCode) => {
     await session.save();
 
     io.to(roomCode).emit('auction:nextPlayer', {
-      player: player.toObject(),
+      player: viewPlayer(player, roomCode),
       currentBid: session.currentBid,
       timerDuration: session.timerDuration,
       timerEndsAt: endsAt,
@@ -275,12 +276,12 @@ const finishCurrentPlayer = async ({ io, session, roomCode, mode, auto = false, 
         throw err;
       }
       processed = true;
-      io.to(roomCode).emit('auction:sold', { player: result.player, team: result.team, amount: result.player.soldPrice, auto, reason });
+      io.to(roomCode).emit('auction:sold', { player: viewPlayer(result.player, roomCode), team: result.team, amount: result.player.soldPrice, auto, reason });
     } else {
       const result = await executeUnsold(session);
       if (result === false) return; // atomic claim failed — another path already processed this player
       processed = true;
-      io.to(roomCode).emit('auction:unsold', { player: result, auto, reason });
+      io.to(roomCode).emit('auction:unsold', { player: viewPlayer(result, roomCode), auto, reason });
     }
 
     await emitWithdrawState(io, roomCode, session, { reason: 'reset' });
@@ -399,6 +400,7 @@ const getSession = async (req, res) => {
     }
 
     const plain = session.toObject();
+    plain.currentPlayer = viewPlayer(plain.currentPlayer, roomCode);
     plain.timeLeft = timer.getTimeLeft(roomCode);
     plain.serverNow = Date.now();
     plain.minNextBid = session.currentBid
@@ -445,8 +447,11 @@ const startAuction = async (req, res) => {
     session.withdrawnTeams = [];
     session.timerEndsAt = null;
     session.tradingClosed = false;
-    session.blindVotes = {};
-    session.blindResult = null;
+    session.lineups = {};
+    session.lineupsLocked = false;
+    session.lineupScores = null;
+    session.ownerVotes = {};
+    session.ownerResult = null;
     // Offers from an earlier run end here; none can be accepted once it is active.
     await withRoomLock(roomCode, async () => {
       await session.save();

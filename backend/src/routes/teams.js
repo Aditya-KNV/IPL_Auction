@@ -1,13 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const Team = require('../models/Team');
+const { viewTeam } = require('../utils/playerView');
 const { protect, auctioneerOnly } = require('../middleware/auth');
 
 router.get('/', protect, async (req, res) => {
   try {
     const teams = await Team.find({ roomCode: req.query.roomCode || null })
-      .populate('players', 'name role soldPrice nationality fitness');
-    res.json(teams);
+      .populate({
+        path: 'players',
+        select: 'name role soldPrice nationality fitness tradedFrom',
+        populate: { path: 'tradedFrom', select: 'name shortName' },
+      })
+      .lean();
+    res.json(teams.map((team) => viewTeam(team, req.query.roomCode)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -25,9 +31,9 @@ router.get('/available', async (req, res) => {
 
 router.get('/:id', protect, async (req, res) => {
   try {
-    const team = await Team.findOne({ _id: req.params.id, roomCode: req.query.roomCode || null }).populate('players');
+    const team = await Team.findOne({ _id: req.params.id, roomCode: req.query.roomCode || null }).populate('players').lean();
     if (!team) return res.status(404).json({ message: 'Team not found' });
-    res.json(team);
+    res.json(viewTeam(team, req.query.roomCode));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -55,10 +61,11 @@ router.patch('/:id/playing12', protect, async (req, res) => {
       { _id: req.params.id, roomCode: req.body.roomCode || null },
       { playing12 },
       { new: true }
-    ).populate('players').populate('playing12');
+    ).populate('players').populate('playing12').lean();
 
     if (!team) return res.status(404).json({ message: 'Team not found' });
-    res.json(team);
+    const { roomCode } = req.body;
+    res.json({ ...viewTeam(team, roomCode), playing12: viewTeam({ players: team.playing12 }, roomCode).players });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

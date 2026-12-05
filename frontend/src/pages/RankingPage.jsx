@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useMyTeam } from '../hooks/useMyTeam';
 import { useTrades } from '../hooks/useTrades';
 import PlayerStatsModal from '../components/players/PlayerStatsModal';
+import LineupGrid from '../components/teams/LineupGrid';
 
 
 const MEDAL = ['🥇', '🥈', '🥉'];
@@ -1072,6 +1073,27 @@ function buildReportHtml(rankings, verdict, myTeamShortName, teamOwners = {}, al
 </html>`;
 }
 
+// Cards for the all-teams view: the machine's 12 and the rest of each squad.
+const bestTwelves = (rankings, mode, allTeams, teamAssignments) => {
+  const owners = Object.fromEntries(
+    Object.values(teamAssignments ?? {}).map((a) => [String(a.teamId), a.claimedBy]),
+  );
+  const score = (entry) => (mode === 'squad' ? entry.squadScore : entry.score) ?? 0;
+  return [...rankings].sort((a, b) => score(b) - score(a)).flatMap((entry) => {
+    const team = allTeams.find((t) => t.shortName === entry.teamShortName);
+    if (!team) return [];
+    const starters = (mode === 'squad' ? entry.squadPlaying12 : entry.playing12) ?? [];
+    const used = new Set(starters.map((p) => String(p._id)));
+    return [{
+      team: { _id: team._id, shortName: team.shortName, color: team.color, owner: owners[String(team._id)] },
+      starters,
+      subs: null,
+      bench: (team.players ?? []).filter((p) => !used.has(String(p._id))),
+      note: score(entry),
+    }];
+  });
+};
+
 export default function RankingPage() {
   const [data, setData] = useState(null);
   const [loadingP12, setLoadingP12] = useState(false);
@@ -1341,6 +1363,12 @@ export default function RankingPage() {
           <div className="mb-5 rounded-2xl border border-white/[0.06] bg-surface-2 p-5">
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-neon">Ranking Verdict</p>
             <p className="text-sm leading-relaxed text-white/70">{data.verdict}</p>
+          </div>
+
+          {/* Every team's best 12 in one view; the full breakdowns follow. */}
+          <div className="mb-5 lg:relative lg:left-1/2 lg:w-[min(96vw,80rem)] lg:-translate-x-1/2">
+            <p className="mb-2 text-[10px] font-black uppercase tracking-[3px] text-white/30">All teams · best 12</p>
+            <LineupGrid myTeamId={myTeam?._id} cards={bestTwelves(data.rankings, mode, allTeams, teamAssignments)} />
           </div>
 
           {/* Sorted by the active mode's score */}

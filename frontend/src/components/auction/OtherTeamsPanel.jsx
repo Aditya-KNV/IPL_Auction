@@ -54,6 +54,11 @@ const SquadList = ({ players, onPlayerClick, loadingId }) => {
                   <span className="text-xs text-white/70 truncate">
                     {p.name}
                     {isOverseas(p) && <span className="ml-1 text-sky-400 text-[10px]">✈</span>}
+                    {p.tradedFrom && (
+                      <span className="ml-1.5 text-[9px] font-bold text-gold-bright" title={`Traded from ${p.tradedFrom.name}`}>
+                        ⇄ {p.tradedFrom.shortName}
+                      </span>
+                    )}
                   </span>
                 </div>
                 {p.soldPrice != null && (
@@ -73,7 +78,7 @@ const SquadList = ({ players, onPlayerClick, loadingId }) => {
 const TeamRow = ({ team, isMyTeam, username, onPlayerClick, loadingId }) => {
   const [expanded, setExpanded] = useState(false);
   const remaining  = normalizeCroreAmount(team.remainingPurse ?? 0);
-  const total      = normalizeCroreAmount(team.purse ?? 120);
+  const total      = normalizeCroreAmount(team.purse ?? 140);
   const spent      = normalizeCroreAmount(total - remaining);
   const pct        = total > 0 ? Math.max(2, (remaining / total) * 100) : 2;
   const playerCount= team.players?.length ?? 0;

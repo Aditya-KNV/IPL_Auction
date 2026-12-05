@@ -1,4 +1,5 @@
 const Player = require('../models/Player');
+const { viewPlayer, viewPlayers } = require('../utils/playerView');
 // Every query is limited to one room. Without a roomCode only the master
 // templates are visible, never another room's data.
 const roomOf = (req) => req.query.roomCode || null;
@@ -13,8 +14,8 @@ const getPlayers = async (req, res) => {
     if (team) filter.team = team;
     if (auctionSetName) filter.auctionSetName = auctionSetName;
 
-    const players = await Player.find(filter).populate('team', 'name shortName color');
-    res.json(players);
+    const players = await Player.find(filter).populate('team', 'name shortName color').lean();
+    res.json(viewPlayers(players, roomOf(req)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -36,9 +37,9 @@ const getSets = async (req, res) => {
 
 const getPlayer = async (req, res) => {
   try {
-    const player = await Player.findOne({ _id: req.params.id, roomCode: roomOf(req) }).populate('team');
+    const player = await Player.findOne({ _id: req.params.id, roomCode: roomOf(req) }).populate('team').lean();
     if (!player) return res.status(404).json({ message: 'Player not found' });
-    res.json(player);
+    res.json(viewPlayer(player, roomOf(req)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

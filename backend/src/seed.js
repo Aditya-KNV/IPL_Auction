@@ -9,39 +9,38 @@ const Team = require("./models/Team");
 const AuctionSession = require("./models/AuctionSession");
 const User = require("./models/User");
 const Trade = require("./models/Trade");
-const ChatMessage = require("./models/ChatMessage");
 
 // ── Teams ─────────────────────────────────────────────────────────────────────
 
 const TEAMS = [
-  { name: "Mumbai Indians", shortName: "MI", purse: 120, color: "#004BA0" },
+  { name: "Mumbai Indians", shortName: "MI", purse: 140, color: "#004BA0" },
   {
     name: "Chennai Super Kings",
     shortName: "CSK",
-    purse: 120,
+    purse: 140,
     color: "#F9CD05",
   },
-  { name: "Royal Challengers", shortName: "RCB", purse: 120, color: "#EC1C24" },
+  { name: "Royal Challengers", shortName: "RCB", purse: 140, color: "#EC1C24" },
   {
     name: "Kolkata Knight Riders",
     shortName: "KKR",
-    purse: 120,
+    purse: 140,
     color: "#3A225D",
   },
-  { name: "Rajasthan Royals", shortName: "RR", purse: 120, color: "#EA1A85" },
-  { name: "Delhi Capitals", shortName: "DC", purse: 120, color: "#0078BC" },
+  { name: "Rajasthan Royals", shortName: "RR", purse: 140, color: "#EA1A85" },
+  { name: "Delhi Capitals", shortName: "DC", purse: 140, color: "#0078BC" },
   {
     name: "Sunrisers Hyderabad",
     shortName: "SRH",
-    purse: 120,
+    purse: 140,
     color: "#F7A721",
   },
-  { name: "Punjab Kings", shortName: "PBKS", purse: 120, color: "#ED1B24" },
-  { name: "Gujarat Titans", shortName: "GT", purse: 120, color: "#1B4F8C" },
+  { name: "Punjab Kings", shortName: "PBKS", purse: 140, color: "#ED1B24" },
+  { name: "Gujarat Titans", shortName: "GT", purse: 140, color: "#1B4F8C" },
   {
     name: "Lucknow Super Giants",
     shortName: "LSG",
-    purse: 120,
+    purse: 140,
     color: "#00A7C4",
   },
 ];
@@ -11890,7 +11889,7 @@ async function seed() {
   // Wipe everything: users, rooms, players and teams. Dropping the collections
   // also removes outdated indexes, which are rebuilt from the models.
   console.log(`Wiping database "${mongoose.connection.db.databaseName}"`);
-  for (const model of [User, Player, Team, AuctionSession, Trade, ChatMessage]) {
+  for (const model of [User, Player, Team, AuctionSession, Trade]) {
     await model.init(); // let automatic index creation finish before dropping
     try {
       await model.collection.drop();
@@ -11899,7 +11898,7 @@ async function seed() {
     }
     await model.createIndexes();
   }
-  console.log("Cleared all users, rooms, players, teams, trades and chats");
+  console.log("Cleared all users, rooms, players, teams and trades");
 
   // Insert teams — use create() (not insertMany) so the pre-save hook
   // that initialises remainingPurse = purse is triggered for every document.

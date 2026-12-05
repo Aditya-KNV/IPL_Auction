@@ -3,16 +3,14 @@ import { useAuth } from '../../context/AuthContext';
 import { useRoom } from '../../context/RoomContext';
 import { formatCroreAmount, normalizeCroreAmount } from '../../utils/currency';
 
-const MIN_BID_INCREMENT = 0.2;
-const QUICK_BID_STEPS   = [0.2, 0.5, 1];
-
-const getIncrement   = () => MIN_BID_INCREMENT;
-const getMinNextBid  = (bid, hasExistingBid) =>
-  hasExistingBid ? normalizeCroreAmount(bid + getIncrement()) : normalizeCroreAmount(bid);
-const getQuickBids   = (currentBid, hasExistingBid) =>
-  (hasExistingBid ? QUICK_BID_STEPS : [0, ...QUICK_BID_STEPS])
-    .slice(0, 3)
-    .map(step => normalizeCroreAmount(currentBid + step));
+// Same steps as the server (backend/src/utils/bidRules.js).
+const getIncrement = (bidNow) => {
+  const amount = normalizeCroreAmount(bidNow);
+  if (amount < 1) return 0.1;
+  return amount < 5 ? 0.2 : 0.25;
+};
+const getNextBid = (bidNow, hasExistingBid) =>
+  normalizeCroreAmount(hasExistingBid ? bidNow + getIncrement(bidNow) : bidNow);
 const getBidderTeamId = (bidder) => bidder?.id || bidder?._id || null;
 
 // Shared derived state — used by both the "bid" and "withdraw" halves so they
@@ -38,7 +36,7 @@ function useBidPanelState({ highestBidder, withdrawnTeams }) {
 
 export default function BidPanel({
   mode = 'bid',
-  currentBid, minNextBid, highestBidder,
+  currentBid, highestBidder,
   withdrawnTeams = [], currentPlayer, bidError, onBid, onWithdraw,
 }) {
   const { myTeamAssignment, isLeading, hasExistingBid, hasWithdrawn } =
@@ -58,9 +56,9 @@ export default function BidPanel({
 
   const canBid      = !!currentPlayer && !!myTeamAssignment && !isLeading && !bidding && !hasWithdrawn;
   const canWithdraw = !!currentPlayer && !!myTeamAssignment && !isLeading && !hasWithdrawn && !withdrawing;
-  const quickBids   = useMemo(() => getQuickBids(currentBid, hasExistingBid), [currentBid, hasExistingBid]);
+  const nextBid     = getNextBid(currentBid, hasExistingBid);
 
-  const handleQuickBid = (amount) => {
+  const handleBid = (amount) => {
     if (!canBid) return;
     setBidding(true);
     clearTimeout(bidTimeoutRef.current);
@@ -111,8 +109,6 @@ export default function BidPanel({
     );
   }
 
-  const effectiveMin = minNextBid || (currentBid ? getMinNextBid(currentBid, hasExistingBid) : 0);
-
   return (
     <div className="flex flex-col gap-2 lg:gap-2.5 max-w-xl mx-auto w-full px-3 py-2 lg:px-4 lg:py-3">
 
@@ -134,36 +130,18 @@ export default function BidPanel({
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-2.5">
-        {quickBids.map((amount, i) => (
-          <button key={amount} onClick={() => handleQuickBid(amount)} disabled={!canBid}
-            className={`flex flex-col items-center py-2.5 lg:py-3.5 rounded-xl font-bold text-sm
-                        border transition-all active:scale-95
-                        disabled:opacity-30 disabled:cursor-not-allowed
-                        ${i === 0
-                          ? 'bg-gradient-to-b from-neon to-neon-dim text-black border-transparent shadow-[0_4px_16px_rgb(var(--neon)/.28),inset_0_1px_0_rgba(255,255,255,.35)] hover:brightness-110 hover:shadow-[0_4px_22px_rgb(var(--neon)/.42)]'
-                          : 'bg-white/[0.02] text-white border-white/[0.1] hover:border-neon/40 hover:text-neon hover:bg-neon/[0.04]'
-                        }`}>
-            <span className="font-bebas text-xl leading-none tracking-wider">
-              {formatCroreAmount(amount)}
-            </span>
-            <span className={`text-[9px] font-bold mt-0.5 tracking-widest
-                              ${i === 0 ? 'text-black/60' : 'text-white/30'}`}>
-              {i === 0 ? (hasExistingBid ? 'MIN BID' : 'BASE') : `+${i} STEP`}
-            </span>
-            <span className={`hidden lg:inline text-[9px] ${i === 0 ? 'text-black/40' : 'text-white/20'}`}>CR</span>
-          </button>
-        ))}
-      </div>
+      <button type="button" onClick={() => handleBid(nextBid)} disabled={!canBid}
+        className="flex w-full items-baseline justify-center gap-2 rounded-xl border border-transparent bg-gradient-to-b from-neon to-neon-dim py-3 lg:py-4 font-bold text-black shadow-[0_4px_16px_rgb(var(--neon)/.28),inset_0_1px_0_rgba(255,255,255,.35)] transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30">
+        <span className="text-xs tracking-widest">{hasExistingBid ? 'BID' : 'BID BASE'}</span>
+        <span className="font-bebas text-3xl leading-none tracking-wider">₹{formatCroreAmount(nextBid)}</span>
+        <span className="text-xs">CR</span>
+      </button>
 
-      <div className="hidden lg:flex items-center justify-between px-0.5">
-        <span className="text-[10px] text-white/25">
-          Step: <span className="text-white/50">+{formatCroreAmount(getIncrement())} Cr</span>
-        </span>
-        <span className="text-[10px] text-white/25">
-          Min: <span className="text-neon font-semibold">{formatCroreAmount(effectiveMin)} Cr</span>
-        </span>
-      </div>
+      <p className="text-center text-[10px] text-white/25">
+        {hasExistingBid
+          ? `Step +${formatCroreAmount(getIncrement(currentBid))} Cr`
+          : 'The first bid is the base price'}
+      </p>
     </div>
   );
 }

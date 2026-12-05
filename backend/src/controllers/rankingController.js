@@ -291,10 +291,7 @@ exports.generateRankings = async (req, res) => {
     const mode = req.body.mode === 'squad' ? 'squad' : 'playing12';
     const sessionQuery = { roomCode };
 
-    const session = await AuctionSession.findOne(sessionQuery).select('status tradingClosed ratingMode');
-    if (session?.ratingMode === 'blind') {
-      return res.status(400).json({ message: 'This room has no ratings. The owners rank the teams instead.' });
-    }
+    const session = await AuctionSession.findOne(sessionQuery).select('status tradingClosed');
     if (session?.status !== 'completed') {
       return res.status(400).json({ message: 'Rankings are available only after the auction has ended.' });
     }

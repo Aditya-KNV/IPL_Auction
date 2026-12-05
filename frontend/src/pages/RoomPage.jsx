@@ -11,19 +11,33 @@ import ThemeToggle from "../components/common/ThemeToggle";
 import { useMyTeam } from "../hooks/useMyTeam";
 import { useTrades } from "../hooks/useTrades";
 import TradesPanel from "../components/teams/TradesPanel";
-import ChatDock from "../components/chat/ChatDock";
 import OtherTeamsPanel from "../components/auction/OtherTeamsPanel";
 import MyTeamPanel from "../components/auction/MyTeamPanel";
 import PlayerStatsModal from "../components/players/PlayerStatsModal";
-import RankingPage from "./RankingPage";
-import BlindRankingPage from "./BlindRankingPage";
-import { useBlind } from "../hooks/useBlind";
+import RankingsTab from "./RankingsTab";
 import RatingFilters, { activeRatingFilters, meetsRatingFilters } from "../components/players/RatingFilters";
 import api from "../services/api";
+import { useRatingsHidden } from "../hooks/useRatingsHidden";
 import { downloadSquadsPdf } from "../utils/squadsPdf";
 import { STATUS_COLOR, getDisplayStatus } from "../utils/playerDisplay";
 
-function PlayersTab() {
+const STATUS_OPTIONS = [
+  ["available", "Available"], ["sold", "Sold"], ["unsold", "Unsold"], ["in-auction", "In auction"],
+];
+
+// Lower case without accents or punctuation, so "ms dhoni" finds "M.S. Dhoni".
+const plainText = (text) => String(text ?? "")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const searchWords = (query) => plainText(query).split(" ").filter(Boolean);
+// Every typed word must appear in the name or the owning team.
+const matchesSearch = (player, words) => {
+  const name = plainText(player.name);
+  const text = `${name} ${name.replace(/ /g, "")} ${plainText(player.team?.shortName)}`;
+  return words.every((word) => text.includes(word));
+};
+
+function PlayersTab({ active }) {
   const { socket } = useSocket();
   const { room } = useRoom();
   const [players, setPlayers] = useState([]);
@@ -52,42 +66,63 @@ function PlayersTab() {
       .catch(console.error);
   }, [room?.code]);
 
-  const load = () => {
-    const params = {};
-    if (role) params.role = role;
-    if (status) params.status = status;
-    if (auctionSetName) params.auctionSetName = auctionSetName;
-    if (room?.code) params.roomCode = room.code;
+  // The list is large, so it is fetched only while this tab is on screen.
+  // Anything that happens meanwhile marks it out of date.
+  const [version, setVersion] = useState(0);
+  const loaded = React.useRef("");
+  const latest = React.useRef(0);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const changed = () => setVersion((v) => v + 1);
+    const events = [
+      "auction:nextPlayer", "auction:sold", "auction:unsold", "auction:status",
+      "auction:completed", "trade:updated", "settings:ratings-updated", "connect",
+    ];
+    events.forEach((event) => socket.on(event, changed));
+    return () => events.forEach((event) => socket.off(event, changed));
+  }, [socket]);
+
+  useEffect(() => {
+    if (!active || !room?.code) return;
+    const wanted = `${room.code}:${version}`;
+    if (loaded.current === wanted) return;
+    loaded.current = wanted;
+    latest.current += 1;
+    const request = latest.current;
     api
-      .get("/players", { params })
-      .then((r) => setPlayers(r.data))
-      .catch(console.error);
-  };
+      .get("/players", { params: { roomCode: room.code } })
+      .then((r) => {
+        if (request === latest.current) setPlayers(r.data);
+      })
+      .catch((err) => {
+        loaded.current = ""; // try again when the tab is next opened
+        console.error(err);
+      });
+  }, [active, room?.code, version]);
 
-  useEffect(() => {
-    load();
-  }, [role, status, auctionSetName, room?.code]);
+  const ratingsHidden = useRatingsHidden();
+  const ratingFilters = ratingsHidden ? [] : activeRatingFilters(role, ratingMins);
 
-  useEffect(() => {
-    if (!socket) return;
-    socket.on("auction:sold", load);
-    socket.on("auction:unsold", load);
-    socket.on("trade:updated", load);
-    return () => {
-      socket.off("auction:sold", load);
-      socket.off("auction:unsold", load);
-      socket.off("trade:updated", load);
-    };
-  }, [socket, role, status, auctionSetName, room?.code]);
-
-  const ratingFilters = activeRatingFilters(role, ratingMins);
-
-  const filtered = useMemo(() => {
-    const active = activeRatingFilters(role, ratingMins);
-    const q = search.trim().toLowerCase();
+  // Everything except the status choice, so each status can show its count.
+  const matching = useMemo(() => {
+    const minimums = ratingsHidden ? [] : activeRatingFilters(role, ratingMins);
+    const words = searchWords(search);
     return players.filter((p) =>
-      meetsRatingFilters(p, active) && (!q || p.name.toLowerCase().includes(q)));
-  }, [players, role, ratingMins, search]);
+      (!role || p.role === role)
+      && (!auctionSetName || p.auctionSetName === auctionSetName)
+      && matchesSearch(p, words)
+      && meetsRatingFilters(p, minimums));
+  }, [players, role, auctionSetName, ratingMins, search, ratingsHidden]);
+
+  const filtered = useMemo(
+    () => (status ? matching.filter((p) => p.status === status) : matching),
+    [matching, status],
+  );
+  const statusCounts = useMemo(
+    () => matching.reduce((counts, p) => ({ ...counts, [p.status]: (counts[p.status] ?? 0) + 1 }), {}),
+    [matching],
+  );
 
   const openPlayer = async (id) => {
     setLoadingPlayer(true);
@@ -127,7 +162,7 @@ function PlayersTab() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
           </svg>
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search player…"
+            placeholder="Search name or team…"
             className="bg-transparent text-white text-sm outline-none flex-1 min-w-0 md:w-36 placeholder-white/20" />
           {search && (
             <button onClick={() => setSearch("")} className="text-white/30 hover:text-white ml-1">
@@ -146,8 +181,10 @@ function PlayersTab() {
 
         <select value={status} onChange={(e) => setStatus(e.target.value)}
           className="bg-surface-2 border border-white/[0.08] text-white/70 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-neon/40">
-          <option value="">All Status</option>
-          {["available", "sold", "unsold", "in-auction"].map(s => <option key={s} value={s}>{s}</option>)}
+          <option value="">All Status ({matching.length})</option>
+          {STATUS_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>{label} ({statusCounts[value] ?? 0})</option>
+          ))}
         </select>
 
         <select value={auctionSetName} onChange={(e) => setAuctionSetName(e.target.value)}
@@ -164,7 +201,7 @@ function PlayersTab() {
         )}
       </div>
 
-      {role && (
+      {role && !ratingsHidden && (
         <div className="mb-4">
           <RatingFilters role={role} mins={ratingMins} onChange={setRatingMins} />
         </div>
@@ -376,6 +413,7 @@ function SettingsTab() {
 
   const mySocketId = socket?.id;
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
+  const showRatings = !!room?.showRatings;
 
   // Load current timer duration from session
   useEffect(() => {
@@ -421,6 +459,22 @@ function SettingsTab() {
           Only the host can change room settings.
         </div>
       )}
+
+      {/* Ratings */}
+      <div className={`flex items-center justify-between gap-4 bg-surface border rounded-2xl p-6 ${amHost ? "border-white/[0.08]" : "border-white/[0.04] opacity-60"}`}>
+        <div>
+          <h3 className="text-white/60 text-xs font-black uppercase tracking-widest mb-1">Show ratings</h3>
+          <p className="text-white/25 text-xs">
+            When off, players show only name, role, nationality, set and price. Machine ranking works either way.
+          </p>
+        </div>
+        <button type="button" role="switch" aria-checked={showRatings} aria-label="Show ratings"
+          disabled={!amHost}
+          onClick={() => socket?.emit("settings:update-ratings", { show: !showRatings })}
+          className={`relative h-7 w-12 flex-shrink-0 rounded-full transition disabled:cursor-not-allowed ${showRatings ? "bg-neon" : "bg-white/[0.15]"}`}>
+          <span className={`absolute top-1 h-5 w-5 rounded-full bg-[#fff] shadow transition-all ${showRatings ? "left-6" : "left-1"}`} />
+        </button>
+      </div>
 
       {/* Timer */}
       <div className={`bg-surface border rounded-2xl p-6 ${amHost ? "border-white/[0.08]" : "border-white/[0.04] opacity-40 pointer-events-none"}`}>
@@ -494,16 +548,14 @@ const TABS = [
 ];
 
 function RulesTab() {
-  const blind = useBlind();
-  // `rated` sections describe the scoring, which a no-ratings room does not use.
-  const Section = ({ title, rated, children }) => (rated && blind ? null : (
+  const Section = ({ title, children }) => (
     <div className="bg-surface border border-white/[0.06] rounded-2xl p-6 mb-6">
       <h2 className="text-neon font-bold text-sm uppercase tracking-wider mb-4 border-b border-white/[0.06] pb-3">
         {title}
       </h2>
       {children}
     </div>
-  ));
+  );
 
   const Table = ({ headers, rows }) => (
     <div className="overflow-x-auto">
@@ -541,13 +593,11 @@ function RulesTab() {
         <Table
           headers={["Rule", "Value"]}
           rows={[
-            ["Minimum bid increment", "0.2 Crores (20 Lakhs)"],
-            ["Quick bid buttons", "+0.2 Cr, +0.5 Cr, +1 Cr"],
-            [
-              "First bid",
-              "Must be ≥ player's base price (no increment needed)",
-            ],
-            ["Subsequent bids", "Must be ≥ current bid + 0.2 Cr"],
+            ["Below 1 Cr", "Each bid adds 0.10 Cr"],
+            ["1 Cr to below 5 Cr", "Each bid adds 0.20 Cr"],
+            ["5 Cr and above", "Each bid adds 0.25 Cr"],
+            ["First bid", "The player's base price"],
+            ["Consecutive bids", "Not allowed: wait for another team to outbid you"],
             [
               "Bid timer",
               "10 seconds default (configurable 5–120s, host only)",
@@ -568,10 +618,10 @@ function RulesTab() {
         <Table
           headers={["Rule", "Value"]}
           rows={[
-            ["Starting purse per team", "120 Crores"],
+            ["Starting purse per team", "140 Crores"],
             ["Purse deduction", "Exact final bid amount (2 decimal places)"],
             ["Bid blocked when", "remaining purse < bid amount"],
-            ["Purse on reset", "Restored to full 120 Crores"],
+            ["Purse on reset", "Restored to full 140 Crores"],
           ]}
         />
       </Section>
@@ -615,7 +665,7 @@ function RulesTab() {
       </Section>
 
       {/* ── TEAM SCORE OVERVIEW ── */}
-      <Section title="Team Score Overview (0–100)" rated>
+      <Section title="Team Score Overview (0–100)">
         <p className="text-white/60 text-sm mb-4">
           Final team score is the sum of 7 components:
         </p>
@@ -654,7 +704,7 @@ function RulesTab() {
       </Section>
 
       {/* ── BATTING SCORING ── */}
-      <Section title="Batting Score Breakdown" rated>
+      <Section title="Batting Score Breakdown">
         <h3 className="text-white font-semibold text-sm mb-2">
           1. Wicket-Keeper Score (Max 3 pts)
         </h3>
@@ -715,7 +765,7 @@ function RulesTab() {
       </Section>
 
       {/* ── BOWLING SCORING ── */}
-      <Section title="Bowling Score Breakdown" rated>
+      <Section title="Bowling Score Breakdown">
         <h3 className="text-white font-semibold text-sm mb-2">
           1. Total Overs Score (Max 2 pts)
         </h3>
@@ -786,21 +836,19 @@ function RulesTab() {
         />
       </Section>
 
-      {blind && (
-        <Section title="No-ratings ranking">
-          <Table
-            headers={["Rule", "Value"]}
-            rows={[
-              ["Player info", "Name, role, nationality, set and base price only"],
-              ["Who ranks", "Every owner, after the auction ends and trading is closed"],
-              ["What you rank", "All the other teams, best first (not your own)"],
-              ["Order", "The lowest average place wins; ties go to the team with more 1st places"],
-              ["Changes", "You can change your ranking until the host reveals the results"],
-              ["Reveal", "The host reveals the table; rankings are not shown one by one"],
-            ]}
-          />
-        </Section>
-      )}
+      <Section title="Manual Ranking">
+        <Table
+          headers={["Rule", "Value"]}
+          rows={[
+            ["Line-up", "Each owner picks 11 starters (max 4 overseas) and 4 subs"],
+            ["Bench", "Every other player in the squad"],
+            ["Visibility", "Saved line-ups are visible to the whole room"],
+            ["Voting", "After the host locks line-ups, owners rank all teams except their own"],
+            ["Order", "Lowest average place wins; ties go to more 1st places"],
+            ["Machine score", "The 11 plus whichever one of the 4 subs scores highest; starters are not changed"],
+          ]}
+        />
+      </Section>
 
       {/* ── TRADING ── */}
       <Section title="Trading">
@@ -812,13 +860,13 @@ function RulesTab() {
             ["Players", "Any number on each side, at least one each"],
             ["Money", "Purses and player prices do not change"],
             ["Limits", "Both squads must stay within the squad and overseas limits"],
-            [blind ? "Ranking" : "Ratings", blind ? "Opens after trading is closed" : "Can be generated only after trading is closed"],
+            ["Rankings", "Open after trading is closed"],
           ]}
         />
       </Section>
 
       {/* ── SUPPLEMENTARY SCORES ── */}
-      <Section title="Supplementary Score Formulas" rated>
+      <Section title="Supplementary Score Formulas">
         <div className="space-y-4">
           {[
             {
@@ -915,7 +963,7 @@ function RulesTab() {
       </Section>
 
       {/* ── SQUAD RATING MODE ── */}
-      <Section title="Squad Rating Mode" rated>
+      <Section title="Squad Rating Mode">
         <p className="text-white/60 text-sm mb-4">
           When you click <strong className="text-neon">🛡️ Rate by Squad</strong>, the scoring formula changes to
           reward bench depth over tactical flexibility. The Playing 12 is still selected optimally, but the{" "}
@@ -973,7 +1021,7 @@ function RulesTab() {
           headers={["Constant", "Value"]}
           rows={[
             ["Teams", "10 (MI, CSK, RCB, KKR, RR, DC, SRH, PBKS, GT, LSG)"],
-            ["Starting purse per team", "120 Crores"],
+            ["Starting purse per team", "140 Crores"],
             ["Max squad size", "25 players"],
             ["Playing-12 overseas cap", "4 players"],
             ["Min bid increment", "0.2 Crores"],
@@ -996,6 +1044,9 @@ function InRoomLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("Lobby");
+  // Tabs opened so far; they stay mounted, so their filters are kept.
+  const visited = React.useRef(new Set()).current;
+  visited.add(activeTab);
 
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
@@ -1003,7 +1054,6 @@ function InRoomLayout() {
     }
   }, []);
 
-  const blind = useBlind();
   const myAssignment = user ? teamAssignments?.[user.id] : null;
   const trading = useTrades(room?.code, myAssignment?.teamId);
   // Offers waiting for my answer.
@@ -1044,7 +1094,6 @@ function InRoomLayout() {
           </div>
 
           <div className="flex-shrink-0 ml-auto pl-2 flex items-center gap-2">
-            <ChatDock />
             <ThemeToggle />
             <button onClick={() => { logout(); navigate('/login'); }}
               className="text-[11px] font-medium text-white/35 hover:text-white/70
@@ -1092,19 +1141,19 @@ function InRoomLayout() {
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Teams" ? "" : "hidden"}`}>
-          <TeamsTab trading={trading} incoming={incoming} />
+          {visited.has("Teams") && <TeamsTab trading={trading} incoming={incoming} />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Players" ? "" : "hidden"}`}>
-          <PlayersTab />
+          {visited.has("Players") && <PlayersTab active={activeTab === "Players"} />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Rankings" ? "" : "hidden"}`}>
-          {blind ? <BlindRankingPage /> : <RankingPage />}
+          {visited.has("Rankings") && <RankingsTab />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Rules" ? "" : "hidden"}`}>
-          <RulesTab />
+          {visited.has("Rules") && <RulesTab />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Settings" ? "" : "hidden"}`}>

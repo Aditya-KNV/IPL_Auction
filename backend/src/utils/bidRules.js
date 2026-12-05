@@ -1,41 +1,29 @@
 /**
  * Bid rules (all values in Crores).
  *
- * Minimum legal raise: +0.2 Cr (20 Lakhs)
- * Quick bid buttons:   +0.2 Cr, +0.5 Cr, +1 Cr
+ * There is exactly one legal next bid: the current bid plus a fixed step.
+ *   below 1 Cr   +0.10
+ *   below 5 Cr   +0.20
+ *   5 Cr and up  +0.25
  */
 
-const MIN_BID_INCREMENT = 0.2;
-const QUICK_BID_STEPS = [0.2, 0.5, 1];
+const BID_STEPS = [
+  { below: 1, step: 0.1 },
+  { below: 5, step: 0.2 },
+  { below: Infinity, step: 0.25 },
+];
+
 const normalizeBidAmount = (amount) => Number(Number(amount || 0).toFixed(2));
 
-/**
- * Returns the minimum raise increment for a given bid.
- * @param {number} currentBid - in Crores
- */
-const getBidIncrement = () => MIN_BID_INCREMENT;
+const getBidIncrement = (currentBid) =>
+  BID_STEPS.find(({ below }) => normalizeBidAmount(currentBid) < below).step;
 
 /**
- * Returns the lowest amount a new bid may be.
+ * The amount of the next bid. The first bid is the base price itself.
  */
 const getMinNextBid = (currentBid, hasExistingBid = false) =>
   hasExistingBid
     ? normalizeBidAmount(currentBid + getBidIncrement(currentBid))
     : normalizeBidAmount(currentBid);
 
-/**
- * Returns true when proposedBid is a valid raise over currentBid.
- */
-const isValidBid = (currentBid, proposedBid, hasExistingBid = false) =>
-  Number.isFinite(proposedBid) &&
-  normalizeBidAmount(proposedBid) >= getMinNextBid(currentBid, hasExistingBid);
-
-/**
- * Returns up to `count` quick bid options above currentBid.
- */
-const getQuickBids = (currentBid, count = 3, hasExistingBid = false) => {
-  const steps = hasExistingBid ? QUICK_BID_STEPS : [0, ...QUICK_BID_STEPS];
-  return steps.slice(0, count).map((step) => normalizeBidAmount(currentBid + step));
-};
-
-module.exports = { getBidIncrement, getMinNextBid, isValidBid, getQuickBids, normalizeBidAmount, QUICK_BID_STEPS };
+module.exports = { getBidIncrement, getMinNextBid, normalizeBidAmount };

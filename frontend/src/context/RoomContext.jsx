@@ -29,6 +29,8 @@ const reducer = (state, action) => {
         ...state,
         room: state.room ? { ...state.room, users: action.users, hostId: action.hostId, hostUserId: action.hostUserId ?? state.room.hostUserId } : state.room,
       };
+    case 'RATINGS':
+      return { ...state, room: state.room ? { ...state.room, showRatings: action.showRatings } : state.room };
     case 'TEAMS_UPDATED':
       return { ...state, teamAssignments: action.teamAssignments };
     case 'LEFT':
@@ -56,6 +58,7 @@ export const RoomProvider = ({ children }) => {
     socket.on('room:joined',        ({ room })            => dispatch({ type: 'JOINED', room }));
     socket.on('room:users',         ({ users, hostId, hostUserId }) => dispatch({ type: 'USERS_UPDATED', users, hostId, hostUserId }));
     socket.on('room:teams-updated', ({ teamAssignments }) => dispatch({ type: 'TEAMS_UPDATED', teamAssignments }));
+    socket.on('settings:ratings-updated', ({ showRatings }) => dispatch({ type: 'RATINGS', showRatings }));
     socket.on('room:kicked',        ()                    => dispatch({ type: 'LEFT' }));
     socket.on('room:host-transferred', ({ reason }) => {
       if (reason === 'host-offline') {
@@ -74,6 +77,7 @@ export const RoomProvider = ({ children }) => {
       socket.off('room:users');
       socket.off('room:teams-updated');
       socket.off('room:kicked');
+      socket.off('settings:ratings-updated');
       socket.off('room:host-transferred');
       socket.off('room:error');
     };
@@ -98,9 +102,9 @@ export const RoomProvider = ({ children }) => {
   }, [socket, user, state.status]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
-  const createRoom = useCallback((mode = 'rated') => {
+  const createRoom = useCallback(() => {
     dispatch({ type: 'CLEAR_ERROR' });
-    socket?.emit('room:create', { mode });
+    socket?.emit('room:create');
   }, [socket]);
 
   const joinRoom = useCallback((code) => {

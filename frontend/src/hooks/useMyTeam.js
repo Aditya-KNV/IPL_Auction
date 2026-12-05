@@ -46,7 +46,11 @@ export const useMyTeam = () => {
   useEffect(() => {
     if (!socket) return undefined;
     socket.on('trade:updated', fetchTeams);
-    return () => socket.off('trade:updated', fetchTeams);
+    socket.on('settings:ratings-updated', fetchTeams);
+    return () => {
+      socket.off('trade:updated', fetchTeams);
+      socket.off('settings:ratings-updated', fetchTeams);
+    };
   }, [socket, fetchTeams]);
 
   // ── Socket: update state directly from event data (no API round-trip) ────────
