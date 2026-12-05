@@ -1,4 +1,5 @@
 const AuctionSession = require('../models/AuctionSession');
+const { recordLot, roomHistory, clearHistory } = require('../services/auctionHistory');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
 const { getIO } = require('../socket');
@@ -11,7 +12,7 @@ const { viewPlayer } = require('../utils/playerView');
 const { cancelPending, withRoomLock } = require('../services/trades');
 const { ensureRoomData } = require('../services/roomData');
 
-const NEXT_PLAYER_DELAY_MS = 200;
+const NEXT_PLAYER_DELAY_MS = 2200; // time for the hammer to fall on screen
 
 // ── Concurrency guards ────────────────────────────────────────────────────────
 // Node.js is single-threaded, so a plain Set acquired synchronously is atomic.
@@ -174,7 +175,7 @@ const executeSale = async (session) => {
       },
       $push: { soldPlayers: playerIdToFinish },
     },
-    { new: true }
+    { new: false } // as it was, with the bids
   );
 
   if (!updatedSession) {
@@ -212,6 +213,10 @@ const executeSale = async (session) => {
   player.soldPrice = finalBid;
   await player.save();
 
+  await recordLot({
+    roomCode: updatedSession.roomCode, player, team: team._id, amount: finalBid, bids: updatedSession.bids,
+  });
+
   return { player: player.toObject(), team: updatedTeam.toObject() };
 };
 
@@ -234,7 +239,7 @@ const executeUnsold = async (session) => {
       },
       $push: { unsoldPlayers: playerIdToFinish },
     },
-    { new: true }
+    { new: false } // as it was, with the bids
   );
 
   if (!updatedSession) {
@@ -248,6 +253,8 @@ const executeUnsold = async (session) => {
     player.status = 'unsold';
     await player.save();
   }
+
+  if (player) await recordLot({ roomCode: updatedSession.roomCode, player, bids: updatedSession.bids });
 
   return player ? player.toObject() : null;
 };
@@ -442,6 +449,7 @@ const startAuction = async (req, res) => {
     session.currentBid = 0;
     session.currentHighestBidder = null;
     session.bids = [];
+    await clearHistory(roomCode);
     session.soldPlayers = [];
     session.unsoldPlayers = [];
     session.withdrawnTeams = [];
@@ -463,6 +471,15 @@ const startAuction = async (req, res) => {
     await bringNextPlayer(session, io, roomCode);
 
     res.json({ message: 'Auction started' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+const getHistory = async (req, res) => {
+  try {
+    const roomCode = req.query.roomCode;
+    res.json(roomCode ? await roomHistory(roomCode) : []);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -653,6 +670,7 @@ const cancelAcceleratedMode = (roomCode) => {
 };
 
 module.exports = {
+  getHistory,
   applyWithdraw,
   emitWithdrawState,
   getSession,

@@ -6,10 +6,7 @@ export default function ThemeToggle({ className = '' }) {
   const isDark = theme === 'dark';
   return (
     <button onClick={toggleTheme} title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`flex items-center justify-center w-7 h-7 rounded-lg flex-shrink-0
-                 border border-white/[0.08] text-white/45
-                 hover:text-white/80 hover:border-white/[0.16] hover:bg-white/[0.04]
-                 transition-all duration-150 ${className}`}>
+      className={`flex items-center justify-center w-8 h-8 flex-shrink-0 btn-ink ${className}`}>
       {isDark ? (
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}

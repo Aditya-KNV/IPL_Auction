@@ -202,7 +202,9 @@ const leaveRoomExplicit = (socketId, { releaseTeam = false, onHostTransfer } = {
   return leaveRoom(socketId, { onHostTransfer });
 };
 
-const pickTeam = (socketId, teamInfo) => {
+// `started` is true once the auction has begun: from then on a team can only be
+// claimed by someone who holds none, never swapped.
+const pickTeam = (socketId, teamInfo, { started = false } = {}) => {
   const code = socketToRoom.get(socketId);
   if (!code) return { error: 'Not in a room' };
 
@@ -211,6 +213,10 @@ const pickTeam = (socketId, teamInfo) => {
   if (!room || !socket) return { error: 'Not in a room' };
 
   const { userId } = socket;
+  const held = room.teamAssignments.get(userId);
+  if (started && held && String(held.teamId) !== String(teamInfo.teamId)) {
+    return { error: 'The auction has started, so you cannot switch teams' };
+  }
 
   for (const [uid, info] of room.teamAssignments) {
     if (info.teamId === teamInfo.teamId && uid !== userId) {

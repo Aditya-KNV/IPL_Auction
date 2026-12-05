@@ -22,14 +22,14 @@ const price = (player) => (player.soldPrice != null
   : '');
 
 const Heading = ({ children }) => (
-  <p className="text-[10px] font-black uppercase tracking-[3px] text-white/25 mb-2">{children}</p>
+  <p className="section-title mb-2">{children}</p>
 );
 
 const PlayerName = ({ player }) => (
   <>
     <span className="truncate font-semibold text-white">{player.name}</span>
     {isOverseasPlayer(player) && <span className="flex-shrink-0 text-xs text-sky-400" title="Overseas">✈</span>}
-    <span className="flex-shrink-0 rounded border border-white/[0.08] px-1.5 text-[9px] font-bold text-white/40">
+    <span className="flex-shrink-0 border border-white/[0.2] px-1.5 text-[13px] font-bold text-white/60">
       {ROLE_SHORT[player.role] ?? player.role}
     </span>
   </>
@@ -37,19 +37,19 @@ const PlayerName = ({ player }) => (
 
 // A squad with checkboxes for choosing the players to exchange.
 const Picker = ({ title, players, chosen, onToggle }) => (
-  <div className="min-w-0 rounded-xl border border-white/[0.06] bg-surface-2/40">
-    <p className="border-b border-white/[0.06] px-3 py-2 text-xs font-bold text-white/60">
+  <div className="min-w-0 border border-white/[0.14] bg-surface-2/40">
+    <p className="border-b border-white/[0.06] px-3 py-2 text-base font-bold text-white/70">
       {title} <span className="text-neon">({chosen.length})</span>
     </p>
-    <div className="max-h-64 overflow-y-auto custom-scrollbar p-1">
-      {players.length === 0 && <p className="px-2 py-3 text-xs text-white/30">No players.</p>}
+    <div className="max-h-96 overflow-y-auto custom-scrollbar p-1">
+      {players.length === 0 && <p className="px-2 py-3 text-base text-white/60">No players.</p>}
       {players.map((player) => (
         <label key={player._id}
-          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-xs hover:bg-white/[0.04]">
+          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-lg hover:bg-white/[0.04]">
           <input type="checkbox" className="h-4 w-4 flex-shrink-0 accent-current text-neon"
             checked={chosen.includes(player._id)} onChange={() => onToggle(player._id)} />
           <PlayerName player={player} />
-          <span className="ml-auto flex-shrink-0 tabular-nums text-white/30">{price(player)}</span>
+          <span className="ml-auto flex-shrink-0 text-base tabular-nums text-white/60">{price(player)}</span>
         </label>
       ))}
     </div>
@@ -58,10 +58,10 @@ const Picker = ({ title, players, chosen, onToggle }) => (
 
 const Side = ({ team, players }) => (
   <div className="min-w-0">
-    <p className="mb-1 truncate text-[11px] font-bold text-white/40">{team?.shortName} gives</p>
+    <p className="mb-1 truncate text-sm font-bold text-white/60">{team?.shortName} gives</p>
     <ul className="space-y-1">
       {players.map((player) => (
-        <li key={player._id} className="flex items-center gap-1.5 text-xs">
+        <li key={player._id} className="flex items-center gap-1.5 text-lg">
           <PlayerName player={player} />
         </li>
       ))}
@@ -70,12 +70,12 @@ const Side = ({ team, players }) => (
 );
 
 const TradeCard = ({ trade, children }) => (
-  <div className="rounded-xl border border-white/[0.06] bg-surface p-3">
+  <div className="panel p-3">
     <div className="mb-2 flex items-center justify-between gap-2">
-      <p className="truncate text-sm font-bold text-white">
+      <p className="font-bebas truncate text-3xl text-white">
         {trade.fromTeam?.shortName} ⇄ {trade.toTeam?.shortName}
       </p>
-      <span className={`text-[10px] font-black uppercase tracking-wider ${STATUS_STYLE[trade.status]}`}>
+      <span className={`text-base font-black uppercase tracking-wider ${STATUS_STYLE[trade.status]}`}>
         {trade.status}
       </span>
     </div>
@@ -89,7 +89,7 @@ const TradeCard = ({ trade, children }) => (
 
 const Button = ({ primary, ...props }) => (
   <button type="button"
-    className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+    className={`flex-1 rounded-lg px-3 py-2.5 text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
       primary ? 'bg-neon text-black hover:brightness-110'
         : 'border border-white/[0.1] text-white/60 hover:text-white'
     }`}
@@ -175,12 +175,12 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 panel p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-bold text-white">
+          <p className="section-title">
             {open ? 'Trading is open' : closed ? 'Trading is closed' : 'Trading has not started'}
           </p>
-          <p className="mt-0.5 text-xs text-white/40">
+          <p className="mt-0.5 text-base text-white/60">
             {open && 'Exchange players with other owners. Purses and prices stay the same.'}
             {closed && 'Squads are final. Go to the Rankings tab.'}
             {!open && !closed && 'It opens when the auction ends.'}
@@ -194,7 +194,7 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
               label: 'Close trading',
               run: () => send('/trades/close'),
             })}
-            className="flex-shrink-0 rounded-lg border border-bid-red/30 px-4 py-2 text-xs font-bold text-bid-red hover:border-bid-red/60 disabled:opacity-40">
+            className="flex-shrink-0 rounded-lg border border-bid-red/30 px-4 py-2.5 text-base font-bold text-bid-red hover:border-bid-red/60 disabled:opacity-40">
             Close trading
           </button>
         )}
@@ -235,13 +235,13 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
       {open && mine && (
         <div>
           <Heading>New offer</Heading>
-          <div className="space-y-3 rounded-xl border border-white/[0.06] bg-surface p-3">
+          <div className="space-y-3 panel p-3">
             {others.length === 0 ? (
               <p className="text-sm text-white/40">No other team has an owner yet.</p>
             ) : (
               <select value={otherId} aria-label="Team to trade with"
                 onChange={(e) => { setOtherId(e.target.value); setGet([]); setError(''); }}
-                className="w-full rounded-lg border border-white/[0.1] bg-surface-2 px-3 py-2 text-sm text-white">
+                className="w-full rounded-lg border border-white/[0.1] bg-surface-2 px-3 py-3 text-lg text-white">
                 <option value="">Choose a team…</option>
                 {others.map((t) => (
                   <option key={t._id} value={t._id}>{t.name} — {owners[String(t._id)]}</option>
@@ -255,7 +255,7 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
                   <Picker title="You give" players={mine.players ?? []} chosen={give} onToggle={toggle(setGive)} />
                   <Picker title="You get" players={other.players ?? []} chosen={get} onToggle={toggle(setGet)} />
                 </div>
-                <div className="space-y-0.5 text-xs">
+                <div className="space-y-0.5 text-base">
                   {preview.map((p) => (
                     <p key={p.name} className={p.valid ? 'text-white/40' : 'font-bold text-bid-red'}>
                       {p.name} after the trade: {p.size}/{p.max} players, {p.overseas}/{p.cap} overseas

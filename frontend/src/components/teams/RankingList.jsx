@@ -18,15 +18,15 @@ export default function RankingList({ ranking, teams, onChange }) {
         <ol className="space-y-2" data-testid="ranking-list">
           {ranking.map((id, index) => (
             <SortableRow key={id} id={id} label={teams[id].name}
-              className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-surface p-2">
+              className="flex items-center gap-2 border border-white/[0.2] bg-surface p-2">
               {(grip) => (
                 <>
                   {grip}
-                  <span className="w-6 text-center text-sm font-black tabular-nums text-neon">{index + 1}</span>
+                  <span className="w-7 text-center text-lg font-black tabular-nums text-neon">{index + 1}</span>
                   <span className="inline-block h-3 w-3 flex-shrink-0 rounded-full" style={{ background: teams[id].color }} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
+                  <span className="min-w-0 flex-1 truncate text-lg font-semibold text-white">
                     {teams[id].name}
-                    {teams[id].owner && <span className="ml-1.5 text-xs font-normal text-white/35">{teams[id].owner}</span>}
+                    {teams[id].owner && <span className="ml-1.5 text-sm font-normal text-white/60">{teams[id].owner}</span>}
                   </span>
                   {[['▲', -1, 'up', index === 0], ['▼', 1, 'down', index === ranking.length - 1]].map(([icon, step, word, off]) => (
                     <button key={word} type="button" disabled={off} aria-label={`Move ${teams[id].name} ${word}`}

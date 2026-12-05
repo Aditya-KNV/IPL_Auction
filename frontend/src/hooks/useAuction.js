@@ -133,6 +133,8 @@ export const useAuction = () => {
     const onNextPlayer = ({ player, currentBid, timerDuration, timerEndsAt, serverNow, minNextBid }) => {
       const adj       = timerEndsAt ? adjustExpiry(timerEndsAt, serverNow) : Date.now() + timerDuration * 1000;
       const remaining = Math.max(0, Math.ceil((adj - Date.now()) / 1000));
+      setSoldFlash(null);
+      setUnsoldFlash(null);
       setCurrentPlayer(player);
       setCurrentBid(normalizeCroreAmount(currentBid));
       setMinNextBid(normalizeCroreAmount(minNextBid || 0));
@@ -178,7 +180,7 @@ export const useAuction = () => {
       stopLocalTick();
       setTimeLeft(0);
       setSoldFlash({ player, team, amount: normalizeCroreAmount(amount), auto });
-      setTimeout(() => setSoldFlash(null), 800);
+      setTimeout(() => setSoldFlash(null), 2400);
       setCurrentPlayer(null);
       setCurrentBid(0);
       setMinNextBid(0);
@@ -195,7 +197,7 @@ export const useAuction = () => {
       stopLocalTick();
       setTimeLeft(0);
       setUnsoldFlash(player);
-      setTimeout(() => setUnsoldFlash(null), 2500);
+      setTimeout(() => setUnsoldFlash(null), 2400);
       setCurrentPlayer(null);
       setCurrentBid(0);
       setMinNextBid(0);

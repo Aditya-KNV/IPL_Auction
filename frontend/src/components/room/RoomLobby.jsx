@@ -4,23 +4,25 @@ import { useSocket } from '../../context/SocketContext';
 import { useAuth }   from '../../context/AuthContext';
 import api           from '../../services/api';
 import ConfirmDialog from '../common/ConfirmDialog';
+import { TeamLogo } from '../common/Logos';
+import { textOn } from '../../utils/teamColors';
 
 const UserRow = ({ user, isHost, isMe, onKick, canKick, teamAssignments }) => {
   const assignment = Object.entries(teamAssignments).find(([uid]) => uid === user.userId)?.[1];
   return (
-    <div className={`flex items-center justify-between px-4 py-3 rounded-xl border transition
-      ${isMe ? 'bg-neon/[0.05] border-neon/20' : 'bg-white/[0.03] border-white/[0.06]'}`}>
+    <div className={`flex items-center justify-between px-3 py-2 border transition
+      ${isMe ? 'bg-white/[0.04] border-white' : 'border-white/[0.14]'}`}>
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center
                         font-bold text-sm text-white uppercase">
           {user.username[0]}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-semibold text-white">{user.username}</span>
-          {isMe && <span className="text-[10px] text-white/30">(you)</span>}
+          <span className="text-lg font-semibold text-white">{user.username}</span>
+          {isMe && <span className="text-[12px] text-white/30">(you)</span>}
           {assignment && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-              style={{ background: assignment.color + '22', color: assignment.color, border:`1px solid ${assignment.color}44` }}>
+            <span className="text-[12px] font-bold px-2 py-0.5 rounded-full"
+              style={{ background: assignment.color, color: textOn(assignment.color) }}>
               {assignment.shortName}
             </span>
           )}
@@ -28,7 +30,7 @@ const UserRow = ({ user, isHost, isMe, onKick, canKick, teamAssignments }) => {
       </div>
       <div className="flex items-center gap-2">
         {isHost && (
-          <span className="flex items-center gap-1 text-[9px] font-black tracking-widest
+          <span className="flex items-center gap-1 text-[12px] font-black tracking-widest
                            text-gold-bright bg-gold-bright/10 border border-gold-bright/25
                            px-2 py-1 rounded-full uppercase">
             HOST
@@ -36,9 +38,9 @@ const UserRow = ({ user, isHost, isMe, onKick, canKick, teamAssignments }) => {
         )}
         {canKick && !isHost && !isMe && (
           <button onClick={() => onKick(user.socketId)}
-            className="text-[10px] font-semibold text-bid-red/60 hover:text-bid-red
+            className="text-[12px] font-semibold text-bid-red/60 hover:text-bid-red
                        border border-bid-red/20 hover:border-bid-red/40
-                       px-2.5 py-1 rounded-full transition">
+                       px-2.5 py-1 transition">
             Kick
           </button>
         )}
@@ -53,26 +55,23 @@ const TeamCard = ({ team, takenBy, isMyTeam, onPick }) => {
     <button
       onClick={() => !isTaken && onPick(team)}
       disabled={isTaken}
-      className={`relative p-3 rounded-xl border text-left transition-all
+      className={`relative min-w-0 border-2 p-3 lg:px-2 text-left transition
         ${isMyTeam
-          ? 'scale-[1.03] shadow-lg'
+          ? 'border-white'
           : isTaken
-          ? 'border-white/[0.05] opacity-35 cursor-not-allowed'
-          : 'border-white/[0.08] hover:border-white/20 hover:bg-white/[0.04] cursor-pointer'
+          ? 'border-white/[0.1] opacity-35 cursor-not-allowed'
+          : 'border-white/[0.14] hover:border-white cursor-pointer'
         }`}
-      style={isMyTeam ? { borderColor: team.color, background: team.color + '18', boxShadow:`0 0 16px ${team.color}33` } : {}}
+      style={isMyTeam ? { background: team.color + '26' } : {}}
     >
-      <div className="w-full h-0.5 rounded-full mb-2.5" style={{ background: team.color }} />
-      <p className="text-white font-bold text-sm leading-tight">{team.shortName}</p>
-      <p className="text-white/40 text-[10px] truncate mt-0.5">{team.name}</p>
+      <div className="mb-2.5 h-1.5 w-full" style={{ background: team.color }} />
+      <TeamLogo shortName={team.shortName} className="mb-2 h-14 w-full lg:h-[min(88px,9.5vh)]" />
+      <p className="font-bebas text-2xl leading-none text-white">{team.shortName}</p>
+      <p className="text-white/60 text-[13px] leading-tight line-clamp-2 mt-0.5">{team.name}</p>
       {takenBy && (
-        <p className="text-[10px] mt-1.5 font-semibold truncate" style={{ color: team.color }}>
+        <p className="mt-1.5 truncate text-[13px] font-bold text-white">
           {isMyTeam ? '★ Your team' : takenBy}
         </p>
-      )}
-      {isMyTeam && (
-        <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-neon
-                        shadow-[0_0_8px_rgb(var(--neon)/.8)]" />
       )}
     </button>
   );
@@ -109,7 +108,12 @@ export default function RoomLobby() {
         .then(r => setAllTeams(r.data))
         .catch(() => {});
     }
-    api.get('/auction/session').then(r => setAuctionStatus(r.data?.status ?? null)).catch(() => {});
+    setAuctionStatus(null);
+    if (room?.code) {
+      api.get('/auction/session', { params: { roomCode: room.code } })
+        .then(r => setAuctionStatus(r.data?.status ?? null))
+        .catch(() => {});
+    }
   }, [room?.code]);
 
   useEffect(() => {
@@ -138,7 +142,9 @@ export default function RoomLobby() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const auctionLocked = auctionStatus === 'active' || auctionStatus === 'paused' || auctionStatus === 'completed';
+  const auctionStarted = auctionStatus === 'active' || auctionStatus === 'paused' || auctionStatus === 'completed';
+  // Once it has started you cannot switch; without a team you can still claim a free one.
+  const auctionLocked = auctionStarted && !!myAssignment;
   const handlePickTeam = (team) => {
     if (auctionLocked) return;
     pickTeam({ teamId: team._id, name: team.name, shortName: team.shortName, color: team.color });
@@ -151,39 +157,39 @@ export default function RoomLobby() {
   const absent = Object.entries(teamAssignments).filter(([userId]) => !onlineIds.has(userId));
 
   return (
-    <div className="flex flex-col gap-5 w-full max-w-2xl mx-auto">
+    // Wide screens: teams on the left, the room and its people on the right.
+    <div className="flex w-full flex-col gap-4 lg:grid lg:h-full lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto]">
 
       {/* Room code */}
-      <div className="bg-surface border border-white/[0.07] rounded-2xl p-4 md:p-6">
-        <p className="text-[10px] font-bold tracking-[2px] text-white/30 uppercase mb-3">Room Code</p>
+      <div className="panel p-4 lg:col-start-2 lg:row-start-1">
+        <p className="section-title mb-2 text-center">Room Code</p>
         <div className="flex items-center justify-center gap-4">
-          <span className="font-bebas text-5xl tracking-[8px] text-neon neon-glow">{room.code}</span>
+          <span className="font-bebas text-6xl leading-none tracking-[6px] text-white">{room.code}</span>
           <button onClick={copyCode}
             className={`flex items-center gap-1.5 text-xs font-bold tracking-wider
                         border px-3 py-2 rounded-lg transition
-                        ${copied ? 'border-neon/30 text-neon bg-neon/10' : 'border-white/[0.1] text-white/50 hover:border-white/20 hover:text-white'}`}>
+                        ${copied ? 'border-neon/30 text-neon bg-neon/10' : 'border-white text-white hover:bg-white/[0.06]'}`}>
             {copied ? '✓ COPIED' : 'COPY'}
           </button>
         </div>
-        <p className="text-white/25 text-xs text-center mt-3">Share this code with others to join</p>
+        <p className="text-white/60 text-sm text-center mt-2">Share this code with others to join</p>
       </div>
 
       {/* Team picker */}
-      <div className={`bg-surface border rounded-2xl p-4 md:p-6
-        ${auctionLocked ? 'border-white/[0.04] opacity-80' : 'border-white/[0.07]'}`}>
+      <div data-testid="lobby-teams" className={`panel custom-scrollbar p-4 md:p-5 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-full lg:min-h-0 lg:self-start lg:overflow-y-auto ${auctionLocked ? 'opacity-80' : ''}`}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <p className="text-[10px] font-bold tracking-[2px] text-white/40 uppercase">Pick Your Team</p>
+            <p className="section-title">Pick Your Team</p>
             {auctionLocked && (
-              <span className="text-[9px] font-black tracking-widest text-gold-bright
+              <span className="text-[12px] font-black tracking-widest text-gold-bright
                                bg-gold-bright/10 border border-gold-bright/25 px-2 py-0.5 rounded-full uppercase">
                 Locked
               </span>
             )}
           </div>
           {myAssignment && (
-            <span className="text-xs font-semibold" style={{ color: myAssignment.color }}>
-              ★ {myAssignment.shortName}
+            <span className="flex items-center gap-1.5 text-sm font-bold text-white">
+              <span className="h-3 w-3" style={{ background: myAssignment.color }} />{myAssignment.shortName}
             </span>
           )}
         </div>
@@ -191,7 +197,7 @@ export default function RoomLobby() {
         {allTeams.length === 0 ? (
           <p className="text-white/25 text-sm text-center py-4">Loading teams…</p>
         ) : (
-          <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 ${auctionLocked ? 'pointer-events-none' : ''}`}>
+          <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 ${auctionLocked ? 'pointer-events-none' : ''}`}>
             {allTeams.map(team => (
               <TeamCard key={team._id} team={team}
                 takenBy={takenMap[team._id] ?? null}
@@ -202,9 +208,11 @@ export default function RoomLobby() {
           </div>
         )}
 
-        <p className="text-white/20 text-[11px] mt-4 text-center">
+        <p className="text-white/60 text-base mt-4 text-center">
           {auctionLocked
-            ? 'Auction underway — head to the Auction tab to bid.'
+            ? 'The auction has started, so teams cannot be switched.'
+            : auctionStarted
+            ? 'The auction has started. You can still take a free team, but not change it afterwards.'
             : amHost
             ? 'You are the host — pick your team, then share the code.'
             : 'Pick a team before the auction starts. First come, first served.'}
@@ -212,10 +220,10 @@ export default function RoomLobby() {
       </div>
 
       {/* Users */}
-      <div className="bg-surface border border-white/[0.07] rounded-2xl p-4 md:p-6">
+      <div data-testid="lobby-users" className="panel custom-scrollbar p-4 lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <p className="text-[10px] font-bold tracking-[2px] text-white/40 uppercase">Users in Room</p>
-          <span className="text-[10px] text-white/30 bg-white/[0.05] px-2 py-0.5 rounded-full">
+          <p className="section-title">Users in Room</p>
+          <span className="text-sm text-white/70 bg-white/[0.05] px-2 py-0.5 rounded-full">
             {room.users.length} {room.users.length === 1 ? 'person' : 'people'}
           </span>
         </div>
@@ -233,21 +241,21 @@ export default function RoomLobby() {
 
         {absent.length > 0 && (
           <div className="mt-4">
-            <p className="text-[10px] font-bold tracking-[2px] text-white/40 uppercase mb-2">Offline · team reserved</p>
+            <p className="section-title mb-2">Offline · team reserved</p>
             <div className="flex flex-col gap-2">
               {absent.map(([userId, assignment]) => (
                 <div key={userId}
                   className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-white/[0.1]">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-sm font-semibold text-white/60 truncate">{assignment.claimedBy}</span>
-                    <span className="flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: assignment.color + '22', color: assignment.color, border:`1px solid ${assignment.color}44` }}>
+                    <span className="flex-shrink-0 text-[12px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: assignment.color, color: textOn(assignment.color) }}>
                       {assignment.shortName}
                     </span>
                   </div>
                   {amHost && (
                     <button onClick={() => setToRemove({ userId, ...assignment })}
-                      className="flex-shrink-0 text-[11px] font-semibold text-bid-red/80 hover:text-bid-red
+                      className="flex-shrink-0 text-[13px] font-semibold text-bid-red/80 hover:text-bid-red
                                  border border-bid-red/25 hover:border-bid-red/40 px-3 py-1.5 rounded-full transition">
                       Remove
                     </button>
@@ -270,15 +278,17 @@ export default function RoomLobby() {
       />
 
       {/* Leave */}
+      <div className="lg:col-start-2 lg:row-start-3">
       <button onClick={leaveRoom}
-        className="w-full border border-bid-red/25 text-bid-red/60 hover:text-bid-red
+        className="w-full border-2 border-bid-red text-bid-red hover:text-bid-red
                    hover:bg-bid-red/[0.07] hover:border-bid-red/40
-                   font-semibold py-3 rounded-xl transition text-sm">
+                   font-bold py-3 transition text-base">
         Leave Room
       </button>
-      <p className="text-center text-[11px] text-white/20 -mt-3">
+      <p className="mt-2 text-center text-sm text-white/60">
         Your team stays reserved unless the host removes you.
       </p>
+      </div>
 
       {toasts.map(t => (
         <Toast key={t.id} message={t.msg} onDone={() => setToasts(p => p.filter(x => x.id !== t.id))} />

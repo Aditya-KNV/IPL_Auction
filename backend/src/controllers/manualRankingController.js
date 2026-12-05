@@ -24,10 +24,13 @@ class RankingError extends Error {
 
 const round = (value) => Number(value.toFixed(2));
 
-// How many starters and subs a squad of this size must name.
-const lineupSizes = (squadSize) => {
-  const xi = Math.min(XI_SIZE, squadSize);
-  return { xi, subs: Math.min(SUB_COUNT, squadSize - xi) };
+// How many starters and subs a squad must name. At most four overseas players
+// can be among them, so the rest of the overseas players don't count.
+const lineupSizes = (squad) => {
+  const abroad = squad.filter(isOverseasPlayer).length;
+  const usable = squad.length - abroad + Math.min(abroad, MAX_OVERSEAS_PLAYING);
+  const xi = Math.min(XI_SIZE, usable);
+  return { xi, subs: Math.min(SUB_COUNT, usable - xi) };
 };
 
 // Teams ordered by the average place the other owners gave them (1 = best).
@@ -189,7 +192,7 @@ exports.saveLineup = guard(async (req, res) => {
   const byId = new Map(squad.map((p) => [String(p._id), p]));
   const xi = Array.isArray(req.body.xi) ? req.body.xi.map(String) : [];
   const subs = Array.isArray(req.body.subs) ? req.body.subs.map(String) : [];
-  const sizes = lineupSizes(squad.length);
+  const sizes = lineupSizes(squad);
   if (xi.length !== sizes.xi || subs.length !== sizes.subs) {
     throw new RankingError(`Choose ${sizes.xi} starters and ${sizes.subs} subs.`);
   }
@@ -197,9 +200,9 @@ exports.saveLineup = guard(async (req, res) => {
   if (new Set(all).size !== all.length || !all.every((id) => byId.has(id))) {
     throw new RankingError('Each chosen player must be in your squad, once.');
   }
-  const overseas = xi.filter((id) => isOverseasPlayer(byId.get(id))).length;
+  const overseas = all.filter((id) => isOverseasPlayer(byId.get(id))).length;
   if (overseas > MAX_OVERSEAS_PLAYING) {
-    throw new RankingError(`The playing 11 can have at most ${MAX_OVERSEAS_PLAYING} overseas players.`);
+    throw new RankingError(`The 11 and subs together can have at most ${MAX_OVERSEAS_PLAYING} overseas players.`);
   }
 
   await update(roomCode, { lineupsLocked: { $ne: true } },

@@ -74,74 +74,49 @@ export default function BidPanel({
 
   if (!currentPlayer) {
     return mode === 'bid'
-      ? <div className="flex items-center justify-center py-6 px-4">
-          <p className="text-white/20 text-xs">Waiting for next player…</p>
+      ? <div className="flex flex-1 items-center justify-center py-6 px-4">
+          <p className="text-white/50 text-xs">Waiting for next player…</p>
         </div>
       : null;
   }
 
   if (!myTeamAssignment) {
     return mode === 'bid'
-      ? <div className="text-center py-4">
-          <p className="text-white/25 text-xs">Go to Lobby and pick a team to bid</p>
+      ? <div className="flex-1 text-center py-4">
+          <p className="text-white/50 text-xs">Go to Lobby and pick a team to bid</p>
         </div>
       : null;
   }
 
   if (mode === 'withdraw') {
     return (
-      <div className="max-w-xl mx-auto w-full px-3 py-2 lg:px-4 lg:py-3">
-        <button type="button" onClick={handleWithdraw} disabled={!canWithdraw}
-          className={`w-full rounded-xl border px-4 py-2.5 lg:py-3 text-sm font-semibold transition
-            ${hasWithdrawn
-              ? 'border-orange-400/30 bg-orange-400/[0.08] text-orange-300 cursor-default'
-              : 'border-white/[0.08] bg-transparent text-white/40 hover:border-bid-red/35 hover:text-bid-red/80 disabled:opacity-30 disabled:cursor-not-allowed'
-            }`}>
-          {isLeading ? '🔒 Leading bid locked' : hasWithdrawn ? '✓ Withdrawn' : 'Withdraw'}
-        </button>
-
+      <button type="button" onClick={handleWithdraw} disabled={!canWithdraw}
+        title={withdrawnTeams.length ? `Withdrawn: ${withdrawnTeams.map((t) => t.shortName || t.name).join(', ')}` : undefined}
+        className="w-28 flex-shrink-0 border-l-2 border-white bg-obsidian px-2 text-sm font-bold text-white
+                   transition hover:text-bid-red disabled:cursor-not-allowed disabled:text-white/35 lg:w-40">
+        {hasWithdrawn ? 'Withdrawn' : 'Withdraw'}
         {withdrawnTeams.length > 0 && (
-          <p className="text-[10px] text-white/25 text-center mt-2">
-            Withdrawn: {withdrawnTeams.map(t => t.shortName || t.name).join(', ')}
-          </p>
+          <span className="block truncate text-[12px] font-semibold text-white/50">
+            Out: {withdrawnTeams.map((t) => t.shortName || t.name).join(', ')}
+          </span>
         )}
-      </div>
+      </button>
     );
   }
 
+  const label = isLeading ? 'The bid is yours'
+    : hasWithdrawn ? 'You withdrew'
+    : `${hasExistingBid ? 'Bid' : 'Bid base'} ₹${formatCroreAmount(nextBid)} Cr`;
+
   return (
-    <div className="flex flex-col gap-2 lg:gap-2.5 max-w-xl mx-auto w-full px-3 py-2 lg:px-4 lg:py-3">
-
-      {bidError && (
-        <div className="flex items-center gap-2 bg-bid-red/10 border border-bid-red/25
-                        text-bid-red text-xs px-3 py-2 rounded-xl">
-          <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-          </svg>
-          {bidError}
-        </div>
-      )}
-
-      {isLeading && (
-        <div className="flex items-center justify-center gap-2 py-1.5 rounded-xl
-                        bg-gradient-to-r from-neon/[0.04] via-neon/[0.12] to-neon/[0.04]
-                        border border-neon/25 shadow-[0_0_20px_rgb(var(--neon)/.12)]">
-          <span className="text-neon font-black text-xs tracking-widest neon-glow">★ YOU'RE LEADING</span>
-        </div>
-      )}
-
+    <div className="min-w-0 flex-1">
+      {bidError && <p role="alert" className="bg-bid-red px-3 py-1.5 text-xs font-bold text-white">{bidError}</p>}
       <button type="button" onClick={() => handleBid(nextBid)} disabled={!canBid}
-        className="flex w-full items-baseline justify-center gap-2 rounded-xl border border-transparent bg-gradient-to-b from-neon to-neon-dim py-3 lg:py-4 font-bold text-black shadow-[0_4px_16px_rgb(var(--neon)/.28),inset_0_1px_0_rgba(255,255,255,.35)] transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30">
-        <span className="text-xs tracking-widest">{hasExistingBid ? 'BID' : 'BID BASE'}</span>
-        <span className="font-bebas text-3xl leading-none tracking-wider">₹{formatCroreAmount(nextBid)}</span>
-        <span className="text-xs">CR</span>
+        className="font-wide h-full min-h-[68px] w-full bg-neon px-3 text-xl font-extrabold text-black
+                   transition hover:brightness-125 active:scale-[0.98]
+                   disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-white/60 lg:min-h-[92px] lg:text-3xl">
+        {label}
       </button>
-
-      <p className="text-center text-[10px] text-white/25">
-        {hasExistingBid
-          ? `Step +${formatCroreAmount(getIncrement(currentBid))} Cr`
-          : 'The first bid is the base price'}
-      </p>
     </div>
   );
 }

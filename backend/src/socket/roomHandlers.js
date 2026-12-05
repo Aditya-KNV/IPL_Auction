@@ -119,7 +119,12 @@ const registerRoomHandlers = (io, socket) => {
       .catch(() => null);
     if (!valid) return socket.emit('room:error', { message: 'Invalid team' });
 
-    const result = pickTeam(socket.id, teamInfo);
+    // If the status cannot be read, refuse rather than allow a switch mid-auction.
+    const session = await AuctionSession.findOne({ roomCode: current.code }).select('status').lean()
+      .catch(() => null);
+    if (!session) return socket.emit('room:error', { message: 'Could not pick the team. Try again.' });
+
+    const result = pickTeam(socket.id, teamInfo, { started: session.status !== 'waiting' });
     if (result.error) return socket.emit('room:error', { message: result.error });
 
     io.to(result.room.code).emit('room:teams-updated', {

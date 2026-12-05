@@ -3,6 +3,7 @@
 // loaded by seed.js; rooms are copied from them and never change them.
 const AuctionSession = require('../models/AuctionSession');
 const Trade = require('../models/Trade');
+const { clearHistory } = require('./auctionHistory');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
 const { STAT_FIELDS } = require('../utils/playerView');
@@ -58,6 +59,7 @@ const resetSession = async (roomCode) => {
   session.currentBid = 0;
   session.currentHighestBidder = null;
   session.bids = [];
+  await clearHistory(roomCode);
   session.soldPlayers = [];
   session.unsoldPlayers = [];
   session.withdrawnTeams = [];
@@ -95,6 +97,7 @@ const copyTemplates = async (roomCode) => {
     Player.deleteMany({ roomCode }),
     Team.deleteMany({ roomCode }),
     Trade.deleteMany({ roomCode }),
+    clearHistory(roomCode),
   ]);
 
   // Sets are worked out here, so a new grouping applies without re-seeding.

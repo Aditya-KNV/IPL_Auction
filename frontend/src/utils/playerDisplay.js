@@ -15,3 +15,12 @@ export const STATUS_COLOR = {
   'in-auction': 'text-yellow-400',
   available: 'text-white/40',
 };
+
+// Role colours and the text that reads on each.
+export const ROLES = ['Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper'];
+export const ROLE_STYLE = {
+  Batsman: { background: '#41608F', color: '#fff' },
+  Bowler: { background: '#96504A', color: '#fff' },
+  'All-Rounder': { background: '#43705F', color: '#fff' },
+  'Wicket-Keeper': { background: '#C7A064', color: '#1F1F1C' },
+};

@@ -27,27 +27,21 @@ const ICONS = {
   ),
 };
 
-// Primary = the one "go" action (Start/Resume) — solid fill so it reads as the
-// default next step. Everything else is a secondary outline, tinted by intent.
-const Btn = ({ onClick, disabled, variant, icon, children }) => {
-  const styles = {
-    primary: 'border-transparent bg-gradient-to-b from-neon to-neon-dim text-black hover:brightness-110 shadow-[0_4px_16px_rgb(var(--neon)/.3),inset_0_1px_0_rgba(255,255,255,.35)]',
-    amber:   'border-orange-400/30 bg-gradient-to-b from-orange-400/[0.14] to-orange-400/[0.05] text-orange-300 hover:from-orange-400/[0.22] hover:border-orange-400/45',
-    yellow:  'border-gold-bright/30 bg-gradient-to-b from-gold-bright/[0.14] to-gold-bright/[0.05] text-gold-bright hover:from-gold-bright/[0.22] hover:border-gold-bright/45',
-    danger:  'border-bid-red/30 bg-gradient-to-b from-bid-red/[0.14] to-bid-red/[0.05] text-bid-red hover:from-bid-red/[0.22] hover:border-bid-red/45',
-  };
-  return (
-    <button type="button" onClick={onClick} disabled={disabled} title={children}
-      className={`inline-flex items-center gap-1.5 rounded-xl border
-                  min-h-[36px] px-3 sm:px-4 py-2 text-xs font-bold tracking-wide
-                  transition-all duration-150 active:scale-[0.96]
-                  disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100
-                  ${styles[variant] ?? styles.amber}`}>
-      {icon}
-      <span className={variant === 'primary' ? '' : 'sr-only sm:not-sr-only'}>{children}</span>
-    </button>
-  );
+// Square, ruled buttons like the rest of the site. Start and Resume are the next
+// step, so they are filled; End is marked in red.
+const STYLES = {
+  primary: 'border-white bg-neon text-black hover:brightness-110',
+  plain: 'border-white bg-surface text-white hover:bg-white/[0.08]',
+  danger: 'border-bid-red bg-surface text-bid-red hover:bg-bid-red/10',
 };
+const Btn = ({ onClick, disabled, variant = 'plain', icon, children }) => (
+  <button type="button" onClick={onClick} disabled={disabled} title={children}
+    className={`inline-flex h-10 items-center gap-2 border-2 px-3 text-sm font-extrabold transition active:scale-[0.96]
+                disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 sm:px-4 ${STYLES[variant]}`}>
+    {icon}
+    <span className={variant === 'primary' ? '' : 'sr-only sm:not-sr-only'}>{children}</span>
+  </button>
+);
 
 const AccelConfigPopover = ({ onConfirm, onClose }) => {
   const [maxPicks, setMaxPicks] = useState(7);
@@ -60,34 +54,26 @@ const AccelConfigPopover = ({ onConfirm, onClose }) => {
   }, [onClose]);
 
   return (
-    <div ref={ref}
-      className="absolute right-0 top-full mt-2 z-50
-                 bg-surface-2 border border-white/[0.1] rounded-xl shadow-2xl p-4 w-52">
-      <p className="text-white text-sm font-bold mb-0.5">Accelerated Mode</p>
-      <p className="text-white/40 text-[11px] mb-4">Max picks per team</p>
+    <div ref={ref} className="panel absolute right-0 top-full z-50 mt-2 w-56 p-4">
+      <p className="mb-0.5 text-sm font-extrabold text-white">Accelerated mode</p>
+      <p className="mb-3 text-xs text-white/60">Max picks per team</p>
 
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <button onClick={() => setMaxPicks(v => Math.max(0, v - 1))}
-          className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08]
-                     text-white/70 hover:text-white hover:bg-white/[0.1]
-                     transition font-bold text-lg flex items-center justify-center">−</button>
-        <span className="font-bebas text-3xl text-white tabular-nums">{maxPicks}</span>
-        <button onClick={() => setMaxPicks(v => v + 1)}
-          className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.08]
-                     text-white/70 hover:text-white hover:bg-white/[0.1]
-                     transition font-bold text-lg flex items-center justify-center">+</button>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <button type="button" aria-label="Fewer picks" onClick={() => setMaxPicks(v => Math.max(0, v - 1))}
+          className="h-10 w-10 border-2 border-white text-lg font-extrabold text-white hover:bg-white/[0.08]">−</button>
+        <span className="font-bebas text-4xl tabular-nums text-white">{maxPicks}</span>
+        <button type="button" aria-label="More picks" onClick={() => setMaxPicks(v => v + 1)}
+          className="h-10 w-10 border-2 border-white text-lg font-extrabold text-white hover:bg-white/[0.08]">+</button>
       </div>
 
       <div className="flex gap-2">
-        <button onClick={onClose}
-          className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold
-                     text-white/40 border border-white/[0.08] hover:border-white/20 transition">
+        <button type="button" onClick={onClose}
+          className="h-10 flex-1 border-2 border-white text-xs font-extrabold text-white hover:bg-white/[0.08]">
           Cancel
         </button>
-        <button onClick={() => { onConfirm(maxPicks); onClose(); }}
-          className="flex-1 py-1.5 rounded-lg text-[11px] font-black
-                     bg-gold-bright text-black hover:brightness-110 transition">
-          ⚡ Start
+        <button type="button" onClick={() => { onConfirm(maxPicks); onClose(); }}
+          className="h-10 flex-1 border-2 border-white bg-neon text-xs font-extrabold text-black hover:brightness-110">
+          Start
         </button>
       </div>
     </div>
@@ -140,14 +126,14 @@ export default function AuctionControls({ session, onRefetch, onAccelerated }) {
         <Btn onClick={() => action('start')} disabled={loading} variant="primary" icon={ICONS.play}>Start</Btn>
       )}
       {status === 'active' && (
-        <Btn onClick={() => action('pause')} disabled={loading} variant="amber" icon={ICONS.pause}>Pause</Btn>
+        <Btn onClick={() => action('pause')} disabled={loading} icon={ICONS.pause}>Pause</Btn>
       )}
       {status === 'paused' && (
         <Btn onClick={() => action('resume')} disabled={loading} variant="primary" icon={ICONS.play}>Resume</Btn>
       )}
       {(status === 'active' || status === 'paused') && onAccelerated && (
         <div className="relative">
-          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading} variant="yellow" icon={ICONS.zap}>Accel</Btn>
+          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading} icon={ICONS.zap}>Accel</Btn>
           {showAccelConfig && (
             <AccelConfigPopover onConfirm={onAccelerated} onClose={() => setShowAccelConfig(false)} />
           )}

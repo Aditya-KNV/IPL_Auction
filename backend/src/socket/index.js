@@ -10,6 +10,7 @@ const acceleratedStore = require('./acceleratedStore');
 const timer = require('./auctionTimer');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
 const { viewPlayers } = require('../utils/playerView');
+const { registerChatHandlers } = require('./chat');
 const { canTeamBuyPlayer, MAX_OVERSEAS_SQUAD, MAX_OVERSEAS_PLAYING } = require('../utils/teamRules');
 
 let io;
@@ -83,6 +84,7 @@ const initSocket = (server) => {
     console.log(`[socket] ${socket.user.username} connected (${socket.id})`);
 
     registerRoomHandlers(io, socket);
+    registerChatHandlers(io, socket, { getRoomCode, getAssignedTeamForSocket });
 
     socket.on('join:team', (teamId) => socket.join(`team:${teamId}`));
     socket.on('join:auctioneer', () => socket.join('auctioneer'));

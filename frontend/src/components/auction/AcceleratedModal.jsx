@@ -1,15 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import api from '../../services/api';
 import { useRoom } from '../../context/RoomContext';
+import PageBand, { TABLE_HEAD } from '../common/PageBand';
+import { ROLE_STYLE } from '../../utils/playerDisplay';
+import { calm } from '../../utils/teamColors';
 import PlayerStatsModal from '../players/PlayerStatsModal';
 import RatingFilters, { activeRatingFilters, meetsRatingFilters } from '../players/RatingFilters';
 
-const ROLE_COLOR = {
-  Batsman:         '#3b82f6',
-  Bowler:          '#ef4444',
-  'All-Rounder':   '#a855f7',
-  'Wicket-Keeper': '#f59e0b',
-};
 const ROLE_ORDER = ['Batsman', 'Wicket-Keeper', 'All-Rounder', 'Bowler'];
 
 const isOverseas = (p) => {
@@ -20,18 +17,9 @@ const isOverseas = (p) => {
 /* ── Sub-components ──────────────────────────────────────────────────────── */
 
 const TeamRow = ({ team, teamId, submitted }) => (
-  <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/[0.08] bg-surface-2/40">
-    {team ? (
-      <div
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black text-white flex-shrink-0"
-        style={{ backgroundColor: team.color || '#374151' }}
-      >
-        {team.shortName?.slice(0, 2) ?? '??'}
-      </div>
-    ) : (
-      <div className="w-7 h-7 rounded-lg bg-surface-2 flex-shrink-0" />
-    )}
-    <span className="flex-1 text-sm text-white/80 truncate">{team?.name ?? teamId}</span>
+  <div className="flex items-center gap-3 border-2 border-white bg-surface px-3 py-2.5"
+    style={{ borderLeft: `8px solid ${calm(team?.color) || '#55534e'}` }}>
+    <span className="font-bebas flex-1 truncate text-xl uppercase text-white">{team?.name ?? teamId}</span>
     {submitted ? (
       <span className="text-xs font-bold text-neon flex items-center gap-1">
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,249 +134,172 @@ export default function AcceleratedModal({
     });
   }, [players, roleFilter, search, ratingMins]);
 
-  const byRole = useMemo(() => filteredPlayers.reduce((acc, p) => {
-    const key = p.role || 'Other';
-    (acc[key] = acc[key] || []).push(p);
-    return acc;
-  }, {}), [filteredPlayers]);
-
-  const orderedRoles = [
-    ...ROLE_ORDER.filter((r) => byRole[r]?.length),
-    ...Object.keys(byRole).filter((r) => !ROLE_ORDER.includes(r) && byRole[r]?.length),
-  ];
+  // Grouped by role, keeping the pool's order within each group.
+  const rank = (role) => (ROLE_ORDER.indexOf(role) + 1) || ROLE_ORDER.length + 1;
+  const rows = [...filteredPlayers].sort((a, b) => rank(a.role) - rank(b.role));
 
   const hasFilters = roleFilter !== 'All' || search || ratingFilters.length > 0;
 
+  const full = maxPicks > 0 && selected.size >= maxPicks;
+  const clear = () => { handleRoleChange('All'); setSearch(''); };
+
+  const tick = (on) => (
+    <span aria-hidden="true"
+      className={`flex h-5 w-5 flex-shrink-0 items-center justify-center border-2 border-white ${on ? 'bg-neon text-black' : ''}`}>
+      {on && '✓'}
+    </span>
+  );
+  const chip = (role) => (
+    <span className="inline-block min-w-[108px] px-2 py-0.5 text-center text-xs font-extrabold" style={ROLE_STYLE[role]}>{role}</span>
+  );
+  const info = (p) => (
+    <button type="button" onClick={(e) => openStats(e, String(p._id))} aria-label={`Stats for ${p.name}`}
+      className="h-8 flex-shrink-0 border-2 border-white px-2 text-xs font-extrabold text-white">
+      Stats
+    </button>
+  );
+
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 md:p-4">
-        <div className="bg-surface border border-white/[0.08] rounded-2xl w-full max-w-2xl max-h-full md:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label="Accelerated auction" data-testid="accelerated"
+        className="fixed inset-0 z-50 flex flex-col bg-obsidian">
+        <PageBand title="Accelerated auction">
+          {showSelection
+            ? maxPicks === 0
+              ? 'No picks allowed. Submit to confirm.'
+              : `${selected.size} of ${maxPicks} picked`
+            : `${submittedTeamIds.length} of ${expectedTeamIds.length} teams submitted`}
+          {isHost && (
+            <button type="button" onClick={onCancel} className="ml-4 border-2 border-current px-3 py-1 text-sm">Cancel</button>
+          )}
+        </PageBand>
 
-          {/* ── Header ── */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06] flex-shrink-0">
-            <div>
-              <p className="text-white font-bold text-base tracking-wide flex items-center gap-2">
-                <span className="text-gold-bright">⚡</span> Accelerated Auction
-              </p>
-              <p className="text-white/30 text-xs mt-0.5">
-                {showSelection
-                  ? maxPicks === 0
-                    ? 'No picks allowed — submit to confirm'
-                    : `Pick up to ${maxPicks} players — ${selected.size}/${maxPicks} selected`
-                  : `${submittedTeamIds.length} / ${expectedTeamIds.length} teams submitted`}
-              </p>
-            </div>
-            {isHost && (
-              <button
-                onClick={onCancel}
-                className="text-white/30 hover:text-bid-red transition text-xs border border-white/[0.08] hover:border-bid-red/40 px-3 py-1.5 rounded-lg"
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-
-          {showSelection ? (
-            /* ── SELECTION VIEW ── */
-            <>
-              <div className="px-5 py-3 border-b border-white/[0.06] flex-shrink-0 space-y-2">
-                {/* Search */}
-                <input
-                  type="text"
-                  placeholder="Search player…"
-                  value={search}
+        {showSelection ? (
+          <>
+            <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto"><div className="page-width p-3 md:px-6 md:py-4">
+              <div className="mb-3 flex flex-wrap items-stretch gap-2">
+                <input type="text" placeholder="Search name" aria-label="Search name" value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none focus:border-neon/50 transition"
-                />
-
-                {/* Role pills */}
-                <div className="flex gap-1.5 flex-wrap">
+                  className="min-h-[44px] flex-[1_1_200px] border-2 border-white bg-surface px-3 text-sm text-white placeholder-white/40" />
+                <div role="group" aria-label="Role" className="flex flex-wrap gap-2">
                   {['All', ...ROLE_ORDER].map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => handleRoleChange(r)}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
-                        roleFilter === r
-                          ? 'border-neon/50 text-neon bg-neon/10'
-                          : 'border-white/[0.08] text-white/30 hover:border-white/20'
-                      }`}
-                    >
-                      {r === 'All' ? 'All' : `${r}s`}
+                    <button key={r} type="button" onClick={() => handleRoleChange(r)} aria-pressed={roleFilter === r}
+                      className={`h-11 border-2 border-white px-3.5 text-sm font-extrabold ${roleFilter === r && r === 'All' ? 'bg-neon text-black' : 'bg-surface text-white'}`}
+                      style={roleFilter === r && r !== 'All' ? ROLE_STYLE[r] : undefined}>
+                      {r}
                     </button>
                   ))}
                 </div>
+                {hasFilters && <button type="button" onClick={clear} className="btn-ink px-3 text-xs">Clear filters</button>}
+              </div>
+              <div className="mb-3">
+                <RatingFilters role={roleFilter} mins={ratingMins} onChange={setRatingMins} />
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 py-3 custom-scrollbar">
-                <div className="space-y-2 mb-4">
-                  <RatingFilters role={roleFilter} mins={ratingMins} onChange={setRatingMins} />
-
-                  {hasFilters && (
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-white/20 text-[11px]">
-                        {filteredPlayers.length} player{filteredPlayers.length !== 1 ? 's' : ''} match
-                      </p>
-                      <button
-                        onClick={() => { handleRoleChange('All'); setSearch(''); }}
-                        className="text-[11px] text-white/30 border border-white/[0.08] rounded-lg px-2.5 py-1 hover:border-white/20 hover:text-white transition"
-                      >
-                        Clear
+              {/* Phone list */}
+              <ul className="panel divide-y divide-white/[0.1] md:hidden">
+                {rows.map((p) => {
+                  const id = String(p._id);
+                  const on = selected.has(id);
+                  return (
+                    <li key={id} className="flex items-center gap-2 pr-2" style={{ borderLeft: `8px solid ${ROLE_STYLE[p.role]?.background}` }}>
+                      <button type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(id)}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left disabled:opacity-40">
+                        {tick(on)}
+                        <span className="min-w-0">
+                          <span className="font-bebas block truncate text-xl uppercase leading-tight text-white">
+                            {p.name}{isOverseas(p) && <span className="ml-1 text-xs">✈</span>}
+                          </span>
+                          <span className="block truncate text-xs text-white/60">
+                            {p.role} · ₹{p.basePrice} Cr{p.status === 'unsold' ? ' · Unsold' : ''}
+                            {ratingFilters.map((f) => ` · ${f.label} ${f.value(p)}`).join('')}
+                          </span>
+                        </span>
                       </button>
-                    </div>
-                  )}
-                </div>
-                {orderedRoles.length === 0 && (
-                  <p className="text-white/20 text-sm text-center py-8">No players found</p>
-                )}
-                {orderedRoles.map((role) => (
-                  <div key={role} className="mb-4">
-                    <p
-                      className="text-[10px] font-bold uppercase tracking-widest mb-1.5"
-                      style={{ color: ROLE_COLOR[role] || '#6b7280' }}
-                    >
-                      {role}s ({byRole[role].length})
-                    </p>
-                    <div className="space-y-1">
-                      {byRole[role].map((p) => {
-                        const id         = String(p._id);
-                        const isSelected = selected.has(id);
-                        const maxed      = !isSelected && maxPicks > 0 && selected.size >= maxPicks;
-                        return (
-                          <button
-                            key={id}
-                            onClick={() => !maxed && toggle(id)}
-                            disabled={maxed}
-                            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl border transition text-left ${
-                              isSelected
-                                ? 'border-neon/50 bg-neon/[0.08]'
-                                : maxed
-                                  ? 'border-white/[0.06] bg-surface-2/20 opacity-40 cursor-not-allowed'
-                                  : 'border-white/[0.08] bg-surface-2/40 hover:border-white/20 cursor-pointer'
-                            }`}
-                          >
-                            {/* Checkbox */}
-                            <div className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition ${
-                              isSelected ? 'border-neon bg-neon' : 'border-white/25'
-                            }`}>
-                              {isSelected && (
-                                <svg className="w-2.5 h-2.5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                </svg>
-                              )}
-                            </div>
+                      {info(p)}
+                    </li>
+                  );
+                })}
+              </ul>
 
-                            <span
-                              className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                              style={{ backgroundColor: ROLE_COLOR[p.role] || '#6b7280' }}
-                            />
-
-                            <span className="flex-1 min-w-0">
-                              <span className="block text-sm text-white/80 truncate">
-                                {p.name}
-                                {isOverseas(p) && <span className="ml-1 text-sky-400 text-xs">✈</span>}
-                              </span>
-                              {/* Ratings being filtered on */}
-                              {ratingFilters.length > 0 && (
-                                <span className="mt-0.5 flex flex-wrap gap-1">
-                                  {ratingFilters.map((f) => (
-                                    <span key={f.key} className="text-[10px] font-semibold text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded-full">
-                                      {f.label} {f.value(p)}
-                                    </span>
-                                  ))}
-                                </span>
-                              )}
-                            </span>
-
-                            {p.status === 'unsold' && (
-                              <span className="text-[10px] font-semibold text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                Unsold
-                              </span>
-                            )}
-
-                            <span className="text-xs text-white/30 flex-shrink-0">
-                              Rs {p.basePrice} Cr
-                            </span>
-
-                            {/* Info button — shows full stats */}
-                            <button
-                              onClick={(e) => openStats(e, id)}
-                              className="flex-shrink-0 text-white/20 hover:text-neon transition p-0.5 rounded"
-                              title="View full stats"
-                            >
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
+              <div className="panel hidden overflow-x-auto md:block">
+                <table className="w-full text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-left text-xs" style={TABLE_HEAD}>
+                      <th className="px-4 py-2.5">Player</th>
+                      <th className="px-4 py-2.5">Role</th>
+                      <th className="px-4 py-2.5">Nationality</th>
+                      <th className="px-4 py-2.5 text-right">Base (Cr)</th>
+                      {ratingFilters.map((f) => <th key={f.key} className="whitespace-nowrap px-4 py-2.5 text-right">{f.label}</th>)}
+                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5"><span className="sr-only">Stats</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((p) => {
+                      const id = String(p._id);
+                      const on = selected.has(id);
+                      const blocked = !on && full;
+                      return (
+                        <tr key={id} onClick={() => !blocked && toggle(id)}
+                          className={`border-b border-white/[0.16] ${on ? 'bg-neon/[0.12]' : 'hover:bg-white/[0.06]'} ${blocked ? 'opacity-40' : 'cursor-pointer'}`}>
+                          <td className="px-4 py-1.5" style={{ borderLeft: `8px solid ${ROLE_STYLE[p.role]?.background}` }}>
+                            <button type="button" aria-pressed={on} disabled={blocked}
+                              onClick={(e) => { e.stopPropagation(); toggle(id); }}
+                              className="flex items-center gap-3 text-left">
+                              {tick(on)}
+                              <span className="font-bebas text-[22px] uppercase leading-tight text-white">{p.name}</span>
+                              {isOverseas(p) && <span className="text-xs text-white">✈</span>}
                             </button>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+                          </td>
+                          <td className="px-4 py-1.5">{chip(p.role)}</td>
+                          <td className="px-4 py-1.5 text-white">{p.nationality}</td>
+                          <td className="px-4 py-1.5 text-right font-black text-white">₹{p.basePrice}</td>
+                          {ratingFilters.map((f) => <td key={f.key} className="px-4 py-1.5 text-right font-semibold text-white">{f.value(p)}/10</td>)}
+                          <td className="px-4 py-1.5 font-semibold capitalize text-white/60">{p.status}</td>
+                          <td className="px-4 py-1.5 text-right">{info(p)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
+              {rows.length === 0 && <p className="py-8 text-center text-sm text-white/50">No players found</p>}
+            </div></div>
 
-              <div className="px-5 py-4 border-t border-white/[0.06] flex-shrink-0">
-                <button
-                  onClick={handleSubmit}
-                  className="w-full py-2.5 rounded-xl font-bold text-sm bg-neon text-black hover:brightness-110 transition"
-                >
-                  {selected.size === 0
-                    ? 'Submit — No Picks'
-                    : `Confirm ${selected.size} Player${selected.size !== 1 ? 's' : ''}`}
+            <div className="page-width flex flex-shrink-0 flex-wrap items-center justify-between gap-3 border-t-2 border-white px-3 py-3 md:px-6">
+              <p aria-live="polite" className="text-sm font-bold text-white">{rows.length} players · {selected.size} picked</p>
+              <button type="button" onClick={handleSubmit}
+                className="h-11 flex-1 border-2 border-white bg-neon px-6 text-sm font-extrabold text-black md:flex-none">
+                {selected.size === 0 ? 'Submit with no picks' : `Confirm ${selected.size} player${selected.size !== 1 ? 's' : ''}`}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto"><div className="page-width p-3 md:px-6 md:py-4">
+            {myDone && !isHost && !allSubmitted && (
+              <p className="pb-4 text-sm text-white/60">Your picks are in. Waiting for other teams…</p>
+            )}
+            <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+              {expectedTeamIds.map((tid) => (
+                <TeamRow key={tid} teamId={tid} team={teamById[tid]}
+                  submitted={submittedTeamIds.map(String).includes(String(tid))} />
+              ))}
+            </div>
+            {expectedTeamIds.length === 0 && (
+              <p className="py-6 text-center text-sm text-white/50">No teams are assigned to this room yet.</p>
+            )}
+            {isHost && (
+              <div className="mt-5 max-w-md">
+                {!allSubmitted && <p className="mb-2 text-sm text-white/60">You can begin now or wait for all teams to submit.</p>}
+                <button type="button" onClick={onBegin}
+                  className={`h-12 w-full border-2 border-white text-sm font-extrabold ${allSubmitted ? 'bg-neon text-black' : 'bg-surface text-white'}`}>
+                  {allSubmitted ? 'Begin accelerated auction' : `Begin now (${submittedTeamIds.length}/${expectedTeamIds.length} submitted)`}
                 </button>
               </div>
-            </>
-          ) : (
-            /* ── PROGRESS VIEW ── */
-            <>
-              <div className="flex-1 overflow-y-auto px-5 py-4 custom-scrollbar">
-                {myDone && !isHost && !allSubmitted && (
-                  <p className="text-white/30 text-sm text-center pb-4">
-                    Your picks are in — waiting for other teams…
-                  </p>
-                )}
-
-                <div className="space-y-2">
-                  {expectedTeamIds.map((tid) => (
-                    <TeamRow
-                      key={tid}
-                      teamId={tid}
-                      team={teamById[tid]}
-                      submitted={submittedTeamIds.map(String).includes(String(tid))}
-                    />
-                  ))}
-                  {expectedTeamIds.length === 0 && (
-                    <p className="text-white/20 text-sm text-center py-6">
-                      No teams are assigned to this room yet.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {isHost && (
-                <div className="px-5 py-4 border-t border-white/[0.06] flex-shrink-0 space-y-2">
-                  {!allSubmitted && (
-                    <p className="text-white/20 text-xs text-center">
-                      You can begin now or wait for all teams to submit.
-                    </p>
-                  )}
-                  <button
-                    onClick={onBegin}
-                    className={`w-full py-2.5 rounded-xl font-bold text-sm transition ${
-                      allSubmitted
-                        ? 'bg-neon text-black hover:brightness-110'
-                        : 'bg-surface-2 text-white/40 border border-white/[0.08] hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    {allSubmitted
-                      ? '⚡ Begin Accelerated Auction'
-                      : `Begin Now (${submittedTeamIds.length}/${expectedTeamIds.length} submitted)`}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            )}
+          </div></div>
+        )}
       </div>
 
       {/* Stats modal — rendered after the main modal so it stacks on top */}

@@ -11,10 +11,22 @@ const liftedForeground = (floor) => ({ opacityValue }) => (
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
+    // Square corners throughout; only dots and avatars stay round.
+    borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '9999px' },
     extend: {
+      // One step larger than Tailwind's defaults, for easier reading.
+      fontSize: {
+        xs:    ['0.875rem', '1.25rem'],
+        sm:    ['1rem',     '1.45rem'],
+        base:  ['1.125rem', '1.65rem'],
+        lg:    ['1.25rem',  '1.75rem'],
+        xl:    ['1.4rem',   '1.85rem'],
+        '2xl': ['1.65rem',  '2.1rem'],
+      },
       fontFamily: {
-        bebas: ['"Bebas Neue"', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        sans:  ['Saira', 'system-ui', 'sans-serif'],
+        bebas: ['Saira', 'sans-serif'],
+        inter: ['Saira', 'sans-serif'],
       },
       colors: {
         // legacy (kept for backward compat)
