@@ -12,13 +12,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const RETENTION_DAYS = Math.max(1, Number(process.env.ROOM_RETENTION_DAYS) || 14);
 const EVERY = 6 * 60 * 60 * 1000;
 
-const cleanOldRooms = async (now = Date.now()) => {
-  const cutoff = new Date(now - RETENTION_DAYS * DAY);
-  const old = await AuctionSession.find({ updatedAt: { $lt: cutoff }, roomCode: { $ne: null } })
-    .select('roomCode').lean();
-  const codes = old.map((s) => s.roomCode).filter((code) => code && !roomExists(code));
-  if (!codes.length) return 0;
-
+// Removes every document a room owns. The session goes last: it is what marks a room as existing.
+const removeRooms = async (codes) => {
   const where = { roomCode: { $in: codes } };
   await Promise.all([
     Player.deleteMany(where),
@@ -26,7 +21,17 @@ const cleanOldRooms = async (now = Date.now()) => {
     Trade.deleteMany(where),
     LotResult.deleteMany(where),
   ]);
-  await AuctionSession.deleteMany(where); // last: it is what marks a room as existing
+  await AuctionSession.deleteMany(where);
+};
+
+const cleanOldRooms = async (now = Date.now()) => {
+  const cutoff = new Date(now - RETENTION_DAYS * DAY);
+  const old = await AuctionSession.find({ updatedAt: { $lt: cutoff }, roomCode: { $ne: null } })
+    .select('roomCode').lean();
+  const codes = old.map((s) => s.roomCode).filter((code) => code && !roomExists(code));
+  if (!codes.length) return 0;
+
+  await removeRooms(codes);
   console.log(`[cleanup] removed ${codes.length} room(s) idle for more than ${RETENTION_DAYS} days`);
   return codes.length;
 };
@@ -38,4 +43,4 @@ const startRoomCleanup = () => {
   setInterval(run, EVERY).unref();
 };
 
-module.exports = { cleanOldRooms, startRoomCleanup, RETENTION_DAYS };
+module.exports = { removeRooms, cleanOldRooms, startRoomCleanup, RETENTION_DAYS };

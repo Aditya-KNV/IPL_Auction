@@ -1,4 +1,7 @@
-const { createRoom, joinRoom, leaveRoom, leaveRoomExplicit, pickTeam, transferHost, removeAbsentUser, restoreRoom, getRoomBySocket } = require('./roomStore');
+const { createRoom, joinRoom, leaveRoom, leaveRoomExplicit, pickTeam, transferHost, removeAbsentUser, restoreRoom, deleteRoom, getRoomBySocket, getRawRoom } = require('./roomStore');
+const timer = require('./auctionTimer');
+const acceleratedStore = require('./acceleratedStore');
+const { removeRooms } = require('../services/roomCleanup');
 const { createRoomData, ensureRoomData } = require('../services/roomData');
 const Team = require('../models/Team');
 const AuctionSession = require('../models/AuctionSession');
@@ -102,6 +105,26 @@ const registerRoomHandlers = (io, socket) => {
   // ── room:leave ─────────────────────────────────────────────────────────────
   // Explicit leave — keeps team assignment so the user can rejoin later
   socket.on('room:leave', () => _leaveExplicit(io, socket));
+
+  // ── room:delete ────────────────────────────────────────────────────────────
+  // Only the host. Everyone is sent out and the room's data is erased for good.
+  socket.on('room:delete', async () => {
+    const raw = getRawRoom(socket.id);
+    if (!raw || raw.hostId !== socket.id) {
+      return socket.emit('room:error', { message: 'Only the host can delete the room' });
+    }
+    const code = raw.code;
+    try {
+      timer.stop(code);
+      acceleratedStore.reset(code);
+      io.to(code).emit('room:deleted', { code });
+      for (const id of deleteRoom(code)) io.sockets.sockets.get(id)?.leave(code);
+      await removeRooms([code]);
+      console.log(`[room] ${code} deleted by its host`);
+    } catch (err) {
+      console.error('[room] delete failed:', err.message);
+    }
+  });
 
   // ── room:pick-team ─────────────────────────────────────────────────────────
   // Client sends: { teamId, name, shortName, color }
