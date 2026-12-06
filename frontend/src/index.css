@@ -393,33 +393,31 @@ body {
   position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; overflow: hidden;
   perspective: 1100px;
   background: radial-gradient(circle at 50% 55%, #2a2118 0%, #0d0b09 70%);
-  animation: gv-bg 3.6s linear forwards;
+  animation: gv-bg 2.4s linear forwards;
 }
-.gv-scene { width: var(--w); transform-style: preserve-3d; animation: gv-shake 3.6s linear forwards; }
+.gv-scene { width: var(--w); transform-style: preserve-3d; animation: gv-shake 2.4s linear forwards; }
 .gv-fly {
   transform-style: preserve-3d; transform-origin: 50% 60%;
-  animation: gv-fly 3.6s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+  animation: gv-fly 2.4s cubic-bezier(0.5, 0, 0.2, 1) forwards;
   filter: drop-shadow(0 30px 30px rgb(0 0 0 / 0.55));
 }
 .gv-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gv-gavel { transform-box: view-box; transform-origin: 480px 245px; animation: gv-swing 3.6s linear forwards; }
-.gv-block { transform-box: fill-box; transform-origin: 50% 100%; animation: gv-squash 3.6s linear forwards; }
-.gv-ring { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gv-ring 3.6s linear forwards; }
-.gv-sparks { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: gv-sparks 3.6s linear forwards; }
-.gv-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: gv-flash 3.6s linear forwards; }
+.gv-gavel { transform-box: view-box; transform-origin: 480px 245px; animation: gv-swing 2.4s linear forwards; }
+.gv-block { transform-box: fill-box; transform-origin: 50% 100%; animation: gv-squash 2.4s linear forwards; }
+.gv-ring { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gv-ring 2.4s linear forwards; }
+.gv-sparks { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: gv-sparks 2.4s linear forwards; }
+.gv-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: gv-flash 2.4s linear forwards; }
 
 @keyframes gv-bg { 0% { opacity: 0; } 12% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
-/* From the little hammer on the form, growing and turning to face you, to the middle. */
+/* The gavel is already full size; it only tilts to face you. */
 @keyframes gv-fly {
-  0% { transform: translate(var(--dx), var(--dy)) scale(var(--s0)) rotateY(-70deg) rotateX(20deg); }
-  50% { transform: translate(0, 0) scale(1) rotateY(-24deg) rotateX(14deg); }
-  62% { transform: translate(0, 0) scale(1.04) rotateY(-14deg) rotateX(10deg); }
-  100% { transform: translate(0, 0) scale(1.08) rotateY(-14deg) rotateX(10deg); }
+  0% { transform: scale(1.04) rotateY(-18deg) rotateX(12deg); }
+  100% { transform: scale(1.08) rotateY(-14deg) rotateX(10deg); }
 }
 /* Raised while it travels, a small lift, then down hard with a rebound. */
 @keyframes gv-swing {
-  0%, 44% { transform: rotate(52deg); }
-  52% { transform: rotate(60deg); }
+  0%, 30% { transform: rotate(52deg); }
+  50% { transform: rotate(60deg); }
   58% { transform: rotate(0deg); }
   62% { transform: rotate(10deg); }
   66% { transform: rotate(0deg); }

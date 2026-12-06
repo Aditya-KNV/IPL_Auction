@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 
-const TOTAL_MS = 3600; // the strike lands at about 55% of this
+const TOTAL_MS = 2400; // the strike lands at about 58% of this
 
 // Where the little hammer on the form is, so the big one can grow out of it.
 export const hammerRect = () => {
