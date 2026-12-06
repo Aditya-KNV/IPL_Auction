@@ -23,6 +23,7 @@ import TeamsGrid from "../components/teams/TeamsGrid";
 import TradeToasts from "../components/teams/TradeToasts";
 import PlayerStatsModal from "../components/players/PlayerStatsModal";
 import RankingsTab from "./RankingsTab";
+import SiteTour from "../components/common/SiteTour";
 import RatingFilters, { activeRatingFilters, meetsRatingFilters } from "../components/players/RatingFilters";
 import api from "../services/api";
 import { useRatingsHidden } from "../hooks/useRatingsHidden";
@@ -762,6 +763,7 @@ function InRoomLayout() {
       <AuctionIsland show={activeTab !== "Auction"} onOpen={() => setActiveTab("Auction")} />
 
       <TradeToasts />
+      <SiteTour userId={user?.id} onGo={setActiveTab} />
 
       {/* Phone tab bar */}
       <nav className="team-bar md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom bg-surface border-t border-white/[0.08]">
