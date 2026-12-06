@@ -49,6 +49,9 @@ const getAssignedTeamForSocket = (socket) => {
 const initSocket = (server) => {
   io = new Server(server, {
     cors: { origin: process.env.CLIENT_URL || true, methods: ['GET', 'POST'] },
+    // Notice a dead connection in ~15 s rather than ~45 s, so a stalled screen heals sooner.
+    pingInterval: 8000,
+    pingTimeout: 7000,
   });
 
   // Socket auth: cache user docs to avoid a DB hit on every (re)connect.

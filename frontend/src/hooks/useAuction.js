@@ -30,6 +30,7 @@ export const useAuction = () => {
   const [roundDone, setRoundDone] = useState(null); // { remaining } after an accelerated round runs out
 
   const tickRef = useRef(null);
+  const expiryRef = useRef(0); // local-clock ms when the running countdown ends
 
   // Compute the server-clock-adjusted expiry from a raw timerEndsAt + serverNow.
   // clockOffset = serverNow - Date.now() (positive if server is ahead of client).
@@ -48,6 +49,7 @@ export const useAuction = () => {
   // clients in sync regardless of their local system time.
   const startLocalTick = useCallback((adjustedExpiresAt) => {
     clearInterval(tickRef.current);
+    expiryRef.current = adjustedExpiresAt;
     tickRef.current = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((adjustedExpiresAt - Date.now()) / 1000));
       setTimeLeft(remaining);
@@ -57,6 +59,7 @@ export const useAuction = () => {
 
   const stopLocalTick = useCallback(() => {
     clearInterval(tickRef.current);
+    expiryRef.current = 0;
     tickRef.current = null;
   }, []);
 
@@ -133,6 +136,48 @@ export const useAuction = () => {
     socket.on('room:joined', sync);
     window.addEventListener('app:resume', sync);
     return () => { socket.off('room:joined', sync); window.removeEventListener('app:resume', sync); };
+  }, [socket, room?.code]);
+
+  // Safety net. Events can be missed (a connection that looks open but is dead, a
+  // sleeping laptop, a server restart), so every few seconds ask the room's current
+  // state and, if the screen differs, reload it and refresh a connection that has gone quiet.
+  const shown = useRef({});
+  shown.current = {
+    status: session?.status ?? null, playerId: currentPlayer?._id ? String(currentPlayer._id) : null,
+    bid: currentBid, bidderId: highestBidder ? String(highestBidder.id || highestBidder._id || highestBidder) : null,
+    expires: expiryRef.current, loading,
+  };
+  useEffect(() => {
+    const roomCode = room?.code;
+    if (!roomCode) return undefined;
+    let lastEvent = Date.now();
+    const noteEvent = () => { lastEvent = Date.now(); };
+    socket?.onAny(noteEvent);
+    let busy = false;
+    const check = async () => {
+      const mine = shown.current;
+      if (busy || mine.loading) return;
+      busy = true;
+      try {
+        const { data: p } = await api.get('/auction/pulse', { params: { roomCode } });
+        if (!p) return;
+        const same = (mine.status ?? 'waiting') === p.status
+          && mine.playerId === p.playerId
+          && (!p.playerId || (Math.abs(mine.bid - normalizeCroreAmount(p.currentBid)) < 0.001
+              && mine.bidderId === p.bidderId));
+        let onTime = true;
+        if (same && p.status === 'active' && p.playerId && p.timerEndsAt) {
+          const due = new Date(p.timerEndsAt).getTime() - (p.serverNow - Date.now());
+          onTime = Math.abs(mine.expires - due) < 2500 || (due < Date.now() && mine.expires < Date.now());
+        }
+        if (same && onTime) return;
+        // Behind. If nothing has arrived for a while the connection is dead: replace it.
+        if (socket?.connected && Date.now() - lastEvent > 6000) { socket.disconnect(); socket.connect(); }
+        window.dispatchEvent(new Event('app:resume'));
+      } catch { /* the next check tries again */ } finally { busy = false; }
+    };
+    const id = setInterval(check, 3000);
+    return () => { clearInterval(id); socket?.offAny(noteEvent); };
   }, [socket, room?.code]);
 
   // The host showed or hid ratings: fetch the current player again.
