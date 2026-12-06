@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import { queueTour } from '../components/common/SiteTour';
 
 const AuthContext = createContext(null);
 
@@ -39,6 +40,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (username, password) => {
     const { data } = await api.post('/auth/register', { username, password });
+    queueTour(data.user.id); // new accounts get offered the tour
     localStorage.removeItem('ipl_room_code');
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
