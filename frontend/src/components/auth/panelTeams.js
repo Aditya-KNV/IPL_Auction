@@ -6,7 +6,7 @@ export const PANEL_TEAMS = [
   { code: 'RCB', colour: '#EC1C24', player: 'Virat Kohli', tagline: 'Play Bold' },
   { code: 'KKR', colour: '#3A225D', player: 'Sunil Narine', tagline: 'Korbo Lorbo Jeetbo' },
   { code: 'SRH', colour: '#F26A1B', player: 'Pat Cummins', focusY: 52, tagline: 'Orange Army' },
-  { code: 'GT', colour: '#1C4E8C', player: 'Shubman Gill', focusY: 6, tagline: 'Aava De' },
+  { code: 'GT', colour: '#1C4E8C', player: 'Shubman Gill', focusY: 14, tagline: 'Aava De' },
   { code: 'RR', colour: '#EA1A85', player: 'Vaibhav Sooryavanshi', tagline: 'Halla Bol' },
   { code: 'DC', colour: '#0078BC', player: 'KL Rahul', focusY: 62, tagline: 'Roar Macha' },
   { code: 'PBKS', colour: '#ED1B24', player: 'Shreyas Iyer', tagline: 'Sadda Punjab' },

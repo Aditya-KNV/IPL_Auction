@@ -8,8 +8,17 @@ import { textOn } from '../../utils/teamColors';
 import { formatCroreAmount, normalizeCroreAmount } from '../../utils/currency';
 
 // A small pill that floats at the top while you are on another tab, so you can
-// keep an eye on the lot being auctioned. Tap it to go back to the Auction tab.
+// keep an eye on the lot being auctioned. Tap it to go back to the Auction tab;
+// drag it anywhere you like (double-tap to send it back to the top).
 // It listens to the room itself, so it works whether or not the auction page is open.
+const POS_KEY = 'ipl_island_pos'; // where it was left, as fractions of the window
+const readPos = () => {
+  try {
+    const p = JSON.parse(localStorage.getItem(POS_KEY));
+    return Number.isFinite(p?.fx) && Number.isFinite(p?.fy) ? p : null;
+  } catch { return null; }
+};
+
 export default function AuctionIsland({ show, onOpen }) {
   const { socket } = useSocket();
   const { room } = useRoom();
@@ -21,6 +30,50 @@ export default function AuctionIsland({ show, onOpen }) {
   const [secs, setSecs] = useState(0);
   const [flash, setFlash] = useState(null); // { kind: 'sold' | 'unsold', text }
   const flashTimer = useRef(null);
+  const pillRef = useRef(null);
+  const [pos, setPos] = useState(readPos); // null = the default place, top centre
+  const drag = useRef(null);
+  const tapTimer = useRef(null);
+  const [dragging, setDragging] = useState(false);
+
+  // Keep the pill on screen whatever its size and wherever the window goes.
+  const place = (fx, fy) => {
+    const w = pillRef.current?.offsetWidth ?? 200; const h = pillRef.current?.offsetHeight ?? 44;
+    const cx = Math.min(Math.max(fx * window.innerWidth, w / 2 + 6), window.innerWidth - w / 2 - 6);
+    const top = Math.min(Math.max(fy * window.innerHeight, 6), window.innerHeight - h - 6);
+    return { left: cx, top };
+  };
+  const onPointerDown = (e) => {
+    if (e.button != null && e.button !== 0) return;
+    const r = pillRef.current.getBoundingClientRect();
+    drag.current = { dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false };
+    pillRef.current.setPointerCapture?.(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+    d.moved = true; setDragging(true);
+    setPos({ fx: (e.clientX - d.dx) / window.innerWidth, fy: (e.clientY - d.dy) / window.innerHeight });
+  };
+  const onPointerUp = () => {
+    const d = drag.current; drag.current = null;
+    if (!d) return;
+    setDragging(false);
+    if (d.moved) {
+      try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch { /* not saved */ }
+    } else {
+      // A second tap straight after means "put it back", so wait a moment before opening.
+      clearTimeout(tapTimer.current);
+      tapTimer.current = setTimeout(onOpen, 280);
+    }
+  };
+  const reset = () => { clearTimeout(tapTimer.current); setPos(null); try { localStorage.removeItem(POS_KEY); } catch { /* ignore */ } };
+  useEffect(() => {
+    const onResize = () => setPos((p) => (p ? { ...p } : p)); // re-clamp
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const local = (timerEndsAt, serverNow) => {
     if (!timerEndsAt) return 0;
@@ -132,9 +185,18 @@ export default function AuctionIsland({ show, onOpen }) {
 
   if (!show || !body) return null;
   return (
-    <button type="button" onClick={onOpen} data-testid="auction-island" aria-label="Live auction, go to the Auction tab"
-      style={tint ? { background: tint, color: ink, borderColor: ink } : undefined}
-      className={`fixed left-1/2 top-[60px] z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-base font-bold shadow-[0_8px_28px_rgba(0,0,0,0.85)] transition-all duration-300 hover:scale-[1.03] sm:text-lg ${tint ? '' : 'border-[#fff] bg-[#000] text-[#fff]'}`}>
+    <button ref={pillRef} type="button" data-testid="auction-island"
+      aria-label="Live auction. Tap to open the Auction tab, drag to move, double-tap to put it back"
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+      onPointerCancel={() => { drag.current = null; setDragging(false); }}
+      onDoubleClick={reset}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
+      style={{
+        ...(pos ? place(pos.fx, pos.fy) : { left: '50%', top: 60 }),
+        touchAction: 'none', cursor: dragging ? 'grabbing' : 'grab',
+        ...(tint ? { background: tint, color: ink, borderColor: ink } : {}),
+      }}
+      className={`fixed z-50 flex max-w-[92vw] -translate-x-1/2 select-none items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-base font-bold shadow-[0_8px_28px_rgba(0,0,0,0.85)] transition-[background-color,border-color,color,box-shadow] duration-300 sm:text-lg ${dragging ? 'scale-105 shadow-[0_14px_36px_rgba(0,0,0,0.9)]' : ''} ${tint ? '' : 'border-[#fff] bg-[#000] text-[#fff]'}`}>
       {body}
     </button>
   );
