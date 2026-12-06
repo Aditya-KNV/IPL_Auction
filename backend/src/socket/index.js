@@ -104,6 +104,9 @@ const initSocket = (server) => {
 
         let graceHeld = false;
         if (!timer.isRunning(roomCode)) {
+          // A paused auction has no running clock: say so rather than "window closed".
+          const live = await AuctionSession.findOne({ roomCode }).select('status').lean();
+          if (live?.status === 'paused') return socket.emit('bid:error', { message: 'Auction is paused' });
           const expiresAt = timer.getExpiresAt(roomCode);
           if (!expiresAt || now > expiresAt + timer.EXPIRE_GRACE_MS) {
             return socket.emit('bid:error', { message: 'Bidding window just closed' });
