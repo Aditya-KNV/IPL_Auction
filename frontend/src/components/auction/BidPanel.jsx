@@ -110,7 +110,7 @@ export default function BidPanel({
 
   return (
     <div className="min-w-0 flex-1">
-      {bidError && <p role="alert" className="bg-bid-red px-3 py-1.5 text-xs font-bold text-white">{bidError}</p>}
+      {bidError && <p role="alert" className="border-2 border-[#fff] bg-[#C4220F] px-3 py-2 text-sm font-extrabold text-[#fff]">{bidError}</p>}
       <button type="button" onClick={() => handleBid(nextBid)} disabled={!canBid}
         className="font-wide h-full min-h-[68px] w-full bg-neon px-3 text-xl font-extrabold text-black
                    transition hover:brightness-125 active:scale-[0.98]

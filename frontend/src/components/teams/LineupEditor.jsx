@@ -224,7 +224,7 @@ export default function LineupEditor({ squad, saved, busy, onSave, Action }) {
         {' '}· Overseas in 11 and subs <b className={overseas >= MAX_OVERSEAS_PICKED ? 'text-gold-bright' : 'text-neon'}>{overseas}/{MAX_OVERSEAS_PICKED}</b>
         {' '}· Drag ⠿ or use the buttons. The rest are your bench.
       </p>
-      {notice && <p role="alert" className="mb-2 rounded-lg bg-bid-red/10 px-3 py-2 text-base text-bid-red">{notice}</p>}
+      {notice && <p role="alert" className="mb-2 border-2 border-[#fff] bg-[#C4220F] px-3 py-2 text-base font-bold text-[#fff]">{notice}</p>}
       <DndContext sensors={sensors} collisionDetection={preferRows}
         onDragStart={({ active }) => { setNotice(''); setDragging(active.data.current.playerId); }}
         onDragCancel={() => setDragging(null)}

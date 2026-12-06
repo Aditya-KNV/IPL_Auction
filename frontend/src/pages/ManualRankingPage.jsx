@@ -179,7 +179,7 @@ export default function ManualRankingPage() {
   return (
     <div className="space-y-5">
       {error && (
-        <div role="alert" className="border-2 border-bid-red bg-bid-red/10 p-3 text-base text-bid-red">{error}</div>
+        <div role="alert" className="border-2 border-[#fff] bg-[#C4220F] p-3 text-base font-bold text-[#fff]">{error}</div>
       )}
 
       <div role="group" aria-label="Manual ranking view"

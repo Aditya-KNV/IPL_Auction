@@ -29,7 +29,7 @@ const roomHistory = async (roomCode) => {
     player: lot.player,
     team: teamOf(lot.team),
     amount: lot.amount,
-    bids: [...lot.bids].reverse().map((bid) => ({ team: teamOf(bid.team), amount: bid.amount })),
+    bids: [...lot.bids].reverse().map((bid) => ({ team: teamOf(bid.team), amount: bid.amount, timestamp: bid.timestamp })),
   }));
 };
 

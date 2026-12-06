@@ -4,6 +4,7 @@ import { useRoom } from '../../context/RoomContext';
 import { useResume } from '../../hooks/useResume';
 import api from '../../services/api';
 import { TeamLogo } from '../common/Logos';
+import { textOn } from '../../utils/teamColors';
 import { formatCroreAmount, normalizeCroreAmount } from '../../utils/currency';
 
 // A small pill that floats at the top while you are on another tab, so you can
@@ -95,12 +96,16 @@ export default function AuctionIsland({ show, onOpen }) {
     return () => clearInterval(id);
   }, [endsAt]);
 
+  // The pill wears the colour of whoever holds the bid (or just bought the player).
+  const tint = flash ? (flash.kind === 'sold' ? flash.team?.color : null) : (status === 'active' && player ? leader?.color : null);
+  const ink = tint ? textOn(tint) : '#ffffff';
+
   let body = null;
   if (flash) {
     body = (
       <span className="flex min-w-0 items-center gap-2">
-        {flash.kind === 'sold' && flash.team?.shortName && <TeamLogo shortName={flash.team.shortName} className="h-5 w-6 flex-shrink-0" />}
-        <span className={`truncate font-bold ${flash.kind === 'sold' ? 'text-gold-bright' : 'text-white/70'}`}>
+        {flash.kind === 'sold' && flash.team?.shortName && <TeamLogo shortName={flash.team.shortName} className="h-6 w-7 flex-shrink-0" />}
+        <span className={`truncate font-bold ${tint ? '' : flash.kind === 'sold' ? 'text-[#FFD54A]' : 'text-[#fff]'}`}>
           {flash.kind === 'sold' ? 'SOLD ' : ''}{flash.text}
         </span>
       </span>
@@ -110,25 +115,26 @@ export default function AuctionIsland({ show, onOpen }) {
       <>
         <span className="relative flex h-2 w-2 flex-shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-bid-red opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-bid-red" /></span>
         <span className="min-w-0 truncate font-bold">{player.name}</span>
-        <span className="flex flex-shrink-0 items-center gap-1 font-mono font-black text-gold-bright">
+        <span className={`flex flex-shrink-0 items-center gap-1 font-mono font-black ${tint ? '' : 'text-[#FFD54A]'}`}>
           ₹{formatCroreAmount(bid)} Cr
-          {leader?.shortName && <TeamLogo shortName={leader.shortName} className="h-5 w-6" />}
+          {leader?.shortName && <TeamLogo shortName={leader.shortName} className="h-6 w-7" />}
         </span>
-        {secs > 0 && <span className={`flex-shrink-0 font-mono font-black tabular-nums ${secs <= 3 ? 'text-bid-red' : 'text-white/80'}`}>{secs}s</span>}
+        {secs > 0 && <span className={`flex-shrink-0 font-mono font-black tabular-nums ${secs <= 3 ? `animate-pulse ${tint ? '' : 'text-[#FF7A66]'}` : ''}`}>{secs}s</span>}
       </>
     );
   } else if (status === 'active') {
-    body = <span className="font-bold text-white/80">Next player coming up…</span>;
+    body = <span className="font-bold text-[#fff]">Next player coming up…</span>;
   } else if (status === 'paused') {
-    body = <span className="font-bold text-white/80">Auction paused{player ? ` · ${player.name}` : ''}</span>;
+    body = <span className="font-bold text-[#fff]">Auction paused{player ? ` · ${player.name}` : ''}</span>;
   } else if (status === 'completed') {
-    body = <span className="font-bold text-white/80">Auction complete</span>;
+    body = <span className="font-bold text-[#fff]">Auction complete</span>;
   }
 
   if (!show || !body) return null;
   return (
     <button type="button" onClick={onOpen} data-testid="auction-island" aria-label="Live auction, go to the Auction tab"
-      className="fixed left-1/2 top-[58px] z-30 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border-2 border-white bg-black px-4 py-1.5 text-sm text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] transition hover:scale-[1.03] sm:text-base">
+      style={tint ? { background: tint, color: ink, borderColor: ink } : undefined}
+      className={`fixed left-1/2 top-[60px] z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border-2 px-5 py-2.5 text-base font-bold shadow-[0_8px_28px_rgba(0,0,0,0.85)] transition-all duration-300 hover:scale-[1.03] sm:text-lg ${tint ? '' : 'border-[#fff] bg-[#000] text-[#fff]'}`}>
       {body}
     </button>
   );
