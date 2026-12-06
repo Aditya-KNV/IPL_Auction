@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useResume } from '../hooks/useResume';
 import api from '../services/api';
 import { useSocket } from '../context/SocketContext';
 import { useRoom } from '../context/RoomContext';
@@ -175,9 +176,9 @@ const SCHEMA_SECTIONS = [
       { label: 'Total Overs', max: 2, desc: '≥24=2 · 23=1.5 · 22=1 · 21=0.5 · ≤20=0' },
       { label: 'Pace Overs', max: 2, desc: '≥14=1.5 · 13=1.2 · 12=0.9 · 11=0.6 · 10=0.3 · <10=0 · +0.5 if left+right arm pacers (max 2)' },
       { label: 'Spin Overs', max: 2, desc: '≥10=1.5 · 9=1.2 · 8=0.9 · 7=0.6 · 6=0.3 · <6=0 · +0.5 for complementary spin combo (max 2)' },
-      { label: 'Powerplay Bowling', max: 11, desc: 'Average powerplay rating of the top 4 bowlers × 1.1' },
-      { label: 'Middle Overs Bowling', max: 12, desc: 'Average middle-overs rating of the top 4 bowlers × 1.2' },
-      { label: 'Death Bowling', max: 11, desc: 'Average death-overs rating of the top 4 bowlers × 1.1' },
+      { label: 'Powerplay Bowling', max: 11, desc: 'Average powerplay rating of 4 bowlers, empty places count 0, × 1.1' },
+      { label: 'Middle Overs Bowling', max: 12, desc: 'Average middle-overs rating of 4 bowlers, empty places count 0, × 1.2' },
+      { label: 'Death Bowling', max: 11, desc: 'Average death-overs rating of 4 bowlers, empty places count 0, × 1.1' },
     ],
   },
   {
@@ -538,7 +539,7 @@ export const ScoreTable = ({ children }) => (
 // Also used for the machine's scores of hand-picked line-ups.
 export const TeamCard = ({ entry, mode }) => {
   const [expanded, setExpanded] = useState(false);
-  const [tab, setTab] = useState('scores');
+  const [tab, setTab] = useState('scores');
 
   const isSquad = mode === 'squad';
   const playing12Breakdown = entry.breakdown ?? null;
@@ -1132,6 +1133,8 @@ export default function RankingPage() {
       setError(err.response?.data?.message ?? 'Failed to fetch rankings.');
     }
   };
+
+  useResume(() => { if (room?.code) fetchRankings(); });
 
   const handleGenerate = async (genMode) => {
     const setLoading = genMode === 'squad' ? setLoadingSquad : setLoadingP12;

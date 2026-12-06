@@ -76,11 +76,8 @@ export default function AuthShell({ mode, heading, cta, busy, error, onSubmit, c
             style={{ background: `linear-gradient(0deg, ${colour} 8%, transparent)` }} />
           <span className="font-wide relative text-lg font-extrabold lg:text-2xl">IPL Auction</span>
           <div className="relative">
-            <p className="font-bebas auth-headline text-[40px] uppercase leading-[0.88] lg:text-[clamp(56px,min(7.5vw,13vh),140px)]">
-              Raise the <br className="hidden lg:inline" />paddle.<br />Build your <br className="hidden lg:inline" />squad.
-            </p>
-            <p className="mt-2 text-xs font-bold lg:mt-4 lg:text-sm">
-              {team.player} · {team.code}
+            <p key={team.code} className="font-bebas auth-headline text-[44px] uppercase leading-[0.88] lg:text-[clamp(56px,min(7.5vw,13vh),140px)]">
+              {team.tagline}
             </p>
           </div>
         </section>

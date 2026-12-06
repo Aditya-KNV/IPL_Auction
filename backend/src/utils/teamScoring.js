@@ -352,12 +352,13 @@ const spinOversScore = (players) => {
 };
 
 // Only players who actually bowl (overs > 0) are eligible for phase scores.
-// Each phase requires at least 2 eligible bowlers — a single bowler cannot
-// cover the required overs alone (powerplay = 6, middle = 10, death = 4).
+// Every phase is judged on 4 bowlers: with fewer, the empty places count as 0.
 const eligibleBowlers = (players) => players.filter((p) => (p.tactical?.overs ?? 0) > 0);
 
 // A bowler's rating (0–10) in a phase.
 const phaseRating = (player, phaseKey) => player.bowling?.phases?.[phaseKey] ?? 0;
+
+const PHASE_BOWLERS = 4;
 
 // [phase key, multiplier, max points]
 const BOWLING_PHASES = [
@@ -369,13 +370,12 @@ const BOWLING_PHASES = [
 // Returns { score, assigned } where assigned is the top-4 bowler list used for scoring.
 const phaseBowlingScore = (players, [phaseKey, multiplier, maxScore]) => {
   const bowlers = eligibleBowlers(players);
-  if (bowlers.length < 2) return { score: 0, assigned: [] };
 
   const entries = bowlers.map((p) => ({ name: p.name, rating: phaseRating(p, phaseKey) }));
 
   // Take top 4 by rating
   const top4 = [...entries].sort((a, b) => b.rating - a.rating).slice(0, 4);
-  const avg = top4.reduce((s, e) => s + e.rating, 0) / top4.length;
+  const avg = top4.reduce((s, e) => s + e.rating, 0) / PHASE_BOWLERS;
   const score = clamp(avg * multiplier, 0, maxScore);
 
   return { score, assigned: top4 };

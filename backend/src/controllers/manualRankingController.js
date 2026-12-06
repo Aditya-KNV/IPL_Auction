@@ -183,7 +183,7 @@ exports.get = guard(async (req, res) => {
 
 // POST /api/ranking/manual/lineup — { roomCode, xi: [], subs: [] } for my own team
 exports.saveLineup = guard(async (req, res) => {
-  const { roomCode, ready, myTeamId } = await load(req);
+  const { roomCode, session, ready, myTeamId, owners } = await load(req);
   requireReady(ready);
   if (!myTeamId) throw new RankingError('Pick a team first.', 403);
 
@@ -207,6 +207,17 @@ exports.saveLineup = guard(async (req, res) => {
 
   await update(roomCode, { lineupsLocked: { $ne: true } },
     { $set: { [`lineups.${myTeamId}`]: { xi, subs } } }, 'The host has locked the line-ups.');
+
+  // Saving closes by itself once the last owner has saved. Saving again after the
+  // host unlocks does not lock it again: only the save that completes the set does.
+  const everyone = Object.keys(owners);
+  const had = new Set(Object.keys(session.lineups ?? {}));
+  const complete = everyone.length > 0 && everyone.every((id) => had.has(id) || id === String(myTeamId));
+  const wasComplete = everyone.length > 0 && everyone.every((id) => had.has(id));
+  if (complete && !wasComplete) {
+    await update(roomCode, { lineupsLocked: { $ne: true } }, { $set: { lineupsLocked: true } },
+      'The host has locked the line-ups.');
+  }
   res.json({ message: 'Line-up saved' });
 });
 

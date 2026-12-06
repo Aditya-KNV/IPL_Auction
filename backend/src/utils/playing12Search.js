@@ -104,7 +104,7 @@ const createScorer = (f, mode) => {
 
   return (picked, size) => {
     let keepers = 0, keeperRisk = 10, batters = 0, left = 0;
-    let overs = 0, paceOvers = 0, spinOvers = 0, arms = 0, spinMask = 0, bowlers = 0;
+    let overs = 0, paceOvers = 0, spinOvers = 0, arms = 0, spinMask = 0;
     let captaincy = 0, flexibility = 0, age = 0, fitness = 0, impact = 0;
     best.fill(0);
 
@@ -120,7 +120,6 @@ const createScorer = (f, mode) => {
         rules.addBatter(best, f.battingPoints, 3 * i);
       }
       overs += f.overs[i];
-      if (f.overs[i] > 0) bowlers += 1;
       if (f.pacer[i]) { paceOvers += f.overs[i]; arms |= f.paceArm[i]; }
       if (f.spinner[i]) { spinOvers += f.overs[i]; spinMask |= f.spinBit[i]; }
       captaincy += f.captaincy[i];
@@ -130,9 +129,8 @@ const createScorer = (f, mode) => {
       impact += f.impact[i];
     }
 
-    // Average of the top 4 eligible bowlers in each phase (needs at least 2).
+    // Average over 4 bowlers in each phase; places nobody fills count as 0.
     for (let phase = 0; phase < 3; phase += 1) {
-      if (bowlers < 2) { phaseScore[phase] = 0; continue; }
       let count = 0;
       for (let k = 0; k < size; k += 1) {
         const i = picked[k];
@@ -147,7 +145,7 @@ const createScorer = (f, mode) => {
       let sum = 0;
       for (let t = 0; t < count; t += 1) sum += top[t];
       const [, multiplier, max] = rules.BOWLING_PHASES[phase];
-      phaseScore[phase] = clamp((sum / count) * multiplier, 0, max);
+      phaseScore[phase] = clamp((sum / 4) * multiplier, 0, max);
     }
 
     const batting = rules.keeperPoints(keepers, keeperRisk)

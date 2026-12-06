@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSocket } from '../context/SocketContext';
 import { useRoom } from '../context/RoomContext';
+import { useResume } from './useResume';
 import api from '../services/api';
 import { normalizeCroreAmount } from '../utils/currency';
 
@@ -26,6 +27,7 @@ export const useAuction = () => {
   // null  = not active
   // object = { players, expectedTeamIds, submittedTeamIds, allSubmitted }
   const [accelerated, setAccelerated] = useState(null);
+  const [roundDone, setRoundDone] = useState(null); // { remaining } after an accelerated round runs out
 
   const tickRef = useRef(null);
 
@@ -85,6 +87,8 @@ export const useAuction = () => {
       }
 
       setSession(data);
+      // Between accelerated rounds: keep the "round is over" panel after a reload too.
+      setRoundDone(data.acceleratedPhase === 'between' && data.status === 'paused' ? { remaining: data.acceleratedRemaining ?? 0 } : null);
       setCurrentPlayer(data.currentPlayer || null);
       setCurrentBid(normalizeCroreAmount(data.currentBid || 0));
       setMinNextBid(normalizeCroreAmount(data.minNextBid || 0));
@@ -116,6 +120,20 @@ export const useAuction = () => {
     setLoading(true);
     fetchSession();
   }, [fetchSession, room?.code]);
+
+  // Back from another tab, or the connection came back: show the live state.
+  useResume(fetchSession);
+
+  // Also bring back the accelerated-round picker if one is open (or was closed
+  // while away). The socket must be in the room first, so ask on joining too.
+  useEffect(() => {
+    if (!socket) return undefined;
+    const sync = () => socket.emit('accelerated:sync');
+    if (socket.connected && room?.code) sync(); // opened after the join already happened
+    socket.on('room:joined', sync);
+    window.addEventListener('app:resume', sync);
+    return () => { socket.off('room:joined', sync); window.removeEventListener('app:resume', sync); };
+  }, [socket, room?.code]);
 
   // The host showed or hid ratings: fetch the current player again.
   useEffect(() => {
@@ -212,6 +230,7 @@ export const useAuction = () => {
 
     const onStatus = ({ status }) => {
       setSession((prev) => prev ? { ...prev, status } : prev);
+      if (status !== 'paused') setRoundDone(null);
       if (status === 'active' && Notification.permission === 'granted') {
         new Notification('IPL Auction', {
           body: 'Auction has started! Head to the Auction tab to bid.',
@@ -282,6 +301,8 @@ export const useAuction = () => {
       setAccelerated(null);
     };
 
+    const onAcceleratedFinished = ({ remaining }) => setRoundDone({ remaining });
+
     socket.on('auction:nextPlayer', onNextPlayer);
     socket.on('bid:update',         onBidUpdate);
     socket.on('auction:timer',      onTimer);
@@ -296,6 +317,7 @@ export const useAuction = () => {
     socket.on('accelerated:progress', onAcceleratedProgress);
     socket.on('accelerated:started',  onAcceleratedStarted);
     socket.on('accelerated:closed',   onAcceleratedClosed);
+    socket.on('accelerated:finished', onAcceleratedFinished);
 
     return () => {
       socket.off('auction:nextPlayer', onNextPlayer);
@@ -312,6 +334,7 @@ export const useAuction = () => {
       socket.off('accelerated:progress', onAcceleratedProgress);
       socket.off('accelerated:started',  onAcceleratedStarted);
       socket.off('accelerated:closed',   onAcceleratedClosed);
+      socket.off('accelerated:finished', onAcceleratedFinished);
     };
   }, [socket, startLocalTick, stopLocalTick]);
 
@@ -337,6 +360,6 @@ export const useAuction = () => {
     soldFlash, unsoldFlash, loading, placeBid, withdraw, refetch: fetchSession,
     // accelerated
     accelerated, initAcceleratedMode, submitAcceleratedPicks,
-    beginAcceleratedAuction, cancelAcceleratedMode,
+    beginAcceleratedAuction, cancelAcceleratedMode, roundDone,
   };
 };

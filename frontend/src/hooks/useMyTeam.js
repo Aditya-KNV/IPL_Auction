@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSocket } from '../context/SocketContext';
 import { useAuth }   from '../context/AuthContext';
 import { useRoom }   from '../context/RoomContext';
+import { useResume } from './useResume';
 import api from '../services/api';
 
 export const useMyTeam = () => {
@@ -41,6 +42,7 @@ export const useMyTeam = () => {
   }, [myTeamId, roomCode]);
 
   useEffect(() => { fetchTeams(); }, [fetchTeams]);
+  useResume(fetchTeams);
 
   // Squads change when a trade is accepted.
   useEffect(() => {

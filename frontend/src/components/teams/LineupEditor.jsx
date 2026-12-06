@@ -46,9 +46,9 @@ function SquadRow({ player, children }) {
     id: `squad:${player._id}`, data: { playerId: player._id },
   });
   return (
-    <li ref={setNodeRef}
-      className={`flex items-center gap-1.5 rounded-lg bg-white/[0.03] py-1 pl-1 pr-2 ${isDragging ? 'opacity-40' : ''}`}>
-      <Grip ref={setActivatorNodeRef} label={player.name} {...attributes} {...listeners} />
+    <li ref={setNodeRef} {...listeners}
+      className={`flex cursor-grab select-none items-center gap-1.5 rounded-lg bg-white/[0.03] py-1 pl-1 pr-2 active:cursor-grabbing ${isDragging ? 'opacity-40' : ''}`}>
+      <Grip ref={setActivatorNodeRef} label={player.name} {...attributes} />
       <Name player={player} />
       {children}
     </li>
@@ -69,9 +69,9 @@ function Slot({ zone, index, id, player, count, onShift, onRemove }) {
     <li ref={drop.setNodeRef} data-filled={!!id}
       className={`min-h-[50px] ${drop.isOver ? 'outline outline-2 outline-neon' : ''}`}>
       {id ? (
-        <div ref={drag.setNodeRef}
-          className={`flex min-h-[50px] items-center gap-1.5 bg-white/[0.03] py-1 pl-1 pr-2 ${drag.isDragging ? 'opacity-40' : ''}`}>
-          <Grip ref={drag.setActivatorNodeRef} label={player.name} {...drag.attributes} {...drag.listeners} />
+        <div ref={drag.setNodeRef} {...drag.listeners}
+          className={`flex min-h-[50px] cursor-grab select-none items-center gap-1.5 bg-white/[0.03] py-1 pl-1 pr-2 active:cursor-grabbing ${drag.isDragging ? 'opacity-40' : ''}`}>
+          <Grip ref={drag.setActivatorNodeRef} label={player.name} {...drag.attributes} />
           {number}
           <Name player={player} />
           {zone === 'xi' && (

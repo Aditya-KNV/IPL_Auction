@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useResume } from '../../hooks/useResume';
 import api from '../../services/api';
 import { useRoom } from '../../context/RoomContext';
 import { useSocket } from '../../context/SocketContext';
@@ -26,6 +27,7 @@ export default function AuctionHistory() {
   }, [roomCode]);
 
   useEffect(() => { load(); }, [load]);
+  useResume(load);
 
   useEffect(() => {
     if (!socket) return undefined;

@@ -12,6 +12,11 @@ const _pools = new Map();
 
 /* ── Selection phase ─────────────────────────────────────────────────────── */
 
+/** running = a round is on; between = a round just ended. */
+const _phases = new Map();
+const getPhase = (roomCode) => _phases.get(roomCode) ?? null;
+const setPhase = (roomCode, phase) => _phases.set(roomCode, phase);
+
 const initSelection = (roomCode, players, assignedTeamIds, maxPicks) => {
   _selections.set(roomCode, {
     players,
@@ -80,6 +85,7 @@ const isPoolActive    = (roomCode) => _pools.has(roomCode);
 const reset = (roomCode) => {
   _selections.delete(roomCode);
   _pools.delete(roomCode);
+  _phases.delete(roomCode);
 };
 
 module.exports = {
@@ -94,4 +100,6 @@ module.exports = {
   isSelectionOpen,
   isPoolActive,
   reset,
+  getPhase,
+  setPhase,
 };

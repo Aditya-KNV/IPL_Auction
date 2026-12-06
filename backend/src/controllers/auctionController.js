@@ -114,7 +114,31 @@ const bringNextPlayer = async (session, io, roomCode) => {
 
     if (!player) {
       timer.stop(roomCode);
+      const wasAccelerated = acceleratedStore.getPool(roomCode) !== null;
       acceleratedStore.reset(roomCode); // clear pool/selection so a fresh start isn't constrained
+      // An accelerated round that runs out of players hands back to the host while
+      // anyone is left to sell, so another round (or the normal order) can follow.
+      if (wasAccelerated) {
+        const sessionUnsold = (session.unsoldPlayers || []).map(String);
+        const left = await Player.countDocuments({
+          roomCode,
+          $or: [{ status: 'available' }, ...(sessionUnsold.length ? [{ _id: { $in: sessionUnsold }, status: 'unsold' }] : [])],
+        });
+        if (left > 0) {
+          session.status = 'paused';
+          session.currentPlayer = null;
+          session.currentBid = 0;
+          session.currentHighestBidder = null;
+          session.bids = [];
+          session.withdrawnTeams = [];
+          session.timerEndsAt = null;
+          await session.save();
+          acceleratedStore.setPhase(roomCode, 'between');
+          io.to(roomCode).emit('auction:status', { status: 'paused' });
+          io.to(roomCode).emit('accelerated:finished', { remaining: left });
+          return;
+        }
+      }
       session.status = 'completed';
       session.currentPlayer = null;
       session.withdrawnTeams = [];
@@ -414,6 +438,14 @@ const getSession = async (req, res) => {
       ? getMinNextBid(session.currentBid, !!session.currentHighestBidder)
       : 0;
     plain.withdrawnTeams = await serializeWithdrawnTeams(session.withdrawnTeams);
+    plain.acceleratedPhase = acceleratedStore.getPhase(roomCode); // 'running' | 'between' | null
+    if (plain.acceleratedPhase === 'between') {
+      const unsoldIds = (session.unsoldPlayers || []).map((p) => p._id ?? p);
+      plain.acceleratedRemaining = await Player.countDocuments({
+        roomCode,
+        $or: [{ status: 'available' }, ...(unsoldIds.length ? [{ _id: { $in: unsoldIds }, status: 'unsold' }] : [])],
+      });
+    }
     return res.json(plain);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -433,6 +465,7 @@ const startAuction = async (req, res) => {
       return res.status(400).json({ message: 'Auction already running' });
     }
 
+    acceleratedStore.reset(roomCode);
     // Reset both 'in-auction' (crashed/stuck) and 'unsold' (from previous auction run)
     // so every player re-enters the fresh auction. 'sold' players are intentionally kept.
     await Player.updateMany(
@@ -515,6 +548,9 @@ const resumeAuction = async (req, res) => {
     const session = await AuctionSession.findOne({ roomCode });
     if (!session || session.status !== 'paused') {
       return res.status(400).json({ message: 'Auction is not paused' });
+    }
+    if (acceleratedStore.getPhase(roomCode) === 'between') {
+      return res.status(400).json({ message: 'After an accelerated round, start another accelerated round or end the auction' });
     }
 
     session.status = 'active';
@@ -599,6 +635,9 @@ const openAcceleratedSelection = async (roomCode, maxPicks) => {
   if (session.status !== 'active' && session.status !== 'paused') {
     return { error: 'Auction must be active or paused to use accelerated mode' };
   }
+  if (acceleratedStore.getPhase(roomCode) === 'running') {
+    return { error: 'An accelerated round is already running. Wait for it to finish.' };
+  }
 
   if (session.status === 'active') {
     timer.stop(roomCode);
@@ -644,6 +683,7 @@ const beginAcceleratedAuction = async (roomCode) => {
   }
 
   acceleratedStore.setPool(roomCode, pool);
+  acceleratedStore.setPhase(roomCode, 'running');
   acceleratedStore.clearSelection(roomCode);
 
   session.status = 'active';
@@ -665,7 +705,7 @@ const beginAcceleratedAuction = async (roomCode) => {
 };
 
 const cancelAcceleratedMode = (roomCode) => {
-  acceleratedStore.reset(roomCode);
+  acceleratedStore.clearSelection(roomCode); // keeps the round state: a round that just ended stays 'between'
   return { ok: true };
 };
 

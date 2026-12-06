@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, memo } from 'react';
 import { useAuction }  from '../../hooks/useAuction';
 import { useMyTeam }   from '../../hooks/useMyTeam';
 import { useRoomChat } from '../../hooks/useRoomChat';
@@ -12,13 +12,14 @@ import { participatingTeams } from '../../utils/participatingTeams';
 import { isOverseasPlayer } from '../../utils/playerDisplay';
 import { setAudioMuted, isAudioMuted } from '../../utils/auctionAudio';
 
-import { PlayerStatsDetails } from '../players/PlayerStatsModal';
+import { PlayerStatsDetails as PlayerStatsDetailsRaw } from '../players/PlayerStatsModal';
 import BidPanel          from './BidPanel';
-import BidFeed           from './BidFeed';
-import AuctionHistory    from './AuctionHistory';
+import BidFeedRaw        from './BidFeed';
+import AuctionHistoryRaw from './AuctionHistory';
 import PriceBlock        from './PriceBlock';
-import PurseList         from './PurseList';
+import PurseListRaw     from './PurseList';
 import RoomChat          from './RoomChat';
+import MySquadRaw       from './MySquad';
 import ReactionWave      from './ReactionWave';
 import SaleOverlay       from './SaleOverlay';
 import AuctionControls   from './AuctionControls';
@@ -48,23 +49,45 @@ const Spinner = () => (
   </div>
 );
 
-const EmptyStage = ({ status }) => (
+const EmptyStage = ({ status, roundDone, onNext, nextLabel }) => (
   <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 px-6 text-center">
     <Gavel className="h-20 w-20 text-gold-bright" />
     <p className="font-wide text-lg font-extrabold text-white">
-      {status === 'completed' ? 'Auction complete' : 'Waiting for the next player…'}
+      {status === 'completed' ? 'Auction complete'
+        : roundDone ? 'The accelerated round is over'
+        : 'Waiting for the next player…'}
     </p>
     {status === 'completed' && <p className="text-sm text-white/60">Every player has been processed.</p>}
+    {status === 'completed' && onNext && (
+      <button type="button" onClick={onNext} data-testid="go-trading"
+        className="mt-1 h-12 border-2 border-white bg-neon px-6 text-base font-extrabold text-black">
+        {nextLabel}
+      </button>
+    )}
+    {roundDone && (
+      <p className="max-w-sm text-base text-white/70">
+        {roundDone.remaining} player{roundDone.remaining === 1 ? ' is' : 's are'} still left. The host can start another
+        accelerated round or end the auction.
+      </p>
+    )}
   </div>
 );
 
 const Heading = ({ children }) => <h2 className="mb-1.5 text-[17px] font-bold text-white">{children}</h2>;
 
+// The clock re-renders the board every second; these parts do not depend on it,
+// so they only redraw when their own data changes.
+const PlayerStatsDetails = memo(PlayerStatsDetailsRaw);
+const BidFeed = memo(BidFeedRaw);
+const AuctionHistory = memo(AuctionHistoryRaw);
+const PurseList = memo(PurseListRaw);
+const MySquad = memo(MySquadRaw);
+
 // ── Main AuctionBoard ────────────────────────────────────────────────────────
-export default function AuctionBoard() {
+export default function AuctionBoard({ onTrading, tradingClosed }) {
   const [mobileView,   setMobileView]   = useState('purses');
   const [showHistory,  setShowHistory]  = useState(false);
-  const [showStats,    setShowStats]    = useState(false); // right column, when ratings are on
+  const [rightView,    setRightView]    = useState('purses'); // right column: purses, my squad or the player's stats
   const [muted,        setMuted]        = useState(isAudioMuted());
   const [soldHistory,  setSoldHistory]  = useState([]);
 
@@ -83,10 +106,15 @@ export default function AuctionBoard() {
     bidHistory, bidError, soldFlash, unsoldFlash,
     loading: auctionLoading, placeBid, withdraw, refetch,
     accelerated, initAcceleratedMode, submitAcceleratedPicks,
-    beginAcceleratedAuction, cancelAcceleratedMode,
+    beginAcceleratedAuction, cancelAcceleratedMode, roundDone,
   } = useAuction();
 
   const { allTeams, loading: teamLoading } = useMyTeam();
+  const teams = useMemo(() => participatingTeams(allTeams, teamAssignments), [allTeams, teamAssignments]);
+  const mySquadTeam = useMemo(
+    () => allTeams.find((t) => String(t._id) === String(myTeamAssignment?.teamId)),
+    [allTeams, myTeamAssignment?.teamId],
+  );
 
   // Accumulate sold history for the ticker
   useEffect(() => {
@@ -104,11 +132,10 @@ export default function AuctionBoard() {
   const leaderId    = getBidderTeamId(highestBidder);
   const amLeading   = !!(myTeamAssignment && highestBidder &&
     String(leaderId) === String(myTeamAssignment.teamId));
-  const teams = participatingTeams(allTeams, teamAssignments);
-
   const playerStats = currentPlayer && (
     <PlayerStatsDetails key={currentPlayer._id} player={currentPlayer} />
   );
+  const mySquad = <MySquad team={mySquadTeam} />;
   const purses = <PurseList teams={teams} myTeamId={myTeamAssignment?.teamId} leaderId={leaderId} />;
   const roomChat = <RoomChat chat={chat} myTeam={myTeamAssignment} see={see} onToggle={toggleSee} />;
 
@@ -151,6 +178,10 @@ export default function AuctionBoard() {
 
   const sale = <SaleOverlay sold={soldFlash} unsold={unsoldFlash} />;
   const statsToggle = !hidden && !!currentPlayer;
+  const stage = <EmptyStage status={session?.status} roundDone={roundDone}
+    onNext={onTrading} nextLabel={tradingClosed ? 'Go to rankings' : 'Go to trading'} />;
+  const rightTabs = [['purses', 'Purses'], ['squad', 'My squad'], ...(statsToggle ? [['stats', 'Player stats']] : [])];
+  const showRight = rightTabs.some(([key]) => key === rightView) ? rightView : 'purses';
 
   return (
     <>
@@ -228,7 +259,7 @@ export default function AuctionBoard() {
                   {bidDock}
                 </>
               ) : (
-                <EmptyStage status={session?.status} />
+                stage
               )}
               {sale}
             </main>
@@ -236,27 +267,28 @@ export default function AuctionBoard() {
             {/* RIGHT: purses and the player. With ratings on the stats are long,
                 so the two take turns behind a toggle. */}
             <aside className="custom-scrollbar min-h-0 overflow-y-auto border-l-2 border-white">
-              {statsToggle && (
-                <div className="sticky top-0 z-[1] bg-obsidian px-5 pb-1 pt-5">
-                  <div role="group" aria-label="Purses or player stats" className="grid grid-cols-2 border-2 border-white">
-                    {[[false, 'Purses'], [true, 'Player stats']].map(([value, label]) => (
-                      <button key={label} type="button" aria-pressed={showStats === value} onClick={() => setShowStats(value)}
-                        className={`py-1.5 text-sm font-bold transition ${showStats === value ? 'bg-neon text-black' : 'text-white/60'}`}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+              <div className="sticky top-0 z-[1] bg-obsidian px-5 pb-1 pt-5">
+                <div role="group" aria-label="Purses, squad or player stats"
+                  className={`grid border-2 border-white ${rightTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                  {rightTabs.map(([key, label]) => (
+                    <button key={key} type="button" aria-pressed={showRight === key} onClick={() => setRightView(key)}
+                      className={`px-1 py-1.5 text-sm font-bold transition ${showRight === key ? 'bg-neon text-black' : 'text-white/60'}`}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
-              )}
-              {!(statsToggle && showStats) && (
-                <div className={`px-5 ${statsToggle ? 'pt-2' : 'pt-5'}`}>
+              </div>
+              {showRight === 'purses' && (
+                <div className="px-5 pt-2">
                   <Heading>Purse remaining, ₹ Cr</Heading>
                   {purses}
                 </div>
               )}
-              {currentPlayer && (!statsToggle || showStats) && (
-                <div className={statsToggle ? 'mt-2' : 'mt-4'}>
-                  {!statsToggle && <div className="px-5"><Heading>Player</Heading></div>}
+              {showRight === 'squad' && <div className="px-5 pb-5 pt-2"><Heading>Your squad</Heading>{mySquad}</div>}
+              {showRight === 'stats' && currentPlayer && <div className="mt-2">{playerStats}</div>}
+              {showRight === 'purses' && currentPlayer && !statsToggle && (
+                <div className="mt-4">
+                  <div className="px-5"><Heading>Player</Heading></div>
                   {playerStats}
                 </div>
               )}
@@ -271,11 +303,11 @@ export default function AuctionBoard() {
                   <div className="h-[150px] [&>div]:min-h-0">{price}</div>
                 </>
               ) : (
-                <EmptyStage status={session?.status} />
+                stage
               )}
               {/* Phones have no stickers or bid log: the screen is kept for bidding. */}
-              <div className="grid grid-cols-3 border-y border-white">
-                {[['history', 'History'], ['purses', 'Purses'], ['stats', hidden ? 'Player' : 'Player stats']].map(([key, label]) => (
+              <div className="grid grid-cols-4 border-y border-white">
+                {[['history', 'History'], ['purses', 'Purses'], ['squad', 'My squad'], ['stats', hidden ? 'Player' : 'Stats']].map(([key, label]) => (
                   <button key={key} onClick={() => setMobileView(key)} aria-pressed={mobileView === key}
                     className={`py-2.5 text-xs font-bold ${mobileView === key ? 'bg-neon text-black' : 'text-white/60'}`}>
                     {label}
@@ -285,6 +317,7 @@ export default function AuctionBoard() {
               <div className={mobileView === 'stats' ? '[&_.player-price]:hidden' : 'px-4 py-2'}>
                 {mobileView === 'history' && <AuctionHistory />}
                 {mobileView === 'purses' && purses}
+                {mobileView === 'squad' && mySquad}
                 {mobileView === 'stats' && (playerStats || <p className="px-4 py-3 text-sm text-white/50">No player up for auction</p>)}
               </div>
             </div>

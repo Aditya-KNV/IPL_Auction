@@ -374,6 +374,26 @@ const initSocket = (server) => {
       }
     });
 
+    // ── accelerated:sync ─────────────────────────────────────────────────────
+    // A client that was away (or just reconnected) asks what the picker looks like now.
+    socket.on('accelerated:sync', () => {
+      try {
+        const roomCode = getRoomCode(socket);
+        if (!roomCode) return;
+        const snapshot = acceleratedStore.getSelectionSnapshot(roomCode);
+        if (!snapshot) return socket.emit('accelerated:closed');
+        socket.emit('accelerated:open', {
+          players:          viewPlayers(snapshot.players, roomCode),
+          maxPicks:         snapshot.maxPicks,
+          expectedTeamIds:  snapshot.expectedTeamIds,
+          submittedTeamIds: snapshot.submittedTeamIds,
+          allSubmitted:     snapshot.allSubmitted,
+        });
+      } catch (err) {
+        console.error('[accelerated:sync]', err.message);
+      }
+    });
+
     // ── accelerated:cancel ───────────────────────────────────────────────────
     socket.on('accelerated:cancel', async () => {
       try {

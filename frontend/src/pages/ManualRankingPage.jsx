@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRoom } from '../context/RoomContext';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
+import { useResume } from '../hooks/useResume';
 import api from '../services/api';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import LineupGrid from '../components/teams/LineupGrid';
@@ -96,6 +97,7 @@ export default function ManualRankingPage() {
   }, [room?.code]);
 
   useEffect(() => { refresh(); }, [refresh]);
+  useResume(refresh);
   useEffect(() => {
     if (!socket) return undefined;
     EVENTS.forEach((event) => socket.on(event, refresh));
@@ -196,7 +198,7 @@ export default function ManualRankingPage() {
           <b className={missing.length ? 'text-gold-bright' : 'text-neon'}>{submitted.length} of {data.expected.length}</b>
           {' '}players have submitted their line-up
           {missing.length > 0 && ` · waiting for ${names(missing)}`}
-          {locked && ' · locked'}
+          {locked ? ' · locked' : data.expected.length > 0 && ' · saving closes once everyone has saved'}
         </p>
         {amHost && (
           <div className="flex flex-wrap gap-2">
