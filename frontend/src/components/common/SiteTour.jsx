@@ -154,7 +154,12 @@ export default function SiteTour({ userId, onGo }) {
   // Tapping the glowing button itself carries the tour on.
   useEffect(() => {
     if (!on || step.kind !== 'point') return undefined;
-    const tap = (e) => { if (e.target.closest?.(`[data-tour="${step.target}"]`)) setTimeout(next, 150); };
+    const tap = (e) => {
+      if (e.target.closest?.(`[data-tour="${step.target}"]`)) { setTimeout(next, 150); return; }
+      if (e.target.closest?.('[role="dialog"]')) return;
+      // A tap anywhere else on the dimmed page skips this step (and does nothing else).
+      e.preventDefault(); e.stopPropagation(); if (step.tab) onGo(step.tab); next();
+    };
     document.addEventListener('click', tap, true);
     return () => document.removeEventListener('click', tap, true);
   }, [on, i]);
@@ -184,7 +189,7 @@ export default function SiteTour({ userId, onGo }) {
   if (step.kind === 'bid' || step.kind === 'vote') {
     return (
       <>
-        <div className="fixed inset-0 z-[80] bg-black/60" />
+        <div className="fixed inset-0 z-[80] bg-black/60" onClick={next} />
         <Card place="top"><Dots i={i} />{step.kind === 'bid' ? <BidGame onDone={next} /> : <VoteGame onDone={next} />}<div className="mt-3">{skip}</div></Card>
       </>
     );
