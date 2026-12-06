@@ -207,7 +207,7 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
       </div>
 
       {(error || trading.error) && (
-        <div role="alert" className="rounded-xl border border-bid-red/25 bg-bid-red/10 p-3 text-sm text-bid-red">
+        <div role="alert" className="border-2 border-[#fff] bg-[#C4220F] p-3 text-sm font-bold text-[#fff]">
           {error || trading.error}
         </div>
       )}

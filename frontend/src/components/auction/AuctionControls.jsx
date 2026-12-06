@@ -86,13 +86,13 @@ const ErrorToast = ({ message, onDone }) => {
   // ancestor (the status strip) would otherwise confine this `fixed` element to its box.
   return createPortal(
     <div className="fixed top-[64px] right-4 z-[70] flex items-center gap-2
-                    bg-bid-red/10 border border-bid-red/30 text-bid-red text-sm
-                    px-4 py-3 rounded-xl shadow-2xl animate-fade-in max-w-xs">
+                    bg-[#C4220F] border-2 border-[#fff] text-[#fff] text-sm font-bold
+                    px-4 py-3 shadow-2xl animate-fade-in max-w-xs">
       <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
       </svg>
       <span className="flex-1">{message}</span>
-      <button onClick={onDone} className="text-bid-red/60 hover:text-bid-red flex-shrink-0">✕</button>
+      <button onClick={onDone} className="text-[#fff]/80 hover:text-[#fff] flex-shrink-0">✕</button>
     </div>,
     document.body
   );

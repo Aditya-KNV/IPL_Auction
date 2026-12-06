@@ -5,6 +5,7 @@ import { useRoom } from '../../context/RoomContext';
 import { useSocket } from '../../context/SocketContext';
 import { formatCroreAmount } from '../../utils/currency';
 import { TeamLogo } from '../common/Logos';
+import { bidTime } from './BidFeed';
 
 // Every lot so far, newest first. Open one to see how its bidding went.
 export default function AuctionHistory() {
@@ -13,6 +14,7 @@ export default function AuctionHistory() {
   const [lots, setLots] = useState(null); // null while loading
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [query, setQuery] = useState('');
   const roomCode = room?.code;
 
   const load = useCallback(async () => {
@@ -40,9 +42,26 @@ export default function AuctionHistory() {
   if (!lots) return <p className="py-3 text-sm text-white/50">Loading…</p>;
   if (!lots.length) return <p className="py-3 text-sm text-white/50">No player has been sold or passed yet</p>;
 
+  // Find a lot by player, team, or "sold" / "unsold".
+  const q = query.trim().toLowerCase();
+  const shown = !q ? lots : lots.filter((lot) => [
+    lot.player.name, lot.team?.shortName, lot.team?.name, lot.team ? 'sold' : 'unsold',
+  ].some((text) => text && String(text).toLowerCase().includes(q)));
+
   return (
+    <div>
+    <div className="mb-1 flex items-center border-2 border-white bg-obsidian">
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the auction history"
+        placeholder="Search player or team" data-testid="history-search"
+        className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none" />
+      {query && (
+        <button type="button" onClick={() => setQuery('')} aria-label="Clear search"
+          className="px-3 text-sm font-bold text-white/70 hover:text-white">✕</button>
+      )}
+    </div>
+    {!shown.length && <p className="py-3 text-sm text-white/60">Nothing matches “{query.trim()}”</p>}
     <ul data-testid="auction-history">
-      {lots.map((lot) => {
+      {shown.map((lot) => {
         const open = openId === lot._id;
         return (
           <li key={lot._id} className="border-b border-white">
@@ -65,6 +84,7 @@ export default function AuctionHistory() {
                   <li key={`${bid.amount}-${i}`} className={`flex items-center gap-2 py-1 text-sm text-white ${i ? '' : 'font-bold'}`}>
                     <TeamLogo shortName={bid.team?.shortName} className="h-5 w-5" />
                     <span className="flex-1">{bid.team?.shortName ?? '—'}</span>
+                    <span className="text-xs font-normal text-white/60 tabular-nums">{bidTime(bid.timestamp)}</span>
                     <span>₹{formatCroreAmount(bid.amount)}</span>
                   </li>
                 ))}
@@ -74,5 +94,6 @@ export default function AuctionHistory() {
         );
       })}
     </ul>
+    </div>
   );
 }

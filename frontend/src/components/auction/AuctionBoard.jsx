@@ -307,8 +307,8 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
                 stage
               )}
               {/* Phones have no stickers or bid log: the screen is kept for bidding. */}
-              <div className={`grid ${hidden ? 'grid-cols-3' : 'grid-cols-4'} border-y border-white`}>
-                {[['history', 'History'], ['purses', 'Purses'], ['squad', 'My squad'], ...(hidden ? [] : [['stats', 'Stats']])].map(([key, label]) => (
+              <div className={`grid ${hidden ? 'grid-cols-4' : 'grid-cols-5'} border-y border-white`}>
+                {[['lot', 'This lot'], ['history', 'History'], ['purses', 'Purses'], ['squad', 'My squad'], ...(hidden ? [] : [['stats', 'Stats']])].map(([key, label]) => (
                   <button key={key} onClick={() => setMobileView(key)} aria-pressed={mobileView === key}
                     className={`py-2.5 text-xs font-bold ${mobileView === key ? 'bg-neon text-black' : 'text-white/60'}`}>
                     {label}
@@ -316,6 +316,7 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
                 ))}
               </div>
               <div className={mobileView === 'stats' && !hidden ? '[&_.player-price]:hidden' : 'px-4 py-2'}>
+                {mobileView === 'lot' && (currentPlayer ? <BidFeed bids={bidHistory} /> : <p className="py-3 text-sm text-white/60">No player is up for auction</p>)}
                 {mobileView === 'history' && <AuctionHistory />}
                 {mobileView === 'purses' && purses}
                 {mobileView === 'squad' && mySquad}

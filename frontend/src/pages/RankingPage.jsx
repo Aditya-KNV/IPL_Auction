@@ -1357,7 +1357,7 @@ export default function RankingPage() {
       )}
 
       {error && (
-        <div className="mb-4 rounded-xl border border-bid-red/25 bg-bid-red/10 p-4 text-sm text-bid-red">
+        <div className="mb-4 border-2 border-[#fff] bg-[#C4220F] p-4 text-sm font-bold text-[#fff]">
           {error}
         </div>
       )}

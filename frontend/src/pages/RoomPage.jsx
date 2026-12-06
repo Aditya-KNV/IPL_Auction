@@ -803,7 +803,7 @@ export default function RoomPage() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 bg-bid-red/10 border border-bid-red/25 text-bid-red text-sm px-4 py-3 rounded-xl mb-6">
+          <div className="flex items-center gap-2 bg-[#C4220F] border-2 border-[#fff] text-[#fff] font-bold text-sm px-4 py-3 mb-6">
             <span>⚠</span> {error}
           </div>
         )}
