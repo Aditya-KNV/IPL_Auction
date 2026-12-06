@@ -23,12 +23,8 @@ const registerRoomHandlers = (io, socket) => {
     socket.join(room.code);
 
     try {
-      await createRoomData(room.code);
-      // Persist hostUserId so the room can be restored after a server restart
-      await AuctionSession.findOneAndUpdate(
-        { roomCode: room.code },
-        { $set: { roomHostUserId: userId, roomTeamAssignments: {} } }
-      );
+      // The host is saved with the room so it can be restored after a server restart
+      await createRoomData(room.code, { roomHostUserId: userId });
     } catch (err) {
       console.error('[room:create] room setup error:', err.message);
       return socket.emit('room:error', { message: 'Could not prepare a fresh auction room' });
@@ -115,13 +111,14 @@ const registerRoomHandlers = (io, socket) => {
 
     // Only a team belonging to this room can be picked.
     const current = getRoomBySocket(socket.id);
-    const valid = current && await Team.exists({ _id: teamInfo.teamId, roomCode: current.code })
-      .catch(() => null);
-    if (!valid) return socket.emit('room:error', { message: 'Invalid team' });
-
+    if (!current) return socket.emit('room:error', { message: 'Invalid team' });
+    // Both checks go to the database, so they are asked together.
     // If the status cannot be read, refuse rather than allow a switch mid-auction.
-    const session = await AuctionSession.findOne({ roomCode: current.code }).select('status').lean()
-      .catch(() => null);
+    const [valid, session] = await Promise.all([
+      Team.exists({ _id: teamInfo.teamId, roomCode: current.code }).catch(() => null),
+      AuctionSession.findOne({ roomCode: current.code }).select('status').lean().catch(() => null),
+    ]);
+    if (!valid) return socket.emit('room:error', { message: 'Invalid team' });
     if (!session) return socket.emit('room:error', { message: 'Could not pick the team. Try again.' });
 
     const result = pickTeam(socket.id, teamInfo, { started: session.status !== 'waiting' });

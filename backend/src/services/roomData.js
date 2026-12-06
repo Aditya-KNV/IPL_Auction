@@ -52,7 +52,7 @@ const restoreStats = async (roomCode) => {
   await sessions.updateOne({ roomCode }, { $unset: { ratingMode: '', blindVotes: '', blindResult: '' } });
 };
 
-const resetSession = async (roomCode) => {
+const resetSession = async (roomCode, extra = {}) => {
   const session = (await AuctionSession.findOne({ roomCode })) ?? new AuctionSession({ roomCode });
   session.status = 'waiting';
   session.currentPlayer = null;
@@ -74,19 +74,30 @@ const resetSession = async (roomCode) => {
   session.latestVerdict = null;
   session.tradingClosed = false;
   session.roomTeamAssignments = {}; // team IDs belong to the previous copy
+  Object.assign(session, extra);
   await session.save();
   return session;
 };
 
 // Gives the room a brand-new copy of the players and teams and a clean session.
-const copyTemplates = async (roomCode) => {
-  if (!roomCode) throw new Error('roomCode required');
-  await prepareIndexes();
-
+// The templates change only when the database is seeded, so they are kept for a
+// few minutes instead of being read again for every new room.
+let templateCache = null;
+const loadTemplates = async () => {
+  if (templateCache && Date.now() - templateCache.at < 5 * 60 * 1000) return templateCache;
   const [players, teams] = await Promise.all([
     Player.find({ roomCode: null }).lean(),
     Team.find({ roomCode: null }).lean(),
   ]);
+  templateCache = { players, teams, at: Date.now() };
+  return templateCache;
+};
+
+const copyTemplates = async (roomCode, extra = {}) => {
+  if (!roomCode) throw new Error('roomCode required');
+  await prepareIndexes();
+
+  const { players, teams } = await loadTemplates();
   if (!players.length || !teams.length) {
     throw new Error('No template players or teams found. Run "npm run seed" first.');
   }
@@ -107,7 +118,7 @@ const copyTemplates = async (roomCode) => {
     status: 'available',
     soldPrice: null,
     team: null,
-  })));
+  })), { ordered: false });
   // Teams are inserted last: their presence marks the copy as complete.
   await Team.insertMany(teams.map((team) => ({
     ...withoutIdentity(team),
@@ -120,7 +131,7 @@ const copyTemplates = async (roomCode) => {
     rating: null,
   })));
 
-  return resetSession(roomCode);
+  return resetSession(roomCode, extra);
 };
 
 // One setup at a time per room — two users joining together must not both copy.
@@ -135,7 +146,7 @@ const once = (roomCode, task) => {
 };
 
 // For a newly created room.
-const createRoomData = (roomCode) => once(roomCode, () => copyTemplates(roomCode));
+const createRoomData = (roomCode, extra = {}) => once(roomCode, () => copyTemplates(roomCode, extra));
 
 // For an existing room: copies the data only if the room has none yet.
 const ensureRoomData = (roomCode) => once(roomCode, async () => {

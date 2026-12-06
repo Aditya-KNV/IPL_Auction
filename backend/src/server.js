@@ -9,6 +9,7 @@ const { initSocket } = require('./socket');
 
 dotenv.config();
 connectDB();
+require('./services/roomCleanup').startRoomCleanup();
 
 // Prevent unhandled promise rejections from crashing the process.
 // Log them instead so the server stays up for all connected clients.
