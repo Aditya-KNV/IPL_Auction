@@ -183,6 +183,14 @@ export const useAuction = () => {
     const onPulse = (p) => {
       lastPulse = Date.now();
       if (!behind(p)) { clearTimeout(pending); pending = null; return; }
+      // Same lot, only the price or clock is off (a window that was in the background):
+      // take it from the heartbeat straight away instead of reloading everything.
+      const mine = shown.current;
+      if (p.status === 'active' && p.playerId && mine.status === 'active' && mine.playerId === p.playerId && !mine.loading) {
+        socket.listeners('bid:update').forEach((fn) => fn({
+          currentBid: p.currentBid, minNextBid: p.minNextBid, highestBidder: p.bidder, timerEndsAt: p.timerEndsAt, serverNow: p.serverNow,
+        }));
+      }
       if (pending) return;
       // Still behind half a second later (not just an event on its way): reload.
       pending = setTimeout(() => { pending = null; if (behind(latestPulse)) catchUp(); }, 600);

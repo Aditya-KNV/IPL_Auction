@@ -34,7 +34,13 @@ export const SocketProvider = ({ children }) => {
       const away = hiddenAt ? Date.now() - hiddenAt : 0;
       hiddenAt = null;
       if (!socket.connected) socket.connect();
-      else if (away > 5000) { socket.disconnect(); socket.connect(); }
+      else if (away > 5000) {
+        // Only start over if the connection does not answer; a healthy one is kept
+        // (a needless reconnect costs seconds).
+        let answered = false;
+        socket.timeout(1500).emit('app:ping', (err) => { answered = !err; });
+        setTimeout(() => { if (!answered && socketRef.current === socket) { socket.disconnect(); socket.connect(); } }, 1600);
+      }
       if (Date.now() - lastResume < 500) return;
       lastResume = Date.now();
       window.dispatchEvent(new Event('app:resume'));

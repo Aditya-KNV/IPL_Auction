@@ -165,7 +165,13 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
   const cash = cashDir === 'pay' ? amount : cashDir === 'get' ? -amount : 0;
   const payer = cash > 0 ? mine : cash < 0 ? other : null;
   const payerLeft = payer ? (payer.remainingPurse ?? payer.purse ?? 0) : null;
-  const cashOk = payer == null || Math.abs(cash) <= payerLeft + 1e-9;
+  // A purse is never left at zero and never goes above 140 Cr.
+  const receiver = cash > 0 ? other : cash < 0 ? mine : null;
+  const receiverLeft = receiver ? (receiver.remainingPurse ?? receiver.purse ?? 0) : 0;
+  const cashOk = payer == null
+    || (Math.abs(cash) <= payerLeft + 1e-9
+      && payerLeft - Math.abs(cash) >= 0.1 - 1e-9
+      && receiverLeft + Math.abs(cash) <= 140 + 1e-9);
   const hasPlayers = give.length > 0 || get.length > 0;
   const balanced = (give.length > 0 && get.length > 0) || cash !== 0; // a one-sided deal needs money
   const canSend = hasPlayers && balanced && cashOk && (cashDir === 'none' || amount > 0) && preview.every((p) => p.valid);
@@ -310,7 +316,7 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
                   {payer && (
                     <p className={`mt-2 text-base ${cashOk ? 'text-white/60' : 'font-bold text-bid-red'}`}>
                       {payer === mine ? 'You have' : `${payer.shortName} has`} {money(payerLeft)} left
-                      {cashOk ? '' : ': not enough'}
+                      {cashOk ? '' : ' — a purse must keep at least ₹0.1 Cr and stay within ₹140 Cr'}
                     </p>
                   )}
                   {!balanced && hasPlayers && <p className="mt-2 text-base text-white/60">With players on one side only, add money going the other way.</p>}

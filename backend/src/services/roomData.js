@@ -6,6 +6,7 @@ const Trade = require('../models/Trade');
 const { clearHistory } = require('./auctionHistory');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
+const teamCache = require('./teamCache');
 const { STAT_FIELDS } = require('../utils/playerView');
 const { STARTING_PURSE } = require('../utils/teamRules');
 const { assignSets } = require('../utils/auctionSets');
@@ -134,6 +135,7 @@ const copyTemplates = async (roomCode, extra = {}) => {
     rating: null,
   })));
 
+  teamCache.invalidate(roomCode);
   return resetSession(roomCode, extra);
 };
 
