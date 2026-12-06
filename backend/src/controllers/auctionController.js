@@ -335,6 +335,33 @@ const finishCurrentPlayer = async ({ io, session, roomCode, mode, auto = false, 
   }, NEXT_PLAYER_DELAY_MS);
 };
 
+// After a server restart (a deploy, a crash, the free plan waking up) the countdowns
+// and the "next player" step are gone from memory, so a live auction would freeze on
+// its lot. Start them again: a lot on the block gets a fresh clock, and a gap between
+// two lots moves on to the next player.
+const recoverActiveAuctions = async () => {
+  const io = getIO();
+  // Only auctions that were live a moment ago: an abandoned one must not play on by itself.
+  const sessions = await AuctionSession.find({ status: 'active', updatedAt: { $gte: new Date(Date.now() - 30 * 60 * 1000) } });
+  for (const session of sessions) {
+    const { roomCode } = session;
+    try {
+      if (session.currentPlayer) {
+        const endsAt = new Date(Date.now() + session.timerDuration * 1000);
+        session.timerEndsAt = endsAt;
+        await session.save();
+        timer.start(roomCode, io, session.timerDuration, makeExpireCallback(roomCode));
+        console.log(`[auction] recovered lot in room ${roomCode}`);
+      } else {
+        await bringNextPlayer(session, io, roomCode);
+        console.log(`[auction] recovered next player in room ${roomCode}`);
+      }
+    } catch (err) {
+      console.error(`[auction] could not recover room ${roomCode}:`, err.message);
+    }
+  }
+};
+
 const applyWithdraw = async (teamId, roomCode) => {
   const session = await AuctionSession.findOne({ roomCode });
   if (!session || !session.currentPlayer) {
@@ -412,6 +439,29 @@ const makeExpireCallback = (roomCode) => async () => {
     } catch (recErr) {
       console.error('[auction] recovery error:', recErr.message);
     }
+  }
+};
+
+// A few fields only, cheap enough for every screen to ask every few seconds: clients use
+// it to notice when what they show has fallen behind the room.
+const getPulse = async (req, res) => {
+  try {
+    const roomCode = req.query.roomCode;
+    if (!roomCode) return res.json(null);
+    const s = await AuctionSession.findOne({ roomCode })
+      .select('status currentPlayer currentBid currentHighestBidder timerEndsAt').lean();
+    if (!s) return res.json(null);
+    res.json({
+      status: s.status,
+      playerId: s.currentPlayer ? String(s.currentPlayer) : null,
+      currentBid: s.currentBid ?? 0,
+      bidderId: s.currentHighestBidder ? String(s.currentHighestBidder) : null,
+      timerEndsAt: s.status === 'active' && s.timerEndsAt ? s.timerEndsAt : null,
+      roundPhase: acceleratedStore.getPhase(roomCode) ?? null,
+      serverNow: Date.now(),
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
 
@@ -711,6 +761,8 @@ const cancelAcceleratedMode = (roomCode) => {
 
 module.exports = {
   getHistory,
+  getPulse,
+  recoverActiveAuctions,
   applyWithdraw,
   emitWithdrawState,
   getSession,

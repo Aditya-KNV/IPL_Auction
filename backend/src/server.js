@@ -8,7 +8,8 @@ const connectDB = require('./config/db');
 const { initSocket } = require('./socket');
 
 dotenv.config();
-connectDB();
+connectDB().then(() => require('./controllers/auctionController').recoverActiveAuctions())
+  .catch((err) => console.error('[auction] recovery failed:', err.message));
 require('./services/roomCleanup').startRoomCleanup();
 
 // Prevent unhandled promise rejections from crashing the process.
