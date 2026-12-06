@@ -107,7 +107,7 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
   const [confirm, setConfirm] = useState(null); // { title, message, label, run }
 
   const amHost = user?.id != null && room?.hostUserId === String(user.id);
-  const { open, closed, trades, refresh } = trading;
+  const { open, closed, auctionEnded, trades, refresh } = trading;
 
   const owners = Object.fromEntries(
     Object.values(teamAssignments ?? {}).map((a) => [String(a.teamId), a.claimedBy]),
@@ -181,9 +181,9 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
             {open ? 'Trading is open' : closed ? 'Trading is closed' : 'Trading has not started'}
           </p>
           <p className="mt-0.5 text-base text-white/60">
-            {open && 'Exchange players with other owners. Purses and prices stay the same.'}
+            {open && `Exchange players with other owners, even while the auction is running. Purses and prices stay the same.${auctionEnded ? '' : ' The host closes trading after the auction ends.'}`}
             {closed && 'Squads are final. Go to the Rankings tab.'}
-            {!open && !closed && 'It opens when the auction ends.'}
+            {!open && !closed && 'It opens when the auction starts.'}
           </p>
         </div>
         {closed && onRankings && (
@@ -192,7 +192,7 @@ export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
             Go to Rankings
           </button>
         )}
-        {open && amHost && (
+        {open && auctionEnded && amHost && (
           <button type="button" disabled={busy}
             onClick={() => setConfirm({
               title: 'Close trading?',

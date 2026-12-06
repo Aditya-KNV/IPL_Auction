@@ -1,7 +1,7 @@
-// Player exchanges between teams after an auction.
+// Player exchanges between teams.
 //
-// Trading is open from the moment the auction is completed until the host closes
-// it. Only players change teams: purses and each player's price stay as they are.
+// Trading is open from the moment the auction starts (players already bought can be
+// swapped while it is still running) until the host closes it after it has ended. Only players change teams: purses and each player's price stay as they are.
 const mongoose = require('mongoose');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
@@ -31,13 +31,14 @@ const withRoomLock = (roomCode, task) => {
 const getTradingState = async (roomCode) => {
   const session = await AuctionSession.findOne({ roomCode }).select('status tradingClosed').lean();
   const auctionEnded = session?.status === 'completed';
+  const started = !!session && session.status !== 'waiting';
   const closed = auctionEnded && !!session.tradingClosed;
-  return { auctionEnded, closed, open: auctionEnded && !closed };
+  return { started, auctionEnded, closed, open: started && !closed };
 };
 
 const requireOpen = async (roomCode) => {
-  const { auctionEnded, closed } = await getTradingState(roomCode);
-  if (!auctionEnded) throw new TradeError('Trading opens after the auction ends.');
+  const { started, closed } = await getTradingState(roomCode);
+  if (!started) throw new TradeError('Trading opens when the auction starts.');
   if (closed) throw new TradeError('Trading is closed.');
 };
 
@@ -164,6 +165,9 @@ const cancelPending = (roomCode) =>
 const closeTrading = (roomCode) =>
   withRoomLock(roomCode, async () => {
     await requireOpen(roomCode);
+    if (!(await getTradingState(roomCode)).auctionEnded) {
+      throw new TradeError('Trading can be closed once the auction has ended.');
+    }
     await AuctionSession.updateOne({ roomCode }, { $set: { tradingClosed: true } });
     await cancelPending(roomCode);
   });

@@ -2,6 +2,7 @@ const { createRoom, joinRoom, leaveRoom, leaveRoomExplicit, pickTeam, transferHo
 const timer = require('./auctionTimer');
 const acceleratedStore = require('./acceleratedStore');
 const { removeRooms } = require('../services/roomCleanup');
+const roomMeta = require('../services/roomMeta');
 const { createRoomData, ensureRoomData } = require('../services/roomData');
 const Team = require('../models/Team');
 const AuctionSession = require('../models/AuctionSession');
@@ -24,6 +25,7 @@ const registerRoomHandlers = (io, socket) => {
     // Create the room first so we have the code for the scoped session reset
     const room = createRoom(socket.id, userId, username);
     socket.join(room.code);
+    roomMeta.drop(room.code);
 
     try {
       // The host is saved with the room so it can be restored after a server restart
@@ -33,6 +35,7 @@ const registerRoomHandlers = (io, socket) => {
       return socket.emit('room:error', { message: 'Could not prepare a fresh auction room' });
     }
 
+    roomMeta.warm(room.code);
     socket.emit('room:created', { room });
 
     // Broadcast fresh user list to the room (just the creator for now)
@@ -60,7 +63,7 @@ const registerRoomHandlers = (io, socket) => {
     // A room saved before rooms had their own data gets its copy now.
     try {
       const known = !result.error || await AuctionSession.exists({ roomCode });
-      if (known) await ensureRoomData(roomCode);
+      if (known) { await ensureRoomData(roomCode); roomMeta.warm(roomCode); }
     } catch (err) {
       console.error('[room:join] room setup error:', err.message);
       return socket.emit('room:error', { message: 'Could not load this room' });
@@ -119,6 +122,7 @@ const registerRoomHandlers = (io, socket) => {
       acceleratedStore.reset(code);
       io.to(code).emit('room:deleted', { code });
       for (const id of deleteRoom(code)) io.sockets.sockets.get(id)?.leave(code);
+      roomMeta.drop(code);
       await removeRooms([code]);
       console.log(`[room] ${code} deleted by its host`);
     } catch (err) {
@@ -135,16 +139,13 @@ const registerRoomHandlers = (io, socket) => {
     // Only a team belonging to this room can be picked.
     const current = getRoomBySocket(socket.id);
     if (!current) return socket.emit('room:error', { message: 'Invalid team' });
-    // Both checks go to the database, so they are asked together.
-    // If the status cannot be read, refuse rather than allow a switch mid-auction.
-    const [valid, session] = await Promise.all([
-      Team.exists({ _id: teamInfo.teamId, roomCode: current.code }).catch(() => null),
-      AuctionSession.findOne({ roomCode: current.code }).select('status').lean().catch(() => null),
-    ]);
-    if (!valid) return socket.emit('room:error', { message: 'Invalid team' });
-    if (!session) return socket.emit('room:error', { message: 'Could not pick the team. Try again.' });
+    // Answered from memory (read once per room), so the pick reaches everyone at once.
+    // If the room's details cannot be read, refuse rather than allow a switch mid-auction.
+    const meta = await roomMeta.getMeta(current.code);
+    if (!meta) return socket.emit('room:error', { message: 'Could not pick the team. Try again.' });
+    if (!meta.teamIds.has(String(teamInfo.teamId))) return socket.emit('room:error', { message: 'Invalid team' });
 
-    const result = pickTeam(socket.id, teamInfo, { started: session.status !== 'waiting' });
+    const result = pickTeam(socket.id, teamInfo, { started: meta.started });
     if (result.error) return socket.emit('room:error', { message: result.error });
 
     io.to(result.room.code).emit('room:teams-updated', {

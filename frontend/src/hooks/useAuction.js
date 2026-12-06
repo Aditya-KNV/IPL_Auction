@@ -138,9 +138,10 @@ export const useAuction = () => {
     return () => { socket.off('room:joined', sync); window.removeEventListener('app:resume', sync); };
   }, [socket, room?.code]);
 
-  // Safety net. Events can be missed (a connection that looks open but is dead, a
-  // sleeping laptop, a server restart), so every few seconds ask the room's current
-  // state and, if the screen differs, reload it and refresh a connection that has gone quiet.
+  // Safety net. Events can be missed or arrive late (a connection that looks open but is
+  // dead, a sleeping laptop, a busy phone, a server restart). The server sends the room's
+  // true state every second; if the screen differs, reload it at once and replace a
+  // connection that has gone quiet. Should the heartbeat itself stop, ask over HTTP.
   const shown = useRef({});
   shown.current = {
     status: session?.status ?? null, playerId: currentPlayer?._id ? String(currentPlayer._id) : null,
@@ -150,34 +151,61 @@ export const useAuction = () => {
   useEffect(() => {
     const roomCode = room?.code;
     if (!roomCode) return undefined;
-    let lastEvent = Date.now();
+    let lastEvent = Date.now();   // any message from the server
+    let lastPulse = Date.now();   // the heartbeat
+    let lastFix = 0;
     const noteEvent = () => { lastEvent = Date.now(); };
     socket?.onAny(noteEvent);
-    let busy = false;
-    const check = async () => {
+
+    const behind = (p) => {
       const mine = shown.current;
-      if (busy || mine.loading) return;
+      if (mine.loading || !p) return false;
+      const same = (mine.status ?? 'waiting') === p.status
+        && mine.playerId === p.playerId
+        && (!p.playerId || (Math.abs(mine.bid - normalizeCroreAmount(p.currentBid)) < 0.001
+            && mine.bidderId === p.bidderId));
+      if (!same) return true;
+      if (p.status === 'active' && p.playerId && p.timerEndsAt) {
+        const due = new Date(p.timerEndsAt).getTime() - (p.serverNow - Date.now());
+        const onTime = Math.abs(mine.expires - due) < 2500 || (due < Date.now() && mine.expires < Date.now());
+        if (!onTime) return true;
+      }
+      return false;
+    };
+    const catchUp = () => {
+      // Events are normally in flight for a moment: give them half a second before reacting.
+      if (Date.now() - lastFix < 1500) return;
+      lastFix = Date.now();
+      if (socket?.connected && Date.now() - lastEvent > 6000) { socket.disconnect(); socket.connect(); }
+      window.dispatchEvent(new Event('app:resume'));
+    };
+    let pending = null;
+    const onPulse = (p) => {
+      lastPulse = Date.now();
+      if (!behind(p)) { clearTimeout(pending); pending = null; return; }
+      if (pending) return;
+      // Still behind half a second later (not just an event on its way): reload.
+      pending = setTimeout(() => { pending = null; if (behind(latestPulse)) catchUp(); }, 600);
+    };
+    let latestPulse = null;
+    const handler = (p) => { latestPulse = p; onPulse(p); };
+    socket?.on('auction:pulse', handler);
+
+    // Fallback: no heartbeat for a few seconds means the connection is not delivering.
+    let busy = false;
+    const poll = async () => {
+      if (busy || Date.now() - lastPulse < 4000) return;
       busy = true;
       try {
         const { data: p } = await api.get('/auction/pulse', { params: { roomCode } });
-        if (!p) return;
-        const same = (mine.status ?? 'waiting') === p.status
-          && mine.playerId === p.playerId
-          && (!p.playerId || (Math.abs(mine.bid - normalizeCroreAmount(p.currentBid)) < 0.001
-              && mine.bidderId === p.bidderId));
-        let onTime = true;
-        if (same && p.status === 'active' && p.playerId && p.timerEndsAt) {
-          const due = new Date(p.timerEndsAt).getTime() - (p.serverNow - Date.now());
-          onTime = Math.abs(mine.expires - due) < 2500 || (due < Date.now() && mine.expires < Date.now());
-        }
-        if (same && onTime) return;
-        // Behind. If nothing has arrived for a while the connection is dead: replace it.
-        if (socket?.connected && Date.now() - lastEvent > 6000) { socket.disconnect(); socket.connect(); }
-        window.dispatchEvent(new Event('app:resume'));
-      } catch { /* the next check tries again */ } finally { busy = false; }
+        if (behind(p)) catchUp();
+      } catch { /* try again next time */ } finally { busy = false; }
     };
-    const id = setInterval(check, 3000);
-    return () => { clearInterval(id); socket?.offAny(noteEvent); };
+    const id = setInterval(poll, 3000);
+    return () => {
+      clearInterval(id); clearTimeout(pending);
+      socket?.offAny(noteEvent); socket?.off('auction:pulse', handler);
+    };
   }, [socket, room?.code]);
 
   // The host showed or hid ratings: fetch the current player again.
