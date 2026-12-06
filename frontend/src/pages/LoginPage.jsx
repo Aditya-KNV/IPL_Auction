@@ -6,14 +6,13 @@ import AuthShell, { AuthField } from '../components/auth/AuthShell';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate  = useNavigate();
-  const [form, setForm]         = useState({ email: '', password: '' });
+  const [form, setForm]         = useState({ identifier: '', password: '' });
   const [showPassword, setShow] = useState(false);
   const [error, setError]       = useState('');
   const [loading, setLoading]   = useState(false);
 
   const validate = () => {
-    if (!form.email || !form.password) return 'All fields are required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return 'Invalid email address';
+    if (!form.identifier.trim() || !form.password) return 'All fields are required';
     return null;
   };
 
@@ -24,7 +23,7 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await login(form.email, form.password);
+      await login(form.identifier, form.password);
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
@@ -38,8 +37,8 @@ export default function LoginPage() {
   return (
     <AuthShell mode="signin" heading="Welcome back" busy={loading} error={error} onSubmit={handleSubmit}
       cta={loading ? 'Signing in…' : 'Sign in'}>
-      <AuthField id="email" label="Email address" type="email" autoComplete="email"
-        placeholder="you@example.com" value={form.email} onChange={set('email')} />
+      <AuthField id="identifier" label="Username" type="text" autoComplete="username"
+        placeholder="Your username" value={form.identifier} onChange={set('identifier')} />
       <AuthField id="password" label="Password" type="password" autoComplete="current-password"
         placeholder="Enter your password" value={form.password} onChange={set('password')}
         shown={showPassword} onToggle={() => setShow(v => !v)} />

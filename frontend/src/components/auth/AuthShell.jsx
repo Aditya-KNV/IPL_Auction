@@ -7,10 +7,11 @@ const photoUrl = (code) => `${process.env.PUBLIC_URL || ''}/players/${code.toLow
 
 // The players, one over another so each is loaded before its turn.
 const Players = ({ now }) => (
-  <div aria-hidden="true" className="auth-photos pointer-events-none absolute inset-y-0 right-0 w-[62%] lg:w-[72%]">
+  <div aria-hidden="true" className="auth-photos pointer-events-none absolute inset-y-0 right-0 w-[62%] lg:aspect-[4/5] lg:w-auto">
     {PANEL_TEAMS.map((team, i) => (
       <img key={team.code} src={photoUrl(team.code)} alt=""
-        className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ${i === now ? 'opacity-100' : 'opacity-0'}`} />
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${i === now ? 'opacity-100' : 'opacity-0'}`}
+        style={{ objectPosition: `50% ${team.focusY ?? 0}%` }} />
     ))}
   </div>
 );

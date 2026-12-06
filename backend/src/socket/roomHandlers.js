@@ -196,7 +196,7 @@ const persistAssignments = async (room) => {
 
 // ── Shared leave logic ────────────────────────────────────────────────────────
 
-/** Callback fired when the 3-min host grace timer expires. */
+/** Callback fired when the 5-min host grace timer expires. */
 const _onHostTransfer = (io) => (code, room) => {
   io.to(code).emit('room:users', { users: room.users, hostId: room.hostId, hostUserId: room.hostUserId });
   io.to(code).emit('room:host-transferred', {
