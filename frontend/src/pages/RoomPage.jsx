@@ -743,7 +743,7 @@ function InRoomLayout() {
         </div>
       </div>
 
-      <AuctionIsland show={!!myAssignment && activeTab !== "Auction" && activeTab !== "Lobby"} onOpen={() => setActiveTab("Auction")} />
+      <AuctionIsland show={activeTab !== "Auction"} onOpen={() => setActiveTab("Auction")} />
 
       <TradeToasts />
 
