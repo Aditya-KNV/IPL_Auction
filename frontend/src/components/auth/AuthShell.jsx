@@ -17,7 +17,7 @@ const Players = ({ now }) => (
 );
 
 const Hammer = ({ onStrike }) => (
-  <svg data-auth-hammer viewBox="0 -50 230 210" aria-hidden="true" className="mx-auto mb-1 block h-14 lg:mb-[min(12px,1vh)] lg:h-[min(150px,13vh)] lg:min-h-[64px] w-auto overflow-visible">
+  <svg viewBox="0 -50 230 210" aria-hidden="true" className="mx-auto mb-1 block h-14 lg:mb-[min(12px,1vh)] lg:h-[min(150px,13vh)] lg:min-h-[64px] w-auto overflow-visible">
     <g stroke="#141414" strokeWidth="3" strokeLinejoin="round">
       <path d="M12 142 Q12 136 22 136 L102 136 Q112 136 112 142 L112 152 Q112 158 102 158 L22 158 Q12 158 12 152 Z" fill="#5A260F" />
       <rect x="24" y="126" width="76" height="10" rx="4" fill="#8A4318" />
