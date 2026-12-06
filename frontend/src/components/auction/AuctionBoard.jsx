@@ -94,6 +94,7 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
   const { user }            = useAuth();
   const { room, teamAssignments } = useRoom();
   const hidden = useRatingsHidden();
+  useEffect(() => { if (hidden) setMobileView((v) => (v === 'stats' ? 'purses' : v)); }, [hidden]);
   const wide = useMediaQuery('(min-width: 1024px)');
   const chat = useRoomChat();
   const [see, toggleSee] = useReactionPrefs();
@@ -223,7 +224,7 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
           )}
           <div className="contents lg:flex lg:items-center lg:gap-3">
             {amHost && (
-              <AuctionControls session={session} onRefetch={refetch} onAccelerated={initAcceleratedMode} />
+              <AuctionControls session={session} onRefetch={refetch} onAccelerated={initAcceleratedMode} picking={!!accelerated} />
             )}
             <span className={`${amHost ? 'hidden sm:inline-block' : ''} border px-3 py-1 text-[13px] font-black uppercase tracking-wider
                               ${STATUS_STYLE[statusKey] ?? STATUS_STYLE.waiting}`}>
@@ -306,19 +307,19 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
                 stage
               )}
               {/* Phones have no stickers or bid log: the screen is kept for bidding. */}
-              <div className="grid grid-cols-4 border-y border-white">
-                {[['history', 'History'], ['purses', 'Purses'], ['squad', 'My squad'], ['stats', hidden ? 'Player' : 'Stats']].map(([key, label]) => (
+              <div className={`grid ${hidden ? 'grid-cols-3' : 'grid-cols-4'} border-y border-white`}>
+                {[['history', 'History'], ['purses', 'Purses'], ['squad', 'My squad'], ...(hidden ? [] : [['stats', 'Stats']])].map(([key, label]) => (
                   <button key={key} onClick={() => setMobileView(key)} aria-pressed={mobileView === key}
                     className={`py-2.5 text-xs font-bold ${mobileView === key ? 'bg-neon text-black' : 'text-white/60'}`}>
                     {label}
                   </button>
                 ))}
               </div>
-              <div className={mobileView === 'stats' ? '[&_.player-price]:hidden' : 'px-4 py-2'}>
+              <div className={mobileView === 'stats' && !hidden ? '[&_.player-price]:hidden' : 'px-4 py-2'}>
                 {mobileView === 'history' && <AuctionHistory />}
                 {mobileView === 'purses' && purses}
                 {mobileView === 'squad' && mySquad}
-                {mobileView === 'stats' && (playerStats || <p className="px-4 py-3 text-sm text-white/50">No player up for auction</p>)}
+                {mobileView === 'stats' && !hidden && (playerStats || <p className="px-4 py-3 text-sm text-white/50">No player up for auction</p>)}
               </div>
             </div>
             {bidDock}

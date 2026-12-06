@@ -96,7 +96,7 @@ const Button = ({ primary, ...props }) => (
     {...props} />
 );
 
-export default function TradesPanel({ trading, teams, myTeamId }) {
+export default function TradesPanel({ trading, teams, myTeamId, onRankings }) {
   const { room, teamAssignments } = useRoom();
   const { user } = useAuth();
   const [otherId, setOtherId] = useState('');
@@ -186,6 +186,12 @@ export default function TradesPanel({ trading, teams, myTeamId }) {
             {!open && !closed && 'It opens when the auction ends.'}
           </p>
         </div>
+        {closed && onRankings && (
+          <button type="button" onClick={onRankings}
+            className="h-10 flex-shrink-0 border-2 border-white bg-neon px-4 text-sm font-extrabold text-black hover:brightness-110">
+            Go to Rankings
+          </button>
+        )}
         {open && amHost && (
           <button type="button" disabled={busy}
             onClick={() => setConfirm({

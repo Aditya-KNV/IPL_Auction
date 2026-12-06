@@ -13,7 +13,7 @@
  *
  * Host grace logic:
  *   When the host disconnects, hostId is set to null but hostUserId is kept.
- *   A 3-minute timer starts. If the host reconnects in time, their new socket
+ *   A 5-minute timer starts. If the host reconnects in time, their new socket
  *   is promoted back to host and the timer is cancelled.
  *   If the timer fires, the first connected user is promoted.
  */
@@ -26,7 +26,7 @@ const roomCleanupTimers = new Map();
 const hostTransferTimers = new Map(); // code → setTimeout handle
 
 const EMPTY_ROOM_TTL_MS   = 12 * 60 * 60 * 1000;
-const HOST_GRACE_MS        =  3 * 60 * 1000;       // 3 minutes
+const HOST_GRACE_MS        =  5 * 60 * 1000;       // 5 minutes
 
 const generateCode = () => {
   const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -79,7 +79,7 @@ const cancelHostTransfer = (code) => {
 };
 
 /**
- * Start the 3-minute grace window after the host disconnects.
+ * Start the 5-minute grace window after the host disconnects.
  * onTransfer(code, serializedRoom) is called if the timer fires.
  */
 const scheduleHostTransfer = (code, onTransfer) => {
@@ -94,6 +94,7 @@ const scheduleHostTransfer = (code, onTransfer) => {
     const newUser       = room.users.get(newSocketId);
     room.hostId         = newSocketId;
     room.hostUserId     = newUser.userId;
+    room.hostLeftAt     = null;
 
     console.log(`[room] host grace expired for ${code} — promoted ${newUser.username}`);
     if (onTransfer) onTransfer(code, serializeRoom(room));
@@ -137,17 +138,24 @@ const joinRoom = (code, socketId, userId, username) => {
   room.users.set(socketId, { socketId, userId, username });
   socketToRoom.set(socketId, code);
 
+  // The host is only replaced once they have been gone for the whole grace period.
+  const hostGone = !room.hostId && room.hostLeftAt && Date.now() - room.hostLeftAt >= HOST_GRACE_MS;
+
   // Restore host if this is the pending host reconnecting
   if (userId === room.hostUserId) {
     cancelHostTransfer(code);
     room.hostId = socketId;
+    room.hostLeftAt = null;
     console.log(`[room] host ${username} reconnected to ${code} — host restored`);
   }
 
-  // If room was empty (everyone had left), this person becomes host
-  if (room.users.size === 1) {
+  // Nobody is left to hold the room and the old host's time is up: this person takes over.
+  // Before that, a reload or a short drop never moves the host.
+  if (!room.hostId && (hostGone || !room.hostLeftAt)) {
     room.hostId     = socketId;
     room.hostUserId = userId;
+    room.hostLeftAt = null;
+    cancelHostTransfer(code);
   }
 
   return { room: serializeRoom(room) };
@@ -155,7 +163,7 @@ const joinRoom = (code, socketId, userId, username) => {
 
 /**
  * Called on socket disconnect.
- * If the host disconnects, starts the 3-minute grace window instead of
+ * If the host disconnects, starts the 5-minute grace window instead of
  * immediately transferring host. onHostTransfer is called if it expires.
  */
 const leaveRoom = (socketId, { onHostTransfer } = {}) => {
@@ -172,6 +180,7 @@ const leaveRoom = (socketId, { onHostTransfer } = {}) => {
 
   if (room.users.size === 0) {
     cancelHostTransfer(code);
+    if (wasHost) { room.hostId = null; room.hostLeftAt = Date.now(); }
     scheduleRoomCleanup(code);
     return null;
   }
@@ -179,6 +188,7 @@ const leaveRoom = (socketId, { onHostTransfer } = {}) => {
   if (wasHost) {
     // Don't transfer yet — set hostId to null and wait HOST_GRACE_MS
     room.hostId = null;
+    room.hostLeftAt = Date.now();
     scheduleHostTransfer(code, onHostTransfer);
     console.log(`[room] host disconnected from ${code} — ${HOST_GRACE_MS / 1000}s grace started`);
   }
@@ -189,7 +199,7 @@ const leaveRoom = (socketId, { onHostTransfer } = {}) => {
 /**
  * Called on explicit room:leave.
  * Explicit leave still uses the same grace window — user may have hit
- * leave by mistake and could rejoin within 3 minutes.
+ * leave by mistake and could rejoin within 5 minutes.
  */
 const leaveRoomExplicit = (socketId, { releaseTeam = false, onHostTransfer } = {}) => {
   const code = socketToRoom.get(socketId);
@@ -271,6 +281,7 @@ const restoreRoom = (code, hostUserId, teamAssignments = {}, showRatings = false
     showRatings: !!showRatings,
     hostId:     null,        // no socket connected yet
     hostUserId: String(hostUserId),
+    hostLeftAt: Date.now(), // the saved host gets the full grace period to come back
     users:      new Map(),
     teamAssignments: new Map(Object.entries(teamAssignments)),
     createdAt:  new Date(),

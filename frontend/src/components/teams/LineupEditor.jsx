@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core';
 import ConfirmDialog from '../common/ConfirmDialog';
 import { DropZone, Grip, preferRows, useDragSensors } from './DragParts';
@@ -52,6 +53,38 @@ function SquadRow({ player, children }) {
       <Name player={player} />
       {children}
     </li>
+  );
+}
+
+// Asks where a player should go: every place is shown, open ones to pick.
+function PositionPicker({ player, zone, ids, players, onPick, onClose }) {
+  const label = (i) => (zone === 'xi' ? i + 1 : `S${i + 1}`);
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-3 sm:items-center" onClick={onClose}>
+      <div role="dialog" aria-label={`Choose a place for ${player.name}`} onClick={(e) => e.stopPropagation()}
+        className="panel w-full max-w-md p-4">
+        <p className="section-title">{player.name}</p>
+        <p className="mb-3 text-sm text-white/70">
+          {zone === 'xi' ? 'Pick a batting position. Open places are lit; a filled place swaps its player along.' : 'Pick a sub place.'}
+        </p>
+        <div className={`grid gap-2 ${zone === 'xi' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+          {ids.map((id, i) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <button key={i} type="button" data-open={!id} onClick={() => onPick(i)}
+              className={`flex min-h-[52px] flex-col items-center justify-center border-2 px-1 py-1 text-center ${
+                id ? 'border-white/30 text-white/50 hover:border-white' : 'border-neon bg-neon/10 text-neon'}`}>
+              <span className="text-lg font-black leading-none">{label(i)}</span>
+              <span className="w-full truncate text-[11px] font-semibold leading-tight">
+                {id ? players[id]?.name?.split(' ').slice(-1)[0] : zone === 'xi' ? `${slotTag(i + 1) || 'open'}` : 'open'}
+              </span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onClose}
+          className="mt-3 h-10 w-full border-2 border-white text-sm font-extrabold text-white hover:bg-white/[0.08]">Cancel</button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -118,6 +151,7 @@ export default function LineupEditor({ squad, saved, busy, onSave, Action }) {
   const [notice, setNotice] = useState('');
   const sensors = useDragSensors();
   const [askKeeper, setAskKeeper] = useState(false);
+  const [placing, setPlacing] = useState(null); // { id, zone } while choosing a place
 
   const players = Object.fromEntries(squad.map((p) => [p._id, p]));
   // How many can be chosen: only four overseas players count towards the 15.
@@ -174,7 +208,7 @@ export default function LineupEditor({ squad, saved, busy, onSave, Action }) {
     return (
       <button type="button" aria-pressed={on} disabled={full || noOverseas}
         title={noOverseas ? `Already ${MAX_OVERSEAS_PICKED} overseas players chosen` : undefined}
-        onClick={() => move(player._id, on ? 'squad' : zone)}
+        onClick={() => (on ? move(player._id, 'squad') : setPlacing({ id: player._id, zone }))}
         className={`h-8 w-11 flex-shrink-0 rounded-lg border text-sm font-black transition disabled:opacity-20 ${
           on ? 'border-neon bg-neon text-black' : 'border-white/[0.12] text-white/50'
         }`}>
@@ -237,6 +271,12 @@ export default function LineupEditor({ squad, saved, busy, onSave, Action }) {
         </Action>
         {draft && <Action onClick={() => { setDraft(null); setNotice(''); }}>Undo changes</Action>}
       </div>
+      {placing && (
+        <PositionPicker player={players[placing.id]} zone={placing.zone} ids={placing.zone === 'xi' ? xi : subs}
+          players={players}
+          onPick={(index) => { move(placing.id, placing.zone, index); setPlacing(null); }}
+          onClose={() => setPlacing(null)} />
+      )}
       <ConfirmDialog
         open={askKeeper}
         title="You have missed a keeper"

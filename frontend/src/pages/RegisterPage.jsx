@@ -5,7 +5,6 @@ import AuthShell, { AuthField } from '../components/auth/AuthShell';
 
 const FIELDS = [
   { key: 'username',        label: 'Username',         type: 'text',     placeholder: 'e.g. rohit_45',    auto: 'username'    },
-  { key: 'email',           label: 'Email address',    type: 'email',    placeholder: 'you@example.com',  auto: 'email'       },
   { key: 'password',        label: 'Password',         type: 'password', placeholder: 'Min. 6 characters',auto: 'new-password', toggle: true },
   { key: 'confirmPassword', label: 'Confirm password', type: 'password', placeholder: 'Re-enter password',auto: 'new-password', toggle: true },
 ];
@@ -14,18 +13,17 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const navigate     = useNavigate();
 
-  const [form, setForm]        = useState({ username: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm]        = useState({ username: '', password: '', confirmPassword: '' });
   const [shown, setShown]      = useState({ password: false, confirmPassword: false });
   const [errors, setErrors]    = useState({});
   const [serverErr, setSrvErr] = useState('');
   const [loading, setLoading]  = useState(false);
+  const [why, setWhy]          = useState(false);
 
   const validate = () => {
     const e = {};
     if (!form.username.trim())                e.username        = 'Username is required';
     else if (form.username.trim().length < 3) e.username        = 'Min. 3 characters';
-    if (!form.email)                          e.email           = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email';
     if (!form.password)                       e.password        = 'Password is required';
     else if (form.password.length < 6)        e.password        = 'Min. 6 characters';
     if (!form.confirmPassword)                e.confirmPassword = 'Please confirm';
@@ -39,7 +37,7 @@ export default function RegisterPage() {
     if (Object.keys(fieldErrors).length) { setErrors(fieldErrors); return; }
     setErrors({}); setSrvErr(''); setLoading(true);
     try {
-      await register(form.username, form.email, form.password);
+      await register(form.username, form.password);
       navigate('/');
     } catch (err) {
       setSrvErr(err.response?.data?.message || 'Registration failed');
@@ -63,6 +61,19 @@ export default function RegisterPage() {
           shown={shown[key]}
           onToggle={toggle ? () => setShown(s => ({ ...s, [key]: !s[key] })) : undefined} />
       ))}
+      <div className="-mt-1">
+        <button type="button" onClick={() => setWhy(v => !v)} aria-expanded={why}
+          className="inline-flex items-center gap-2 text-sm font-bold underline-offset-2 hover:underline">
+          <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-current text-xs font-black leading-none">i</span>
+          Why do I need an account?
+        </button>
+        {why && (
+          <p role="note" className="mt-2 border-2 border-current px-3 py-2 text-sm font-semibold leading-snug">
+            So you can switch devices in the middle of an auction. Sign in on your phone or laptop and you
+            land back in your room with your team, exactly where you left off.
+          </p>
+        )}
+      </div>
     </AuthShell>
   );
 }

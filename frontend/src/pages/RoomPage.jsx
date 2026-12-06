@@ -7,6 +7,7 @@ import CreateRoomForm from "../components/room/CreateRoomForm";
 import JoinRoomForm from "../components/room/JoinRoomForm";
 import RoomLobby from "../components/room/RoomLobby";
 import AuctionBoard from "../components/auction/AuctionBoard";
+import AuctionIsland from "../components/auction/AuctionIsland";
 import ThemeToggle from "../components/common/ThemeToggle";
 import { useMyTeam } from "../hooks/useMyTeam";
 import { useTeamTheme } from "../hooks/useTeamTheme";
@@ -413,7 +414,7 @@ function DownloadSquadsButton() {
   );
 }
 
-function TeamsTab({ trades = false, trading }) {
+function TeamsTab({ trades = false, trading, onRankings }) {
   const { user } = useAuth();
   const { teamAssignments, room } = useRoom();
   const { allTeams, loading } = useMyTeam();
@@ -433,7 +434,7 @@ function TeamsTab({ trades = false, trading }) {
       <div>
         <PageBand title="Trades">Swap players with other owners · Room {room?.code}</PageBand>
         <div className="page-width p-3 md:px-6 md:py-4">
-          <TradesPanel trading={trading} teams={allTeams} myTeamId={myTeamId} />
+          <TradesPanel trading={trading} teams={allTeams} myTeamId={myTeamId} onRankings={onRankings} />
         </div>
       </div>
     );
@@ -697,7 +698,7 @@ function InRoomLayout() {
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Trades" ? "" : "hidden"}`}>
-          {visited.has("Trades") && <TeamsTab trades trading={trading} />}
+          {visited.has("Trades") && <TeamsTab trades trading={trading} onRankings={() => setActiveTab("Rankings")} />}
         </div>
 
         <div className={`h-full overflow-y-auto ${activeTab === "Players" ? "" : "hidden"}`}>
@@ -716,6 +717,8 @@ function InRoomLayout() {
           <SettingsTab />
         </div>
       </div>
+
+      <AuctionIsland show={!!myAssignment && activeTab !== "Auction" && activeTab !== "Lobby"} onOpen={() => setActiveTab("Auction")} />
 
       <TradeToasts />
 

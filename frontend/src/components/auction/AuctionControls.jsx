@@ -98,7 +98,7 @@ const ErrorToast = ({ message, onDone }) => {
   );
 };
 
-export default function AuctionControls({ session, onRefetch, onAccelerated }) {
+export default function AuctionControls({ session, onRefetch, onAccelerated, picking = false }) {
   const [loading,         setLoading]         = useState(false);
   const [showAccelConfig, setShowAccelConfig] = useState(false);
   const [showEndConfirm,  setShowEndConfirm]  = useState(false);
@@ -130,13 +130,15 @@ export default function AuctionControls({ session, onRefetch, onAccelerated }) {
       {status === 'active' && (
         <Btn onClick={() => action('pause')} disabled={loading} icon={ICONS.pause}>Pause</Btn>
       )}
-      {status === 'paused' && !betweenRounds && (
-        <Btn onClick={() => action('resume')} disabled={loading} variant="primary" icon={ICONS.play}>Resume</Btn>
+      {/* Resume keeps its place between accelerated rounds (greyed out) so the other buttons do not shift. */}
+      {status === 'paused' && (
+        <Btn onClick={() => action('resume')} disabled={loading || betweenRounds} variant="primary" icon={ICONS.play}
+          title={betweenRounds ? 'Start another accelerated round or end the auction' : undefined}>Resume</Btn>
       )}
       {(status === 'active' || status === 'paused') && onAccelerated && (
         <div className="relative">
-          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading || roundRunning} variant={betweenRounds ? 'primary' : undefined}
-            title={roundRunning ? 'An accelerated round is running' : undefined} icon={ICONS.zap}>Accel</Btn>
+          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading || roundRunning || picking} variant={betweenRounds ? 'primary' : undefined}
+            title={roundRunning ? 'An accelerated round is running' : picking ? 'Picks are being collected' : undefined} icon={ICONS.zap}>Accel</Btn>
           {showAccelConfig && (
             <AccelConfigPopover onConfirm={onAccelerated} onClose={() => setShowAccelConfig(false)} />
           )}
