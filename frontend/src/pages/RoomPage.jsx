@@ -632,7 +632,9 @@ function InRoomLayout() {
   const { room, teamAssignments } = useRoom();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("Lobby");
+  const [activeTab, setActiveTabRaw] = useState("Lobby");
+  const touched = React.useRef(false); // true once the person has chosen a tab themselves
+  const setActiveTab = React.useCallback((tab) => { touched.current = true; setActiveTabRaw(tab); }, []);
   // Tabs opened so far; they stay mounted, so their filters are kept.
   const visited = React.useRef(new Set()).current;
   visited.add(activeTab);
@@ -646,6 +648,10 @@ function InRoomLayout() {
   const myAssignment = user ? teamAssignments?.[user.id] : null;
   useTeamTheme(myAssignment?.color);
   const trading = useTrades(room?.code, myAssignment?.teamId);
+  // Coming back (or refreshing) while the auction is on: land on the auction, not the lobby.
+  useEffect(() => {
+    if (!touched.current && trading.started && myAssignment) setActiveTabRaw("Auction");
+  }, [trading.started, myAssignment]);
   // Offers waiting for my answer.
   const incoming = trading.open
     ? trading.trades.filter((t) => t.status === "pending"

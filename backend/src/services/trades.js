@@ -8,7 +8,8 @@ const Player = require('../models/Player');
 const Team = require('../models/Team');
 const Trade = require('../models/Trade');
 const AuctionSession = require('../models/AuctionSession');
-const { getOverseasSquadCap, isOverseasPlayer } = require('../utils/teamRules');
+const teamCache = require('./teamCache');
+const { getOverseasSquadCap, isOverseasPlayer, STARTING_PURSE } = require('../utils/teamRules');
 
 class TradeError extends Error {
   constructor(message, status = 400) {
@@ -62,6 +63,8 @@ const playerList = (ids, label) => {
   return unique;
 };
 
+const MIN_PURSE_LEFT = 0.1; // Cr: the smallest purse a team may be left with
+
 // Money in Crores, two decimals. > 0 the offering team pays, < 0 the other team pays.
 const cashAmount = (value) => {
   const amount = value == null || value === '' ? 0 : Number(value);
@@ -87,10 +90,20 @@ const validateExchange = async (roomCode, fromTeamId, toTeamId, offered, request
 
   // The team that pays must have the money left in its purse.
   if (cash !== 0) {
-    const payer = cash > 0 ? from : to;
+    const [payer, receiver] = cash > 0 ? [from, to] : [to, from];
+    const amount = Math.abs(cash);
     const left = payer.remainingPurse ?? payer.purse ?? 0;
-    if (Math.abs(cash) > left + 1e-9) {
-      throw new TradeError(`${payer.name} has only ₹${Number(left.toFixed(2))} Cr left to pay ₹${Math.abs(cash)} Cr.`);
+    if (amount > left + 1e-9) {
+      throw new TradeError(`${payer.name} has only ₹${Number(left.toFixed(2))} Cr left to pay ₹${amount} Cr.`);
+    }
+    // A purse never reaches zero and never goes above what a team started with.
+    if (left - amount < MIN_PURSE_LEFT - 1e-9) {
+      throw new TradeError(`${payer.name} must keep at least ₹${MIN_PURSE_LEFT} Cr in the purse.`);
+    }
+    const cap = Math.min(receiver.purse ?? STARTING_PURSE, STARTING_PURSE);
+    const receiverLeft = receiver.remainingPurse ?? receiver.purse ?? 0;
+    if (receiverLeft + amount > cap + 1e-9) {
+      throw new TradeError(`${receiver.name} cannot hold more than ₹${cap} Cr: the purse would be ₹${Number((receiverLeft + amount).toFixed(2))} Cr.`);
     }
   }
 
@@ -180,6 +193,7 @@ const exchange = async (roomCode, trade) => {
   await Player.updateMany({ roomCode, _id: { $in: offered } }, { $set: { team: to._id, tradedFrom: from._id } });
   await Player.updateMany({ roomCode, _id: { $in: requested } }, { $set: { team: from._id, tradedFrom: to._id } });
   await Promise.all([swap(from, offered, requested), swap(to, requested, offered)]);
+  teamCache.invalidate(roomCode);
   await AuctionSession.updateOne({ roomCode }, { $set: { latestRankings: null, latestVerdict: null } });
 
   // Other offers that involve a player who has just moved cannot happen any more.

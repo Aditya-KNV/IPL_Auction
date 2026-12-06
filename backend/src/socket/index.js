@@ -8,10 +8,12 @@ const { registerRoomHandlers } = require('./roomHandlers');
 const { getRawRoom, getRawRoomByUserId, occupiedRoomCodes } = require('./roomStore');
 const acceleratedStore = require('./acceleratedStore');
 const timer = require('./auctionTimer');
+const { buildPulse } = require('../services/auctionPulse');
+const teamCache = require('../services/teamCache');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
 const { viewPlayers } = require('../utils/playerView');
 const { registerChatHandlers } = require('./chat');
-const { canTeamBuyPlayer, MAX_OVERSEAS_SQUAD, MAX_OVERSEAS_PLAYING } = require('../utils/teamRules');
+const { isOverseasPlayer, getOverseasSquadCap, MAX_OVERSEAS_SQUAD, MAX_OVERSEAS_PLAYING } = require('../utils/teamRules');
 
 let io;
 
@@ -67,19 +69,11 @@ const initSocket = (server) => {
       const quiet = !['active', 'paused'].includes(lastStatus.get(roomCode));
       if (quiet && beat % 5 !== 0) return;
       try {
-        const s = await AuctionSession.findOne({ roomCode })
-          .select('status currentPlayer currentBid currentHighestBidder timerEndsAt').lean();
-        if (!s) return;
-        lastStatus.set(roomCode, s.status);
-        if (s.status === 'waiting') return;
-        io.to(roomCode).emit('auction:pulse', {
-          status: s.status,
-          playerId: s.currentPlayer ? String(s.currentPlayer) : null,
-          currentBid: s.currentBid ?? 0,
-          bidderId: s.currentHighestBidder ? String(s.currentHighestBidder) : null,
-          timerEndsAt: s.status === 'active' && s.timerEndsAt ? s.timerEndsAt : null,
-          serverNow: Date.now(),
-        });
+        const pulse = await buildPulse(roomCode);
+        if (!pulse) return;
+        lastStatus.set(roomCode, pulse.status);
+        if (pulse.status === 'waiting') return;
+        io.to(roomCode).emit('auction:pulse', pulse);
       } catch { /* the next beat tries again */ }
     }));
   }, 1000);
@@ -124,6 +118,8 @@ const initSocket = (server) => {
     socket.on('join:auctioneer', () => socket.join('auctioneer'));
 
     // ── bid:place ────────────────────────────────────────────────────────────
+    socket.on('app:ping', (ack) => { if (typeof ack === 'function') ack(); });
+
     socket.on('bid:place', async ({ amount }) => {
       try {
         const roomCode = getRoomCode(socket);
@@ -163,7 +159,7 @@ const initSocket = (server) => {
 
         // Fetch team + session in parallel — both lean for speed
         const [team, currentSession] = await Promise.all([
-          Team.findOne({ _id: teamId, roomCode }).select('name shortName color remainingPurse maxPlayers').lean(),
+          teamCache.get(roomCode, teamId), // from memory after the first bid
           AuctionSession.findOne({ roomCode })
             .select('currentBid currentPlayer currentHighestBidder status')
             .lean(),
@@ -195,8 +191,8 @@ const initSocket = (server) => {
         const currentPlayer = await getCachedCurrentPlayer(roomCode, currentSession.currentPlayer);
         if (!currentPlayer) return reject('Auction is not active');
 
-        const eligibility = await canTeamBuyPlayer(teamId, currentPlayer, team);
-        if (!eligibility.allowed) {
+        const overseasOk = !isOverseasPlayer(currentPlayer) || team.overseas < getOverseasSquadCap(team.maxPlayers);
+        if (!overseasOk) {
           return reject(`Overseas squad limit reached (${MAX_OVERSEAS_SQUAD}). ${team.name} cannot buy more overseas players.`);
         }
 

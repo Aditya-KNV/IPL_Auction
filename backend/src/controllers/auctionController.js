@@ -11,6 +11,8 @@ const { canTeamBuyPlayer } = require('../utils/teamRules');
 const { viewPlayer } = require('../utils/playerView');
 const { cancelPending, withRoomLock } = require('../services/trades');
 const roomMeta = require('../services/roomMeta');
+const { buildPulse } = require('../services/auctionPulse');
+const teamCache = require('../services/teamCache');
 const { ensureRoomData } = require('../services/roomData');
 
 const NEXT_PLAYER_DELAY_MS = 2200; // time for the hammer to fall on screen
@@ -38,37 +40,15 @@ const pickRandomPlayer = async (roomCode) => {
 
   // ── Normal mode ────────────────────────────────────────────────────────────
   // Only look at 'available' players — unsold players are NOT re-queued.
-  const [nextSet] = await Player.aggregate([
-    { $match: { roomCode, status: 'available' } },
-    {
-      $group: {
-        _id: null,
-        minSetOrder: { $min: '$auctionSetOrder' },
-      },
-    },
-  ]);
+  // Two lookups, and the sampled player comes back whole (no third read to fetch it).
+  const first = await Player.findOne({ roomCode, status: 'available' })
+    .sort({ auctionSetOrder: 1 }).select('auctionSetOrder').lean();
+  if (!first) return null;
 
-  if (nextSet?.minSetOrder == null) {
-    // No sets left — try any remaining available player
-    const fallbackResults = await Player.aggregate([
-      { $match: { roomCode, status: 'available' } },
-      { $sample: { size: 1 } },
-    ]);
-    return fallbackResults[0] ? await Player.findById(fallbackResults[0]._id) : null;
-  }
-
-  const results = await Player.aggregate([
-    {
-      $match: {
-        roomCode,
-        status: 'available',          // strictly available only — no re-queueing unsold
-        auctionSetOrder: nextSet.minSetOrder,
-      },
-    },
-    { $sample: { size: 1 } },
-  ]);
-
-  return results[0] ? await Player.findById(results[0]._id) : null;
+  const match = { roomCode, status: 'available' }; // strictly available only — no re-queueing unsold
+  if (first.auctionSetOrder != null) match.auctionSetOrder = first.auctionSetOrder;
+  const [picked] = await Player.aggregate([{ $match: match }, { $sample: { size: 1 } }]);
+  return picked ? Player.hydrate(picked) : null;
 };
 
 const serializeWithdrawnTeams = async (withdrawnTeams) => {
@@ -151,8 +131,6 @@ const bringNextPlayer = async (session, io, roomCode) => {
     timer.stop(roomCode);
 
     player.status = 'in-auction';
-    await player.save();
-
     const endsAt = new Date(Date.now() + session.timerDuration * 1000);
     session.currentPlayer = player._id;
     session.currentBid = normalizeBidAmount(player.basePrice);
@@ -160,7 +138,7 @@ const bringNextPlayer = async (session, io, roomCode) => {
     session.bids = [];
     session.withdrawnTeams = [];
     session.timerEndsAt = endsAt;
-    await session.save();
+    await Promise.all([player.save(), session.save()]); // both at once: one wait, not two
 
     io.to(roomCode).emit('auction:nextPlayer', {
       player: viewPlayer(player, roomCode),
@@ -236,11 +214,11 @@ const executeSale = async (session) => {
   player.status    = 'sold';
   player.team      = team._id;
   player.soldPrice = finalBid;
-  await player.save();
-
-  await recordLot({
-    roomCode: updatedSession.roomCode, player, team: team._id, amount: finalBid, bids: updatedSession.bids,
-  });
+  teamCache.invalidate(updatedSession.roomCode);
+  await Promise.all([
+    player.save(),
+    recordLot({ roomCode: updatedSession.roomCode, player, team: team._id, amount: finalBid, bids: updatedSession.bids }),
+  ]);
 
   return { player: player.toObject(), team: updatedTeam.toObject() };
 };
@@ -449,18 +427,7 @@ const getPulse = async (req, res) => {
   try {
     const roomCode = req.query.roomCode;
     if (!roomCode) return res.json(null);
-    const s = await AuctionSession.findOne({ roomCode })
-      .select('status currentPlayer currentBid currentHighestBidder timerEndsAt').lean();
-    if (!s) return res.json(null);
-    res.json({
-      status: s.status,
-      playerId: s.currentPlayer ? String(s.currentPlayer) : null,
-      currentBid: s.currentBid ?? 0,
-      bidderId: s.currentHighestBidder ? String(s.currentHighestBidder) : null,
-      timerEndsAt: s.status === 'active' && s.timerEndsAt ? s.timerEndsAt : null,
-      roundPhase: acceleratedStore.getPhase(roomCode) ?? null,
-      serverNow: Date.now(),
-    });
+    res.json(await buildPulse(roomCode));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -474,6 +441,7 @@ const getSession = async (req, res) => {
     const session = await AuctionSession.findOne({ roomCode })
       .populate('currentPlayer')
       .populate('currentHighestBidder', 'name shortName color')
+      .populate('bids.team', 'name shortName color') // the bid log shows team names after a reload
       .populate('soldPlayers', 'name role soldPrice')
       .populate('unsoldPlayers', 'name role');
 
