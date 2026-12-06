@@ -30,6 +30,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    localStorage.removeItem('ipl_room_code');
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setToken(data.token);
@@ -38,6 +39,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (username, email, password) => {
     const { data } = await api.post('/auth/register', { username, email, password });
+    localStorage.removeItem('ipl_room_code');
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setToken(data.token);
@@ -45,6 +47,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('ipl_room_code');
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setToken(null);

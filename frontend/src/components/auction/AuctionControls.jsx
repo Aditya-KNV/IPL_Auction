@@ -34,8 +34,8 @@ const STYLES = {
   plain: 'border-white bg-surface text-white hover:bg-white/[0.08]',
   danger: 'border-bid-red bg-surface text-bid-red hover:bg-bid-red/10',
 };
-const Btn = ({ onClick, disabled, variant = 'plain', icon, children }) => (
-  <button type="button" onClick={onClick} disabled={disabled} title={children}
+const Btn = ({ onClick, disabled, variant = 'plain', icon, title, children }) => (
+  <button type="button" onClick={onClick} disabled={disabled} title={title ?? children}
     className={`inline-flex h-10 items-center gap-2 border-2 px-3 text-sm font-extrabold transition active:scale-[0.96]
                 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 sm:px-4 ${STYLES[variant]}`}>
     {icon}
@@ -119,6 +119,8 @@ export default function AuctionControls({ session, onRefetch, onAccelerated }) {
 
   const { status } = session || {};
   const notStarted = !session || status === 'waiting';
+  const roundRunning = session?.acceleratedPhase === 'running'; // one accelerated round at a time
+  const betweenRounds = session?.acceleratedPhase === 'between'; // after a round: another one, or end
 
   return (
     <div className="relative flex items-center gap-1.5 sm:gap-2">
@@ -128,12 +130,13 @@ export default function AuctionControls({ session, onRefetch, onAccelerated }) {
       {status === 'active' && (
         <Btn onClick={() => action('pause')} disabled={loading} icon={ICONS.pause}>Pause</Btn>
       )}
-      {status === 'paused' && (
+      {status === 'paused' && !betweenRounds && (
         <Btn onClick={() => action('resume')} disabled={loading} variant="primary" icon={ICONS.play}>Resume</Btn>
       )}
       {(status === 'active' || status === 'paused') && onAccelerated && (
         <div className="relative">
-          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading} icon={ICONS.zap}>Accel</Btn>
+          <Btn onClick={() => setShowAccelConfig(v => !v)} disabled={loading || roundRunning} variant={betweenRounds ? 'primary' : undefined}
+            title={roundRunning ? 'An accelerated round is running' : undefined} icon={ICONS.zap}>Accel</Btn>
           {showAccelConfig && (
             <AccelConfigPopover onConfirm={onAccelerated} onClose={() => setShowAccelConfig(false)} />
           )}

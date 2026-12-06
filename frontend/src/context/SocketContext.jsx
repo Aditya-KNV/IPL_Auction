@@ -22,7 +22,34 @@ export const SocketProvider = ({ children }) => {
     socketRef.current.on('connect', () => setConnected(true));
     socketRef.current.on('disconnect', () => setConnected(false));
 
+    // Phones and sleeping laptops freeze the page and silently drop the socket,
+    // so on coming back we reconnect if needed, then tell the app to reload what
+    // it shows. A page hidden for a while gets a fresh connection, because the
+    // old one may look open while nothing arrives on it.
+    let hiddenAt = document.hidden ? Date.now() : null;
+    let lastResume = 0;
+    const resume = () => {
+      const socket = socketRef.current;
+      if (!socket || document.hidden) return;
+      const away = hiddenAt ? Date.now() - hiddenAt : 0;
+      hiddenAt = null;
+      if (!socket.connected) socket.connect();
+      else if (away > 5000) { socket.disconnect(); socket.connect(); }
+      if (Date.now() - lastResume < 500) return;
+      lastResume = Date.now();
+      window.dispatchEvent(new Event('app:resume'));
+    };
+    const onVisibility = () => { if (document.hidden) hiddenAt = hiddenAt ?? Date.now(); else resume(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', resume);
+    window.addEventListener('online', resume);
+    window.addEventListener('pageshow', resume);
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', resume);
+      window.removeEventListener('online', resume);
+      window.removeEventListener('pageshow', resume);
       socketRef.current?.disconnect();
     };
   }, [token]);

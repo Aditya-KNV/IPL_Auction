@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRoom }   from '../../context/RoomContext';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth }   from '../../context/AuthContext';
+import { useResume } from '../../hooks/useResume';
 import api           from '../../services/api';
 import ConfirmDialog from '../common/ConfirmDialog';
 import { TeamLogo } from '../common/Logos';
@@ -101,6 +102,12 @@ export default function RoomLobby() {
   const mySocketId = socket?.id;
   const amHost     = user?.id != null && room?.hostUserId === String(user.id);
   const myAssignment = user ? teamAssignments[user.id] : null;
+
+  useResume(() => {
+    if (!room?.code) return;
+    api.get('/teams', { params: { roomCode: room.code } }).then((r) => setAllTeams(r.data)).catch(() => {});
+    api.get('/auction/session', { params: { roomCode: room.code } }).then((r) => setAuctionStatus(r.data?.status ?? null)).catch(() => {});
+  });
 
   useEffect(() => {
     if (room?.code) {

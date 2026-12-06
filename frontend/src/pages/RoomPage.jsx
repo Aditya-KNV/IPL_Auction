@@ -12,6 +12,8 @@ import { useMyTeam } from "../hooks/useMyTeam";
 import { useTeamTheme } from "../hooks/useTeamTheme";
 import { useTrades } from "../hooks/useTrades";
 import RulesTab from "./RulesTab";
+import CopyRoom from "../components/common/CopyRoom";
+import Gavel from "../components/auction/Gavel";
 import TradesPanel from "../components/teams/TradesPanel";
 import PageBand, { TABLE_HEAD } from "../components/common/PageBand";
 import TeamsGrid from "../components/teams/TeamsGrid";
@@ -79,34 +81,64 @@ function PlayersTab({ active }) {
   const loaded = React.useRef("");
   const latest = React.useRef(0);
 
+  const [loadState, setLoadState] = useState("loading"); // loading | ready | failed
+
   useEffect(() => {
     if (!socket) return undefined;
-    const changed = () => setVersion((v) => v + 1);
+    // A busy auction sends many events; the list is only refetched once they settle.
+    let wait;
+    const changed = () => { clearTimeout(wait); wait = setTimeout(() => setVersion((v) => v + 1), 600); };
     const events = [
       "auction:nextPlayer", "auction:sold", "auction:unsold", "auction:status",
       "auction:completed", "trade:updated", "settings:ratings-updated", "connect",
     ];
     events.forEach((event) => socket.on(event, changed));
-    return () => events.forEach((event) => socket.off(event, changed));
+    return () => { clearTimeout(wait); events.forEach((event) => socket.off(event, changed)); };
   }, [socket]);
 
   useEffect(() => {
-    if (!active || !room?.code) return;
+    if (!active || !room?.code) return undefined;
     const wanted = `${room.code}:${version}`;
-    if (loaded.current === wanted) return;
+    if (loaded.current === wanted) return undefined;
     loaded.current = wanted;
     latest.current += 1;
     const request = latest.current;
-    api
-      .get("/players", { params: { roomCode: room.code } })
-      .then((r) => {
-        if (request === latest.current) setPlayers(r.data);
-      })
-      .catch((err) => {
-        loaded.current = ""; // try again when the tab is next opened
-        console.error(err);
-      });
+    let retry;
+    let finished = false;
+    setLoadState((state) => (state === "ready" ? "ready" : "loading"));
+    // The full list is needed, so a failed request is tried again, not left half done.
+    const fetchAll = (attempt) => {
+      api
+        .get("/players", { params: { roomCode: room.code } })
+        .then((r) => {
+          if (request !== latest.current) return;
+          finished = true;
+          setPlayers(r.data);
+          setLoadState("ready");
+        })
+        .catch((err) => {
+          if (request !== latest.current) return;
+          console.error(err);
+          if (attempt < 4) {
+            retry = setTimeout(() => fetchAll(attempt + 1), 1200 * (attempt + 1));
+          } else {
+            finished = true;
+            loaded.current = "";
+            setLoadState("failed");
+          }
+        });
+    };
+    fetchAll(0);
+    return () => {
+      clearTimeout(retry);
+      if (!finished) loaded.current = ""; // leaving mid-way: load again on return
+    };
   }, [active, room?.code, version]);
+
+  const reload = () => { loaded.current = ""; setVersion((v) => v + 1); };
+  const emptyText = loadState === "loading" && players.length === 0 ? "Loading players…"
+    : loadState === "failed" && players.length === 0 ? "Could not load the players"
+    : "No players found";
 
   const ratingsHidden = useRatingsHidden();
   const ratingFilters = ratingsHidden ? [] : activeRatingFilters(role, ratingMins);
@@ -264,7 +296,7 @@ function PlayersTab({ active }) {
             </li>
           );
         })}
-        {filtered.length === 0 && <li className="py-10 text-center text-sm text-white/20">No players found</li>}
+        {filtered.length === 0 && <li className="py-10 text-center text-base text-white/60">{emptyText}</li>}
       </ul>
 
       <div className="hidden md:block overflow-x-auto panel">
@@ -314,7 +346,7 @@ function PlayersTab({ active }) {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8 + ratingFilters.length} className="py-10 text-center text-white/20">No players found</td>
+                <td colSpan={8 + ratingFilters.length} className="py-10 text-center text-base text-white/60">{emptyText}</td>
               </tr>
             )}
           </tbody>
@@ -325,7 +357,10 @@ function PlayersTab({ active }) {
         <p aria-live="polite" className="text-sm font-bold text-white">
           {filtered.length
             ? `Showing ${current * pageSize + 1}–${current * pageSize + shown.length} of ${filtered.length}`
-            : "No players found"}
+            : emptyText}
+          {loadState === "failed" && (
+            <button type="button" onClick={reload} className="ml-3 border-2 border-white px-3 py-1 text-sm font-extrabold">Try again</button>
+          )}
         </p>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0}
@@ -405,15 +440,15 @@ function TeamsTab({ trades = false, trading }) {
   }
 
   return (
-    <div className="page-width p-3 md:p-6 space-y-4 md:space-y-6">
-      <div className="page-head">
-        <div>
-          <h2 className="page-title">Teams</h2>
-        </div>
+    <div className="flex flex-col gap-2 p-2 lg:h-full">
+      <div className="flex flex-shrink-0 items-center justify-between gap-3">
+        <h2 className="font-bebas text-3xl leading-none text-white">Teams</h2>
         <DownloadSquadsButton />
       </div>
 
+      <div className="min-h-0 flex-1">
       <TeamsGrid teams={allTeams} myTeamId={myTeamId} teamAssignments={teamAssignments} />
+      </div>
     </div>
   );
 }
@@ -590,7 +625,7 @@ function InRoomLayout() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               aria-current={activeTab === tab ? "page" : undefined}
-              className={`hidden md:block relative flex-shrink-0 self-stretch px-3 lg:px-4 font-bebas text-lg uppercase transition ${
+              className={`hidden md:block relative flex-shrink-0 self-stretch px-3 xl:px-4 font-bebas text-lg uppercase transition ${
                 activeTab === tab
                   ? "bg-neon text-black"
                   : "text-white/75 hover:text-white"
@@ -607,10 +642,11 @@ function InRoomLayout() {
           ))}
 
           <div className="flex-shrink-0 ml-2 flex items-center gap-2">
-            <span className="text-[12px] text-white/75 uppercase tracking-wider">Room:</span>
+            <span className="hidden text-[12px] text-white/75 uppercase tracking-wider xl:inline">Room:</span>
             <span className="font-mono font-black text-white text-lg px-2 py-0.5 border-2 border-white">
               {room?.code}
             </span>
+            <CopyRoom code={room?.code} />
           </div>
 
           <div className="flex-shrink-0 ml-auto pl-2 flex items-center gap-2">
@@ -634,7 +670,7 @@ function InRoomLayout() {
         <div className={`h-full ${activeTab === "Auction" ? "" : "hidden"}`}>
           {myAssignment ? (
             <div className="h-full overflow-y-auto lg:overflow-hidden">
-              <AuctionBoard />
+              <AuctionBoard onTrading={() => setActiveTab(trading.closed ? "Rankings" : "Trades")} tradingClosed={trading.closed} />
             </div>
           ) : (
             <div className="h-full overflow-y-auto">
@@ -714,12 +750,34 @@ function InRoomLayout() {
   );
 }
 
+const CREATING_STEPS = ["Opening your room…", "Shuffling the player pool…", "Getting the ten teams ready…", "Nearly there…"];
+
+function CreatingRoom() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const tick = setInterval(() => setStep((n) => Math.min(n + 1, CREATING_STEPS.length - 1)), 1400);
+    return () => clearInterval(tick);
+  }, []);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center" role="status" data-testid="creating-room">
+      <Gavel className="h-28 w-28 text-white" />
+      <h1 className="page-title">Creating your room</h1>
+      <p className="text-lg text-white/70">{CREATING_STEPS[step]}</p>
+      <div className="h-2 w-64 overflow-hidden border-2 border-white" aria-hidden="true">
+        <div className="h-full bg-neon transition-[width] duration-[1400ms] ease-linear"
+          style={{ width: `${((step + 1) / CREATING_STEPS.length) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export default function RoomPage() {
-  const { status, error } = useRoom();
+  const { status, error, creating } = useRoom();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   if (status === "in-room") return <InRoomLayout />;
+  if (creating) return <CreatingRoom />;
 
   return (
     <div className="h-full overflow-y-auto">

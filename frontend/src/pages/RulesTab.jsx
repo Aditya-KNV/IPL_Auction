@@ -120,6 +120,7 @@ export default function RulesTab() {
               ['Withdrawing', 'Anyone except the highest bidder, at any time'],
               ['Sold', 'To the last team left, or the highest bidder when time runs out'],
               ['Unsold', 'When nobody bids or everyone withdraws'],
+              ['Accelerated', 'The host can run it again and again. When a round runs out, the auction pauses so the host can run another round or resume.'],
             ]} />
           </Card>
           <Card title="Money and squads">
@@ -171,7 +172,7 @@ export default function RulesTab() {
               ['Overseas', 'At most 4 among those 15'],
               ['Bench', 'Everyone else'],
               ['Visibility', 'Saved line-ups can be seen by the whole room'],
-              ['Locking', 'The host locks line-ups. They stay fixed unless unlocked.'],
+              ['Locking', 'Saving closes by itself once every owner has saved. The host can also lock early, or unlock.'],
             ]} />
           </Card>
           <Card title="Voting">
@@ -245,8 +246,8 @@ export default function RulesTab() {
             <Note>+0.5 for a varied pair, such as an off-spinner and a leg-spinner from opposite arms.</Note>
 
             <Sub title="Phases of the innings" points="up to 34" />
-            <Formula name="Each phase" note="Needs at least 2 players who bowl.">
-              <span>average of the best 4 ratings</span><Op>×</Op><span>multiplier</span>
+            <Formula name="Each phase" note="Always 4 bowlers. If fewer bowl, the empty places count as 0.">
+              <Fraction top="sum of the best 4 ratings" bottom="4" /><Op>×</Op><span>multiplier</span>
             </Formula>
             <Table
               head={['Phase', 'Multiplier', 'Points']}

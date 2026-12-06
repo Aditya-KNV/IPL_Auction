@@ -48,6 +48,11 @@ if (process.env.NODE_ENV === 'production') {
   const buildPath = path.join(__dirname, '../../frontend/build');
   // Files under /static have a content hash in their name, so they never change.
   app.use('/static', express.static(path.join(buildPath, 'static'), { immutable: true, maxAge: '1y' }));
+  // Logos, stickers and photos are not hashed, but they rarely change: let browsers keep them for a week
+  // instead of re-checking each one on every visit.
+  for (const dir of ['logos', 'stickers', 'players']) {
+    app.use('/' + dir, express.static(path.join(buildPath, dir), { maxAge: '7d' }));
+  }
   app.use(express.static(buildPath));
   app.get('*', (req, res) =>
     res.sendFile(path.join(buildPath, 'index.html'))

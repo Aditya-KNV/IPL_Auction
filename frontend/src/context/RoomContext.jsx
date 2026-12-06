@@ -5,20 +5,44 @@ import { useAuth }   from './AuthContext';
 const RoomContext = createContext(null);
 
 const STORAGE_KEY = 'ipl_room_code';
+const INVITE_KEY = 'ipl_invite_code';
+
+// The last room is remembered together with whose it was, so another account
+// signing in on this browser never lands in it.
+const signedInId = () => {
+  try { return String(JSON.parse(localStorage.getItem('user'))?.id ?? ''); } catch { return ''; }
+};
+const rememberRoom = (code) => localStorage.setItem(STORAGE_KEY, JSON.stringify({ code, userId: signedInId() }));
+const rememberedRoom = (userId) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved?.code && saved.userId && saved.userId === String(userId) ? saved.code : null;
+  } catch {
+    return null; // an older format: forget it
+  }
+};
+
+// An invite link looks like /room?code=AB3X7K. The code is kept for after sign-in.
+try {
+  const invited = new URLSearchParams(window.location.search).get('code');
+  if (invited && /^[A-Za-z0-9]{6}$/.test(invited)) sessionStorage.setItem(INVITE_KEY, invited.toUpperCase());
+} catch { /* no storage */ }
 
 const initialState = {
   room:            null,
   status:          'idle',
   teamAssignments: {},
   error:           null,
+  creating:        false,
 };
 
 const reducer = (state, action) => {
   switch (action.type) {
     case 'JOINED':
-      localStorage.setItem(STORAGE_KEY, action.room.code);
+      rememberRoom(action.room.code);
       return {
         ...state,
+        creating:        false,
         room:            action.room,
         status:          'in-room',
         teamAssignments: action.room.teamAssignments ?? {},
@@ -35,9 +59,12 @@ const reducer = (state, action) => {
       return { ...state, teamAssignments: action.teamAssignments };
     case 'LEFT':
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(INVITE_KEY);
       return initialState;
+    case 'CREATING':
+      return { ...state, creating: true, error: null };
     case 'ERROR':
-      return { ...state, error: action.message };
+      return { ...state, creating: false, error: action.message };
     case 'CLEAR_ERROR':
       return { ...state, error: null };
     default:
@@ -88,10 +115,18 @@ export const RoomProvider = ({ children }) => {
     if (!socket || !user) return;
 
     const tryRejoin = () => {
-      const savedCode = localStorage.getItem(STORAGE_KEY);
-      if (savedCode && state.status === 'idle') {
-        socket.emit('room:join', { code: savedCode });
+      if (state.status !== 'idle') return;
+      // A link someone sent wins over the room this browser was last in.
+      const invited = sessionStorage.getItem(INVITE_KEY);
+      if (invited) {
+        sessionStorage.removeItem(INVITE_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+        window.history.replaceState({}, '', '/room');
+        socket.emit('room:join', { code: invited });
+        return;
       }
+      const savedCode = rememberedRoom(user.id);
+      if (savedCode) socket.emit('room:join', { code: savedCode });
     };
 
     socket.on('connect', tryRejoin);
@@ -101,9 +136,17 @@ export const RoomProvider = ({ children }) => {
     return () => socket.off('connect', tryRejoin);
   }, [socket, user, state.status]);
 
+  // A room that takes too long to set up should say so rather than hang.
+  useEffect(() => {
+    if (!state.creating) return undefined;
+    const timeout = setTimeout(() => dispatch({ type: 'ERROR', message: 'Creating the room took too long. Please try again.' }), 30000);
+    return () => clearTimeout(timeout);
+  }, [state.creating]);
+
   // ── Actions ───────────────────────────────────────────────────────────────
   const createRoom = useCallback(() => {
     dispatch({ type: 'CLEAR_ERROR' });
+    dispatch({ type: 'CREATING' });
     socket?.emit('room:create');
   }, [socket]);
 

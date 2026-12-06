@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSocket } from '../context/SocketContext';
+import { useResume } from './useResume';
 import api from '../services/api';
 
 const EMPTY = { auctionEnded: false, closed: false, open: false, trades: [] };
@@ -43,6 +44,8 @@ export const useTrades = (roomCode, teamId = null) => {
     EVENTS.forEach((event) => socket.on(event, refresh));
     return () => EVENTS.forEach((event) => socket.off(event, refresh));
   }, [socket, refresh]);
+
+  useResume(refresh);
 
   return { ...data, error, refresh };
 };
