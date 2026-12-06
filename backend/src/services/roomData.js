@@ -10,6 +10,7 @@ const { STAT_FIELDS } = require('../utils/playerView');
 const { STARTING_PURSE } = require('../utils/teamRules');
 const { assignSets } = require('../utils/auctionSets');
 const timer = require('../socket/auctionTimer');
+const roomMeta = require('./roomMeta');
 const acceleratedStore = require('../socket/acceleratedStore');
 
 // Older databases have a unique index on team name alone, which would stop a
@@ -54,6 +55,7 @@ const restoreStats = async (roomCode) => {
 
 const resetSession = async (roomCode, extra = {}) => {
   const session = (await AuctionSession.findOne({ roomCode })) ?? new AuctionSession({ roomCode });
+  roomMeta.setStarted(roomCode, false);
   session.status = 'waiting';
   session.currentPlayer = null;
   session.currentBid = 0;

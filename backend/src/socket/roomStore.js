@@ -307,6 +307,9 @@ const getRoom          = (code)     => { const r = rooms.get(code); return r ? s
 const getRoomBySocket  = (socketId) => { const code = socketToRoom.get(socketId); return code ? getRoom(code) : null; };
 const getRawRoom       = (socketId) => { const code = socketToRoom.get(socketId); return code ? rooms.get(code) : null; };
 const getRawRoomByCode = (code)     => rooms.get(code) ?? null;
+// Rooms that have someone connected right now.
+const occupiedRoomCodes = () => [...rooms.entries()].filter(([, r]) => r.users.size > 0).map(([code]) => code);
+
 const roomExists       = (code)     => rooms.has(code);
 
 const getRawRoomByUserId = (userId) => {
@@ -354,5 +357,6 @@ module.exports = {
   getRawRoomByUserId,
   getAssignedTeamIds,
   roomExists,
+  occupiedRoomCodes,
   isUserHost,
 };

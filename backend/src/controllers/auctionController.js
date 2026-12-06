@@ -10,6 +10,7 @@ const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
 const { canTeamBuyPlayer } = require('../utils/teamRules');
 const { viewPlayer } = require('../utils/playerView');
 const { cancelPending, withRoomLock } = require('../services/trades');
+const roomMeta = require('../services/roomMeta');
 const { ensureRoomData } = require('../services/roomData');
 
 const NEXT_PLAYER_DELAY_MS = 2200; // time for the hammer to fall on screen
@@ -527,6 +528,7 @@ const startAuction = async (req, res) => {
     _finishing.delete(roomCode);
     _bringingNext.delete(roomCode);
 
+    roomMeta.setStarted(roomCode, true); // from now on teams can no longer be swapped
     session.status = 'active';
     session.currentPlayer = null;
     session.currentBid = 0;

@@ -5,7 +5,7 @@ const AuctionSession = require('../models/AuctionSession');
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 const { registerRoomHandlers } = require('./roomHandlers');
-const { getRawRoom, getRawRoomByUserId } = require('./roomStore');
+const { getRawRoom, getRawRoomByUserId, occupiedRoomCodes } = require('./roomStore');
 const acceleratedStore = require('./acceleratedStore');
 const timer = require('./auctionTimer');
 const { getMinNextBid, normalizeBidAmount } = require('../utils/bidRules');
@@ -53,6 +53,37 @@ const initSocket = (server) => {
     pingInterval: 8000,
     pingTimeout: 7000,
   });
+
+  // Heartbeat: every second each room with someone in it is told where its auction
+  // stands (status, lot, bid, leader, clock). Screens compare it with what they show and
+  // reload at once if they differ, so nobody stays a lot behind or sees a lot late.
+  // Rooms with no auction running are only looked at every few seconds.
+  const lastStatus = new Map();
+  let beat = 0;
+  const heartbeat = setInterval(async () => {
+    beat += 1;
+    const codes = occupiedRoomCodes();
+    await Promise.all(codes.map(async (roomCode) => {
+      const quiet = !['active', 'paused'].includes(lastStatus.get(roomCode));
+      if (quiet && beat % 5 !== 0) return;
+      try {
+        const s = await AuctionSession.findOne({ roomCode })
+          .select('status currentPlayer currentBid currentHighestBidder timerEndsAt').lean();
+        if (!s) return;
+        lastStatus.set(roomCode, s.status);
+        if (s.status === 'waiting') return;
+        io.to(roomCode).emit('auction:pulse', {
+          status: s.status,
+          playerId: s.currentPlayer ? String(s.currentPlayer) : null,
+          currentBid: s.currentBid ?? 0,
+          bidderId: s.currentHighestBidder ? String(s.currentHighestBidder) : null,
+          timerEndsAt: s.status === 'active' && s.timerEndsAt ? s.timerEndsAt : null,
+          serverNow: Date.now(),
+        });
+      } catch { /* the next beat tries again */ }
+    }));
+  }, 1000);
+  heartbeat.unref();
 
   // Socket auth: cache user docs to avoid a DB hit on every (re)connect.
   const _socketUserCache = new Map(); // userId → { username, expiresAt }

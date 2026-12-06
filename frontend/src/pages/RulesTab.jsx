@@ -139,7 +139,7 @@ export default function RulesTab() {
         <Group title="Trading">
           <Card title="Swapping players" wide>
             <Facts rows={[
-              ['When', 'From the end of the auction until the host closes trading'],
+              ['When', 'From the start of the auction, even while it is running, until the host closes trading after it ends'],
               ['How', 'In the Trades tab, one owner offers and the other accepts or rejects'],
               ['Players', 'At least one from each side, as many as you like'],
               ['Money', 'Purses and prices stay the same'],
