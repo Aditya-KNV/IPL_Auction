@@ -6,6 +6,7 @@ import { useSocket } from "../context/SocketContext";
 import CreateRoomForm from "../components/room/CreateRoomForm";
 import JoinRoomForm from "../components/room/JoinRoomForm";
 import RoomLobby from "../components/room/RoomLobby";
+import ConfirmDialog from "../components/common/ConfirmDialog";
 import AuctionBoard from "../components/auction/AuctionBoard";
 import AuctionIsland from "../components/auction/AuctionIsland";
 import ThemeToggle from "../components/common/ThemeToggle";
@@ -455,8 +456,9 @@ function TeamsTab({ trades = false, trading, onRankings }) {
 }
 
 function SettingsTab() {
-  const { room, transferHost } = useRoom();
+  const { room, transferHost, deleteRoom } = useRoom();
   const { socket } = useSocket();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const { user } = useAuth();
   const [timerDuration, setTimerDuration] = useState(10);
   const [timerSaved, setTimerSaved] = useState(false);
@@ -565,7 +567,30 @@ function SettingsTab() {
           </div>
         )}
       </div>
+
+      {/* Delete the room: host only */}
+      {amHost && (
+        <div className="panel p-5 md:p-7 lg:col-span-3">
+          <h3 className="section-title !text-3xl mb-2">Delete room</h3>
+          <p className="text-white/70 text-lg mb-5">
+            Removes this room for everyone, along with its teams, squads, trades and auction history. This cannot be undone.
+          </p>
+          <button type="button" onClick={() => setConfirmDelete(true)}
+            className="h-12 border-2 border-[#fff] bg-[#C4220F] px-6 text-lg font-extrabold text-[#fff] hover:brightness-110">
+            Delete room
+          </button>
+        </div>
+      )}
     </div>
+    <ConfirmDialog
+      open={confirmDelete}
+      title={`Delete room ${room?.code ?? ""}?`}
+      message="Everyone in the room is sent out and all of its data is erased for good: teams, squads, trades and auction history. This cannot be undone."
+      confirmLabel="Delete room"
+      danger
+      onConfirm={() => { setConfirmDelete(false); deleteRoom(); }}
+      onCancel={() => setConfirmDelete(false)}
+    />
     </>
   );
 }

@@ -90,6 +90,7 @@ export const RoomProvider = ({ children }) => {
     socket.on('room:teams-updated', ({ teamAssignments }) => { beforePick.current = null; dispatch({ type: 'TEAMS_UPDATED', teamAssignments }); });
     socket.on('settings:ratings-updated', ({ showRatings }) => dispatch({ type: 'RATINGS', showRatings }));
     socket.on('room:kicked',        ()                    => dispatch({ type: 'LEFT' }));
+    socket.on('room:deleted',       ()                    => { dispatch({ type: 'LEFT' }); dispatch({ type: 'ERROR', message: 'The host deleted this room.' }); });
     socket.on('room:host-transferred', ({ reason }) => {
       if (reason === 'host-offline') {
         dispatch({ type: 'ERROR', message: 'Host was offline for 3 minutes — host has been transferred.' });
@@ -109,6 +110,7 @@ export const RoomProvider = ({ children }) => {
       socket.off('room:users');
       socket.off('room:teams-updated');
       socket.off('room:kicked');
+      socket.off('room:deleted');
       socket.off('settings:ratings-updated');
       socket.off('room:host-transferred');
       socket.off('room:error');
@@ -165,6 +167,10 @@ export const RoomProvider = ({ children }) => {
     dispatch({ type: 'LEFT' });
   }, [socket]);
 
+  const deleteRoom = useCallback(() => {
+    socket?.emit('room:delete');
+  }, [socket]);
+
   const kickUser = useCallback((targetSocketId) => {
     socket?.emit('room:kick', { targetSocketId });
   }, [socket]);
@@ -188,7 +194,7 @@ export const RoomProvider = ({ children }) => {
   }, [socket]);
 
   return (
-    <RoomContext.Provider value={{ ...state, createRoom, joinRoom, leaveRoom, kickUser, removeAbsentUser, pickTeam, transferHost }}>
+    <RoomContext.Provider value={{ ...state, createRoom, joinRoom, leaveRoom, deleteRoom, kickUser, removeAbsentUser, pickTeam, transferHost }}>
       {children}
     </RoomContext.Provider>
   );

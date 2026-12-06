@@ -291,6 +291,18 @@ const restoreRoom = (code, hostUserId, teamAssignments = {}, showRatings = false
   console.log(`[room] restored room ${code} from DB (host: ${hostUserId})`);
 };
 
+// Forgets a room and everyone's place in it (the host deleted it).
+const deleteRoom = (code) => {
+  const room = rooms.get(code);
+  if (!room) return [];
+  const socketIds = [...room.users.keys()];
+  socketIds.forEach((id) => socketToRoom.delete(id));
+  cancelHostTransfer(code);
+  cancelRoomCleanup(code);
+  rooms.delete(code);
+  return socketIds;
+};
+
 const getRoom          = (code)     => { const r = rooms.get(code); return r ? serializeRoom(r) : null; };
 const getRoomBySocket  = (socketId) => { const code = socketToRoom.get(socketId); return code ? getRoom(code) : null; };
 const getRawRoom       = (socketId) => { const code = socketToRoom.get(socketId); return code ? rooms.get(code) : null; };
@@ -334,6 +346,7 @@ module.exports = {
   transferHost,
   removeAbsentUser,
   restoreRoom,
+  deleteRoom,
   getRoom,
   getRoomBySocket,
   getRawRoom,
