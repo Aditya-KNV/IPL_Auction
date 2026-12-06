@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useReducer, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useReducer, useCallback, useRef } from 'react';
 import { useSocket } from './SocketContext';
 import { useAuth }   from './AuthContext';
 
@@ -76,6 +76,9 @@ export const RoomProvider = ({ children }) => {
   const { socket }  = useSocket();
   const { user }    = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
+  const assignmentsRef = useRef({}); // always the latest team assignments
+  const beforePick = useRef(null);    // what they were before an unconfirmed pick
+  assignmentsRef.current = state.teamAssignments;
 
   // ── Socket event listeners ────────────────────────────────────────────────
   useEffect(() => {
@@ -84,7 +87,7 @@ export const RoomProvider = ({ children }) => {
     socket.on('room:created',       ({ room })            => dispatch({ type: 'JOINED', room }));
     socket.on('room:joined',        ({ room })            => dispatch({ type: 'JOINED', room }));
     socket.on('room:users',         ({ users, hostId, hostUserId }) => dispatch({ type: 'USERS_UPDATED', users, hostId, hostUserId }));
-    socket.on('room:teams-updated', ({ teamAssignments }) => dispatch({ type: 'TEAMS_UPDATED', teamAssignments }));
+    socket.on('room:teams-updated', ({ teamAssignments }) => { beforePick.current = null; dispatch({ type: 'TEAMS_UPDATED', teamAssignments }); });
     socket.on('settings:ratings-updated', ({ showRatings }) => dispatch({ type: 'RATINGS', showRatings }));
     socket.on('room:kicked',        ()                    => dispatch({ type: 'LEFT' }));
     socket.on('room:host-transferred', ({ reason }) => {
@@ -95,6 +98,8 @@ export const RoomProvider = ({ children }) => {
     socket.on('room:error',         ({ message })         => {
       // If room not found on auto-rejoin, clear stale code
       if (message === 'Room not found') localStorage.removeItem(STORAGE_KEY);
+      // A pick that was shown straight away but refused: put things back.
+      if (beforePick.current) { dispatch({ type: 'TEAMS_UPDATED', teamAssignments: beforePick.current }); beforePick.current = null; }
       dispatch({ type: 'ERROR', message });
     });
 
@@ -168,9 +173,15 @@ export const RoomProvider = ({ children }) => {
     socket?.emit('room:remove-absent', { userId });
   }, [socket]);
 
+  // The pick shows at once and the server's answer confirms (or undoes) it, so
+  // choosing a team does not wait for the round trip to the server.
   const pickTeam = useCallback((teamInfo) => {
+    if (user?.id != null && !beforePick.current) {
+      beforePick.current = assignmentsRef.current;
+      dispatch({ type: 'TEAMS_UPDATED', teamAssignments: { ...assignmentsRef.current, [user.id]: { ...teamInfo, claimedBy: user.username } } });
+    }
     socket?.emit('room:pick-team', teamInfo);
-  }, [socket]);
+  }, [socket, user]);
 
   const transferHost = useCallback((targetSocketId) => {
     socket?.emit('room:transfer-host', { targetSocketId });

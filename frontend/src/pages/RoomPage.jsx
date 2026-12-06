@@ -752,20 +752,24 @@ function InRoomLayout() {
 
 const CREATING_STEPS = ["Opening your room…", "Shuffling the player pool…", "Getting the ten teams ready…", "Nearly there…"];
 
+// The server says when the room is ready, so the bar only creeps towards the end
+// (slower the longer it takes) and never fills before then.
 function CreatingRoom() {
-  const [step, setStep] = useState(0);
+  const [seconds, setSeconds] = useState(0);
   useEffect(() => {
-    const tick = setInterval(() => setStep((n) => Math.min(n + 1, CREATING_STEPS.length - 1)), 1400);
+    const tick = setInterval(() => setSeconds((n) => n + 0.4), 400);
     return () => clearInterval(tick);
   }, []);
+  const step = Math.min(Math.floor(seconds / 1.6), CREATING_STEPS.length - 1);
+  const progress = 92 * (1 - Math.exp(-seconds / 4));
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center" role="status" data-testid="creating-room">
       <Gavel className="h-28 w-28 text-white" />
       <h1 className="page-title">Creating your room</h1>
       <p className="text-lg text-white/70">{CREATING_STEPS[step]}</p>
       <div className="h-2 w-64 overflow-hidden border-2 border-white" aria-hidden="true">
-        <div className="h-full bg-neon transition-[width] duration-[1400ms] ease-linear"
-          style={{ width: `${((step + 1) / CREATING_STEPS.length) * 100}%` }} />
+        <div className="h-full bg-neon transition-[width] duration-[400ms] ease-linear"
+          style={{ width: `${progress}%` }} />
       </div>
     </div>
   );
