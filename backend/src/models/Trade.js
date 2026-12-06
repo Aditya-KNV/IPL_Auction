@@ -9,6 +9,7 @@ const tradeSchema = new mongoose.Schema({
   toTeam:    ref('Team'),     // accepts or rejects it
   offered:   [ref('Player')], // leave fromTeam
   requested: [ref('Player')], // leave toTeam
+  cash:      { type: Number, default: 0 }, // Cr: > 0 the offering team pays toTeam, < 0 toTeam pays the offering team
   status: {
     type:    String,
     enum:    ['pending', 'accepted', 'rejected', 'cancelled'],

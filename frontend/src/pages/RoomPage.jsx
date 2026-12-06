@@ -7,6 +7,7 @@ import CreateRoomForm from "../components/room/CreateRoomForm";
 import JoinRoomForm from "../components/room/JoinRoomForm";
 import RoomLobby from "../components/room/RoomLobby";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import TradingRule from "../components/room/TradingRule";
 import AuctionBoard from "../components/auction/AuctionBoard";
 import AuctionIsland from "../components/auction/AuctionIsland";
 import ThemeToggle from "../components/common/ThemeToggle";
@@ -459,6 +460,7 @@ function SettingsTab() {
   const { room, transferHost, deleteRoom } = useRoom();
   const { socket } = useSocket();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [auctionStatus, setAuctionStatus] = useState("waiting");
   const { user } = useAuth();
   const [timerDuration, setTimerDuration] = useState(10);
   const [timerSaved, setTimerSaved] = useState(false);
@@ -475,6 +477,7 @@ function SettingsTab() {
       .get("/auction/session", { params: { roomCode: room.code } })
       .then((r) => {
         if (r.data?.timerDuration) setTimerDuration(r.data.timerDuration);
+        setAuctionStatus(r.data?.status ?? "waiting");
       })
       .catch(() => {});
   }, [room?.code]);
@@ -483,8 +486,10 @@ function SettingsTab() {
   useEffect(() => {
     if (!socket) return;
     const onTimerUpdated = ({ timerDuration: d }) => setTimerDuration(d);
+    const onStatus = ({ status: next }) => setAuctionStatus(next);
     socket.on("settings:timer-updated", onTimerUpdated);
-    return () => socket.off("settings:timer-updated", onTimerUpdated);
+    socket.on("auction:status", onStatus);
+    return () => { socket.off("settings:timer-updated", onTimerUpdated); socket.off("auction:status", onStatus); };
   }, [socket]);
 
   const saveTimer = () => {
@@ -566,6 +571,11 @@ function SettingsTab() {
             </button>
           </div>
         )}
+      </div>
+
+      {/* When trading is allowed: everyone sees it, the host picks it before the auction */}
+      <div className="panel p-5 md:p-7 lg:col-span-3">
+        <TradingRule mode={room?.tradingMode} amHost={amHost} locked={auctionStatus !== "waiting"} />
       </div>
 
       {/* Delete the room: host only */}

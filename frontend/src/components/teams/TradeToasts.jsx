@@ -5,14 +5,14 @@ import { TeamLogo } from '../common/Logos';
 const LIFE_MS = 9000;
 
 // "Name, Name go to XYZ"
-const Move = ({ names, team }) => (
+const Move = ({ names, team }) => (!names.length ? null : (
   <p className="flex items-start gap-2 text-sm text-white">
     <TeamLogo shortName={team.shortName} className="h-6 w-6 flex-shrink-0" />
     <span className="min-w-0">
       <b>{names.join(', ')}</b> → {team.shortName}
     </span>
   </p>
-);
+));
 
 // A bubble for everyone in the room whenever two teams complete a trade.
 export default function TradeToasts() {
@@ -53,6 +53,12 @@ export default function TradeToasts() {
           <div className="space-y-1.5">
             <Move names={trade.offered} team={trade.to} />
             <Move names={trade.requested} team={trade.from} />
+            {trade.cash ? (
+              <p className="text-sm font-bold text-gold-bright">
+                {(trade.cash > 0 ? trade.from : trade.to).shortName} paid {(trade.cash > 0 ? trade.to : trade.from).shortName}{' '}
+                ₹{Number(Math.abs(trade.cash).toFixed(2))} Cr
+              </p>
+            ) : null}
           </div>
         </div>
       ))}

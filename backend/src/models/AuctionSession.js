@@ -23,6 +23,7 @@ const auctionSessionSchema = new mongoose.Schema({
   timerDuration:        { type: Number, default: 10 },   // seconds for the first window
   timerEndsAt:          { type: Date,   default: null },  // absolute deadline, for reconnects
   tradingClosed:        { type: Boolean, default: false }, // set by the host after the auction
+  tradingMode:          { type: String, enum: ['after', 'during'], default: 'after' }, // host's choice before the auction: trades only after it ends, or during it too
   showRatings:          { type: Boolean, default: false }, // host's setting: send player stats to clients
   lineups:              { type: mongoose.Schema.Types.Mixed, default: {} },   // { [teamId]: { xi: [], subs: [] } }
   lineupsLocked:        { type: Boolean, default: false },

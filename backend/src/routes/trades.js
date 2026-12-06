@@ -44,10 +44,10 @@ router.get('/', protect, inRoom(async (req, res, { roomCode, teamId }) => {
 // POST /api/trades — offer players to another team
 router.post('/', protect, inRoom(async (req, res, { room, roomCode, teamId }) => {
   requireTeam(teamId);
-  const { toTeamId, offered, requested } = req.body;
+  const { toTeamId, offered, requested, cash } = req.body;
   const owned = [...room.teamAssignments.values()].some((a) => String(a.teamId) === String(toTeamId));
   if (!owned) throw new trades.TradeError('That team has no owner to accept the offer.');
-  await trades.proposeTrade({ roomCode, fromTeamId: teamId, toTeamId, offered, requested });
+  await trades.proposeTrade({ roomCode, fromTeamId: teamId, toTeamId, offered, requested, cash });
   announce(roomCode);
   res.status(201).json({ message: 'Offer sent' });
 }));
