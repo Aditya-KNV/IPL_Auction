@@ -73,10 +73,10 @@ const registerRoomHandlers = (io, socket) => {
     if (result.error === 'Room not found') {
       try {
         const session = await AuctionSession.findOne({ roomCode })
-          .select('roomHostUserId roomTeamAssignments status showRatings')
+          .select('roomHostUserId roomTeamAssignments status showRatings tradingMode')
           .lean();
         if (session?.roomHostUserId) {
-          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {}, session.showRatings);
+          restoreRoom(roomCode, session.roomHostUserId, session.roomTeamAssignments ?? {}, session.showRatings, session.tradingMode);
           result = joinRoom(roomCode, socket.id, userId, username);
         }
       } catch (err) {

@@ -1,7 +1,8 @@
 // Player exchanges between teams.
 //
-// Trading is open from the moment the auction starts (players already bought can be
-// swapped while it is still running) until the host closes it after it has ended. Only players change teams: purses and each player's price stay as they are.
+// Before the auction the host chooses when trading opens: when the auction starts (players
+// already bought can be swapped while it runs) or only once it has ended. Either way it
+// stays open until the host closes it after the auction has ended. Only players change teams: purses and each player's price stay as they are.
 const mongoose = require('mongoose');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
@@ -29,21 +30,31 @@ const withRoomLock = (roomCode, task) => {
 };
 
 const getTradingState = async (roomCode) => {
-  const session = await AuctionSession.findOne({ roomCode }).select('status tradingClosed').lean();
+  const session = await AuctionSession.findOne({ roomCode }).select('status tradingClosed tradingMode').lean();
   const auctionEnded = session?.status === 'completed';
   const started = !!session && session.status !== 'waiting';
   const closed = auctionEnded && !!session.tradingClosed;
-  return { started, auctionEnded, closed, open: started && !closed };
+  // The host chooses before the auction: trades also while it runs, or only after it ends.
+  const tradingMode = session?.tradingMode === 'during' ? 'during' : 'after';
+  const allowed = tradingMode === 'during' ? started : auctionEnded;
+  return { tradingMode, started, auctionEnded, closed, open: allowed && !closed };
 };
 
 const requireOpen = async (roomCode) => {
-  const { started, closed } = await getTradingState(roomCode);
-  if (!started) throw new TradeError('Trading opens when the auction starts.');
+  const { tradingMode, open, closed } = await getTradingState(roomCode);
   if (closed) throw new TradeError('Trading is closed.');
+  if (!open) {
+    throw new TradeError(tradingMode === 'during'
+      ? 'Trading opens when the auction starts.'
+      : 'Trading opens after the auction ends.');
+  }
 };
 
+// A side may give no players when money goes the other way; the caller checks the whole offer.
 const playerList = (ids, label) => {
-  if (!Array.isArray(ids) || !ids.length) throw new TradeError(`Choose at least one player to ${label}.`);
+  if (ids == null) return [];
+  if (!Array.isArray(ids)) throw new TradeError('The player list is not valid.');
+  if (!ids.length) return [];
   const unique = [...new Set(ids.map(String))];
   if (unique.length !== ids.length || !unique.every((id) => mongoose.isValidObjectId(id))) {
     throw new TradeError('The player list is not valid.');
@@ -51,8 +62,19 @@ const playerList = (ids, label) => {
   return unique;
 };
 
+// Money in Crores, two decimals. > 0 the offering team pays, < 0 the other team pays.
+const cashAmount = (value) => {
+  const amount = value == null || value === '' ? 0 : Number(value);
+  if (!Number.isFinite(amount)) throw new TradeError('The amount of money is not valid.');
+  return Number(amount.toFixed(2));
+};
+
 // Checks the exchange against the squads as they are now.
-const validateExchange = async (roomCode, fromTeamId, toTeamId, offered, requested) => {
+const validateExchange = async (roomCode, fromTeamId, toTeamId, offered, requested, cash = 0) => {
+  if (!offered.length && !requested.length) throw new TradeError('Choose at least one player to give or receive.');
+  if ((!offered.length || !requested.length) && cash === 0) {
+    throw new TradeError('When only one side gives players, money has to go the other way.');
+  }
   if (![fromTeamId, toTeamId].every((id) => mongoose.isValidObjectId(id))) {
     throw new TradeError('Team not found.', 404);
   }
@@ -62,6 +84,15 @@ const validateExchange = async (roomCode, fromTeamId, toTeamId, offered, request
     [fromTeamId, toTeamId].map((id) => Team.findOne({ _id: id, roomCode }).lean()),
   );
   if (!from || !to) throw new TradeError('Team not found.', 404);
+
+  // The team that pays must have the money left in its purse.
+  if (cash !== 0) {
+    const payer = cash > 0 ? from : to;
+    const left = payer.remainingPurse ?? payer.purse ?? 0;
+    if (Math.abs(cash) > left + 1e-9) {
+      throw new TradeError(`${payer.name} has only ₹${Number(left.toFixed(2))} Cr left to pay ₹${Math.abs(cash)} Cr.`);
+    }
+  }
 
   const [fromSquad, toSquad] = await Promise.all(
     [from, to].map((team) => Player.find({ roomCode, team: team._id, status: 'sold' })
@@ -93,13 +124,14 @@ const validateExchange = async (roomCode, fromTeamId, toTeamId, offered, request
   return { from, to };
 };
 
-const proposeTrade = ({ roomCode, fromTeamId, toTeamId, offered, requested }) =>
+const proposeTrade = ({ roomCode, fromTeamId, toTeamId, offered, requested, cash }) =>
   withRoomLock(roomCode, async () => {
     await requireOpen(roomCode);
     const give = playerList(offered, 'give');
     const get = playerList(requested, 'receive');
-    await validateExchange(roomCode, fromTeamId, toTeamId, give, get);
-    return Trade.create({ roomCode, fromTeam: fromTeamId, toTeam: toTeamId, offered: give, requested: get });
+    const money = cashAmount(cash);
+    await validateExchange(roomCode, fromTeamId, toTeamId, give, get, money);
+    return Trade.create({ roomCode, fromTeam: fromTeamId, toTeam: toTeamId, offered: give, requested: get, cash: money });
   });
 
 // action: 'accept' | 'reject' (receiving team) or 'cancel' (offering team).
@@ -127,11 +159,15 @@ const respondToTrade = ({ roomCode, tradeId, teamId, action }) =>
 const exchange = async (roomCode, trade) => {
   const offered = trade.offered.map(String);
   const requested = trade.requested.map(String);
-  const { from, to } = await validateExchange(roomCode, trade.fromTeam, trade.toTeam, offered, requested);
+  const cash = cashAmount(trade.cash);
+  const { from, to } = await validateExchange(roomCode, trade.fromTeam, trade.toTeam, offered, requested, cash);
 
+  // Whoever pays loses the money from their purse, the other team gains it.
+  const purseChange = (team) => (cash === 0 ? 0 : String(team._id) === String(from._id) ? -cash : cash);
   const swap = (team, out, incoming) => Team.updateOne(
     { _id: team._id },
     {
+      $inc: { remainingPurse: purseChange(team) },
       // The saved best 12 and rating belong to the old squad.
       $set: {
         players: [...team.players.map(String).filter((id) => !out.includes(id)), ...incoming],
@@ -185,6 +221,7 @@ const describeTrade = async (tradeId) => {
     to: team(trade.toTeam),
     offered: trade.offered.map((player) => player.name),
     requested: trade.requested.map((player) => player.name),
+    cash: trade.cash ?? 0,
   };
 };
 

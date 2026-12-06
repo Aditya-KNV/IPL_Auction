@@ -307,6 +307,29 @@ const initSocket = (server) => {
       }
     });
 
+    // ── settings:update-trading ──────────────────────────────────────────────
+    // Before the auction starts the host chooses whether players may trade while it
+    // runs or only after it ends. Everyone in the room is told.
+    socket.on('settings:update-trading', async ({ mode } = {}) => {
+      try {
+        const rawRoom = getRawRoom(socket.id);
+        if (!rawRoom || rawRoom.hostId !== socket.id) {
+          return socket.emit('room:error', { message: 'Only the host can change settings' });
+        }
+        if (!['after', 'during'].includes(mode)) return socket.emit('room:error', { message: 'Invalid trading choice' });
+        const session = await AuctionSession.findOne({ roomCode: rawRoom.code }).select('status').lean();
+        if (!session || session.status !== 'waiting') {
+          return socket.emit('room:error', { message: 'Trading can only be chosen before the auction starts' });
+        }
+        rawRoom.tradingMode = mode;
+        await AuctionSession.findOneAndUpdate({ roomCode: rawRoom.code }, { $set: { tradingMode: mode } });
+        io.to(rawRoom.code).emit('settings:trading-updated', { tradingMode: mode });
+      } catch (err) {
+        console.error('[settings:update-trading] error:', err.message);
+        socket.emit('room:error', { message: 'Failed to change the setting' });
+      }
+    });
+
     // ── settings:update-ratings ──────────────────────────────────────────────
     // The host decides whether players' ratings are sent to the room.
     socket.on('settings:update-ratings', async ({ show } = {}) => {

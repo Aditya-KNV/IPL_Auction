@@ -47,6 +47,7 @@ const serializeRoom = (room) => ({
   teamAssignments: Object.fromEntries(room.teamAssignments),
   createdAt:   room.createdAt,
   showRatings: !!room.showRatings,
+  tradingMode: room.tradingMode === 'during' ? 'during' : 'after',
 });
 
 // ── Room cleanup (empty room TTL) ─────────────────────────────────────────────
@@ -109,6 +110,7 @@ const createRoom = (socketId, userId, username) => {
   const room = {
     code,
     showRatings: false,
+    tradingMode: 'after',
     hostId:     socketId,
     hostUserId: userId,
     users:      new Map([[socketId, { socketId, userId, username }]]),
@@ -274,11 +276,12 @@ const transferHost = (fromSocketId, toSocketId) => {
  * hostUserId: the userId of the original host
  * teamAssignments: plain object { [userId]: { teamId, name, shortName, color, claimedBy } }
  */
-const restoreRoom = (code, hostUserId, teamAssignments = {}, showRatings = false) => {
+const restoreRoom = (code, hostUserId, teamAssignments = {}, showRatings = false, tradingMode = 'after') => {
   if (rooms.has(code)) return; // already in memory
   const room = {
     code,
     showRatings: !!showRatings,
+    tradingMode: tradingMode === 'during' ? 'during' : 'after',
     hostId:     null,        // no socket connected yet
     hostUserId: String(hostUserId),
     hostLeftAt: Date.now(), // the saved host gets the full grace period to come back

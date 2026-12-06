@@ -7,6 +7,7 @@ import api           from '../../services/api';
 import ConfirmDialog from '../common/ConfirmDialog';
 import { TeamLogo } from '../common/Logos';
 import { textOn } from '../../utils/teamColors';
+import TradingRule from './TradingRule';
 
 const UserRow = ({ user, isHost, isMe, onKick, canKick, teamAssignments }) => {
   const assignment = Object.entries(teamAssignments).find(([uid]) => uid === user.userId)?.[1];
@@ -214,6 +215,10 @@ export default function RoomLobby() {
             ))}
           </div>
         )}
+
+        <div className="mt-4">
+          <TradingRule mode={room.tradingMode} amHost={amHost} locked={auctionStarted} />
+        </div>
 
         <p className="text-white/60 text-base mt-4 text-center">
           {auctionLocked

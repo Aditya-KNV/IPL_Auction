@@ -55,6 +55,8 @@ const reducer = (state, action) => {
       };
     case 'RATINGS':
       return { ...state, room: state.room ? { ...state.room, showRatings: action.showRatings } : state.room };
+    case 'TRADING':
+      return { ...state, room: state.room ? { ...state.room, tradingMode: action.tradingMode } : state.room };
     case 'TEAMS_UPDATED':
       return { ...state, teamAssignments: action.teamAssignments };
     case 'LEFT':
@@ -89,6 +91,7 @@ export const RoomProvider = ({ children }) => {
     socket.on('room:users',         ({ users, hostId, hostUserId }) => dispatch({ type: 'USERS_UPDATED', users, hostId, hostUserId }));
     socket.on('room:teams-updated', ({ teamAssignments }) => { beforePick.current = null; dispatch({ type: 'TEAMS_UPDATED', teamAssignments }); });
     socket.on('settings:ratings-updated', ({ showRatings }) => dispatch({ type: 'RATINGS', showRatings }));
+    socket.on('settings:trading-updated', ({ tradingMode }) => dispatch({ type: 'TRADING', tradingMode }));
     socket.on('room:kicked',        ()                    => dispatch({ type: 'LEFT' }));
     socket.on('room:deleted',       ()                    => { dispatch({ type: 'LEFT' }); dispatch({ type: 'ERROR', message: 'The host deleted this room.' }); });
     socket.on('room:host-transferred', ({ reason }) => {
@@ -109,6 +112,7 @@ export const RoomProvider = ({ children }) => {
       socket.off('room:joined');
       socket.off('room:users');
       socket.off('room:teams-updated');
+      socket.off('settings:trading-updated');
       socket.off('room:kicked');
       socket.off('room:deleted');
       socket.off('settings:ratings-updated');

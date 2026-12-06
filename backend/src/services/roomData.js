@@ -72,6 +72,7 @@ const resetSession = async (roomCode, extra = {}) => {
   session.ownerVotes = {};
   session.ownerResult = null;
   session.showRatings = false;
+  session.tradingMode = 'after';
   session.latestRankings = null;
   session.latestVerdict = null;
   session.tradingClosed = false;

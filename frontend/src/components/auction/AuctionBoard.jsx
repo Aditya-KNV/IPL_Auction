@@ -222,6 +222,9 @@ export default function AuctionBoard({ onTrading, tradingClosed }) {
           {myTeamAssignment && (
             <span className="hidden text-sm text-white/60 xl:inline">You are {myTeamAssignment.name}</span>
           )}
+          <span data-testid="trading-chip" title="Set by the host before the auction" className="hidden border border-white px-2 py-0.5 text-xs font-bold text-white/80 md:inline">
+            {room?.tradingMode === 'during' ? 'Trades open during the auction' : 'Trades after the auction ends'}
+          </span>
           <div className="contents lg:flex lg:items-center lg:gap-3">
             {amHost && (
               <AuctionControls session={session} onRefetch={refetch} onAccelerated={initAcceleratedMode} picking={!!accelerated} />
