@@ -666,6 +666,7 @@ function InRoomLayout() {
           {TABS.map((tab) => (
             <button
               key={tab}
+              data-tour={tab}
               onClick={() => setActiveTab(tab)}
               aria-current={activeTab === tab ? "page" : undefined}
               className={`hidden md:block relative flex-shrink-0 self-stretch px-3 xl:px-4 font-bebas text-lg uppercase transition ${
@@ -771,6 +772,7 @@ function InRoomLayout() {
           {TABS.map((tab) => (
             <button
               key={tab}
+              data-tour={tab}
               onClick={() => setActiveTab(tab)}
               aria-current={activeTab === tab ? "page" : undefined}
               className={`relative min-w-0 flex flex-col items-center justify-center gap-1 ${
