@@ -53,6 +53,10 @@ const rowsThatFit = () => Math.max(10, Math.floor((window.innerHeight - 305) / 4
 // Bowlers are split into fast and spin here.
 const FILTER_ROLES = ROLES.flatMap((r) => (r === "Bowler" ? ["Fast Bowler", "Spin Bowler"] : [r]));
 
+const matchesRole = (p, role) => !role
+  || (role === "Fast Bowler" ? p.role === "Bowler" && p.bowlerType === "pace"
+    : role === "Spin Bowler" ? p.role === "Bowler" && p.bowlerType === "spin" : p.role === role);
+
 function PlayersTab({ active }) {
   const { socket } = useSocket();
   const { room } = useRoom();
@@ -157,13 +161,20 @@ function PlayersTab({ active }) {
     const minimums = ratingsHidden ? [] : activeRatingFilters(ratingRole, ratingMins);
     const words = searchWords(search);
     return players.filter((p) =>
-      (!role || (role === "Fast Bowler" ? p.role === "Bowler" && p.bowlerType === "pace"
-        : role === "Spin Bowler" ? p.role === "Bowler" && p.bowlerType === "spin" : p.role === role))
+      matchesRole(p, role)
       && (!auctionSetName || p.auctionSetName === auctionSetName)
       && (!origin || (origin === "foreign") === isOverseasPlayer(p))
       && matchesSearch(p, words)
       && meetsRatingFilters(p, minimums));
   }, [players, role, origin, auctionSetName, ratingMins, search, ratingsHidden]);
+
+  // With a role chosen, offer only the sets that have such players: that role's own
+  // sets and the mixed (marquee) ones.
+  const roleSets = useMemo(() => {
+    if (!role) return setOptions;
+    const names = new Set(players.filter((p) => matchesRole(p, role)).map((p) => p.auctionSetName));
+    return setOptions.filter((name) => names.has(name));
+  }, [players, role, setOptions]);
 
   const filtered = useMemo(
     () => (status ? matching.filter((p) => p.status === status) : matching),
@@ -262,7 +273,7 @@ function PlayersTab({ active }) {
         <select value={auctionSetName} onChange={(e) => setAuctionSetName(e.target.value)}
           className="h-11 bg-surface border-2 border-white text-white px-3 text-sm font-semibold">
           <option value="">All Sets</option>
-          {setOptions.map(s => <option key={s} value={s}>{s}</option>)}
+          {roleSets.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
 
         {(role || status || origin || auctionSetName || search || ratingFilters.length > 0) && (
