@@ -58,9 +58,9 @@ const MARQUEE_SET_1 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 5, strike_rate: 135 },
-        middle: { rating: 6.5, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 160 },
+        powerplay: { rating: 8, strike_rate: 135 },
+        middle: { rating: 8, strike_rate: 135 },
+        death: { rating: 7.5, strike_rate: 160 },
       },
       skills: {
         finishing: 8,
@@ -71,7 +71,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
+      phases: { powerplay: 6.5, middle: 6.5, death: 6.5 },
       skills: { variations: 7, yorker: 6.5, bouncer: 8 },
       positions: [1, 0, 1],
     },
@@ -130,9 +130,9 @@ const MARQUEE_SET_1 = [
     age: 33,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 125 },
+        powerplay: { rating: 6, strike_rate: 125 },
         middle: { rating: 7.5, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 150 },
+        death: { rating: 6, strike_rate: 150 },
       },
       skills: {
         finishing: 8,
@@ -179,7 +179,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 9, middle: 6.5, death: 8.5 },
+      phases: { powerplay: 9.5, middle: 7.5, death: 8.5 },
       skills: { variations: 9, yorker: 8, bouncer: 4 },
       positions: [1, 0, 1],
     },
@@ -202,9 +202,9 @@ const MARQUEE_SET_1 = [
     age: 33,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 140 },
-        middle: { rating: 7.5, strike_rate: 145 },
-        death: { rating: 8, strike_rate: 175 },
+        powerplay: { rating: 8.5, strike_rate: 140 },
+        middle: { rating: 8.5, strike_rate: 145 },
+        death: { rating: 9, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -215,7 +215,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5.5, death: 6.5 },
+      phases: { powerplay: 8, middle: 8, death: 8 },
       skills: { variations: 6, yorker: 7, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -233,7 +233,7 @@ const MARQUEE_SET_1 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
+        powerplay: { rating: 8.5, strike_rate: 140 },
         middle: { rating: 9.5, strike_rate: 160 },
         death: { rating: 9, strike_rate: 185 },
       },
@@ -269,9 +269,9 @@ const MARQUEE_SET_1 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 7.5, strike_rate: 175 },
-        middle: { rating: 5.5, strike_rate: 160 },
-        death: { rating: 4, strike_rate: 185 },
+        powerplay: { rating: 8.5, strike_rate: 175 },
+        middle: { rating: 8, strike_rate: 160 },
+        death: { rating: 7.5, strike_rate: 185 },
       },
       skills: {
         finishing: 9,
@@ -300,9 +300,9 @@ const MARQUEE_SET_1 = [
     age: 28,
     batting: {
       phases: {
-        powerplay: { rating: 8.5, strike_rate: 150 },
-        middle: { rating: 7, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 9, strike_rate: 150 },
+        middle: { rating: 8.5, strike_rate: 130 },
+        death: { rating: 8.5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -385,7 +385,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 9, middle: 6, death: 8.5 },
+      phases: { powerplay: 9.5, middle: 8, death: 8.5 },
       skills: { variations: 8, yorker: 9, bouncer: 10 },
       positions: [1, 0, 1],
     },
@@ -403,9 +403,9 @@ const MARQUEE_SET_1 = [
     age: 36,
     batting: {
       phases: {
-        powerplay: { rating: 7.5, strike_rate: 155 },
-        middle: { rating: 6.5, strike_rate: 145 },
-        death: { rating: 5, strike_rate: 175 },
+        powerplay: { rating: 9, strike_rate: 155 },
+        middle: { rating: 9, strike_rate: 145 },
+        death: { rating: 9, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -452,7 +452,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 8.5, middle: 7, death: 8 },
+      phases: { powerplay: 9, middle: 9, death: 8.5 },
       skills: { variations: 8, yorker: 8, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -488,7 +488,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 8.5, middle: 7, death: 9 },
+      phases: { powerplay: 9, middle: 9, death: 9 },
       skills: { variations: 8, yorker: 9, bouncer: 9 },
       positions: [1, 0, 1],
     },
@@ -511,9 +511,9 @@ const MARQUEE_SET_1 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 8, strike_rate: 135 },
-        middle: { rating: 7.5, strike_rate: 135 },
-        death: { rating: 5, strike_rate: 140 },
+        powerplay: { rating: 8.5, strike_rate: 135 },
+        middle: { rating: 9, strike_rate: 135 },
+        death: { rating: 8.5, strike_rate: 140 },
       },
       skills: {
         finishing: 7,
@@ -596,7 +596,7 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 7, middle: 6, death: 8 },
+      phases: { powerplay: 8.5, middle: 7, death: 8 },
       skills: { variations: 8, yorker: 10, bouncer: 9 },
       positions: [1, 0, 1],
     },
@@ -627,11 +627,11 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 8, middle: 6.5, death: 7 },
-      skills: { variations: 8, yorker: 9, bouncer: 7 },
+      phases: { powerplay: 8.5, middle: 7, death: 7.5 },
+      skills: { variations: 8.5, yorker: 9, bouncer: 7 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 7 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 5, stamina: 6.5 },
     tactical: {
       flexibility: 5,
@@ -663,11 +663,11 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 8, middle: 7, death: 7.5 },
-      skills: { variations: 7, yorker: 7, bouncer: 8 },
+      phases: { powerplay: 9, middle: 7.5, death: 8 },
+      skills: { variations: 7.5, yorker: 8, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7.5 },
     fitness: { injury_risk: 3.5, stamina: 8 },
     tactical: {
       flexibility: 6,
@@ -686,14 +686,14 @@ const MARQUEE_SET_1 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 145 },
-        middle: { rating: 8, strike_rate: 155 },
-        death: { rating: 7, strike_rate: 185 },
+        powerplay: { rating: 7, strike_rate: 145 },
+        middle: { rating: 9.5, strike_rate: 155 },
+        death: { rating: 9, strike_rate: 185 },
       },
       skills: {
         finishing: 10,
         power_hitting: 10,
-        anchor: 6,
+        anchor: 7,
         spin_play: 10,
         pace_play: 9,
       },
@@ -703,7 +703,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 8, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 8.5, clutch: 8, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -722,24 +722,24 @@ const MARQUEE_SET_1 = [
     age: 33,
     batting: {
       phases: {
-        powerplay: { rating: 2, strike_rate: 130 },
-        middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 6.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 130 },
+        middle: { rating: 5.5, strike_rate: 135 },
+        death: { rating: 7.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 7,
-        anchor: 4,
-        spin_play: 5,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 8,
+        anchor: 5,
+        spin_play: 6,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 7.5, middle: 6.5, death: 8 },
-      skills: { variations: 8, yorker: 9, bouncer: 9 },
+      phases: { powerplay: 8.5, middle: 8, death: 8.5 },
+      skills: { variations: 9, yorker: 9, bouncer: 9 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7.5, clutch: 8, consistency: 7 },
+    role_impact: { match_winner: 8.5, clutch: 9, consistency: 7.5 },
     fitness: { injury_risk: 6.5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -758,24 +758,24 @@ const MARQUEE_SET_1 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 120 },
-        middle: { rating: 4, strike_rate: 130 },
-        death: { rating: 6.5, strike_rate: 160 },
+        powerplay: { rating: 3, strike_rate: 120 },
+        middle: { rating: 5, strike_rate: 130 },
+        death: { rating: 7.5, strike_rate: 160 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
-        anchor: 3,
-        spin_play: 5,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 9,
+        anchor: 4,
+        spin_play: 6,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 7, middle: 9, death: 6.5 },
-      skills: { variations: 10, yorker: 6, bouncer: 3 },
+      phases: { powerplay: 8, middle: 9.5, death: 8 },
+      skills: { variations: 10, yorker: 7, bouncer: 3 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 8, clutch: 8, consistency: 8.5 },
+    role_impact: { match_winner: 8.5, clutch: 8.5, consistency: 8.5 },
     fitness: { injury_risk: 4.5, stamina: 8 },
     tactical: {
       flexibility: 7,
@@ -794,24 +794,24 @@ const MARQUEE_SET_1 = [
     age: 37,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 120 },
-        middle: { rating: 7, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 155 },
+        powerplay: { rating: 4.5, strike_rate: 120 },
+        middle: { rating: 7.5, strike_rate: 135 },
+        death: { rating: 7.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 7,
-        anchor: 7,
+        finishing: 9,
+        power_hitting: 8,
+        anchor: 8,
         spin_play: 9,
-        pace_play: 7,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 8, death: 5 },
-      skills: { variations: 8, yorker: 4, bouncer: 2 },
+      phases: { powerplay: 5.5, middle: 8, death: 5.5 },
+      skills: { variations: 8, yorker: 5, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7.5, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 8.5, consistency: 8 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: {
       flexibility: 7,
@@ -830,15 +830,15 @@ const MARQUEE_SET_1 = [
     age: 29,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 140 },
-        middle: { rating: 7, strike_rate: 150 },
-        death: { rating: 6, strike_rate: 170 },
+        powerplay: { rating: 7, strike_rate: 140 },
+        middle: { rating: 8.5, strike_rate: 150 },
+        death: { rating: 8, strike_rate: 170 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 6,
-        spin_play: 9,
+        anchor: 7,
+        spin_play: 10,
         pace_play: 8,
       },
     },
@@ -847,7 +847,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7, consistency: 5.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 6.5 },
     fitness: { injury_risk: 5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -866,16 +866,16 @@ const MARQUEE_SET_1 = [
     age: 39,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 150 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 155 },
+        powerplay: { rating: 9, strike_rate: 150 },
+        middle: { rating: 7.5, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 9,
+        finishing: 8,
+        power_hitting: 10,
         anchor: 9,
         spin_play: 9,
-        pace_play: 9,
+        pace_play: 10,
       },
     },
     bowling: {
@@ -883,7 +883,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 7.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 8, consistency: 6.5 },
     fitness: { injury_risk: 3.5, stamina: 5.5 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 1 },
     basePrice: 2,
@@ -897,16 +897,16 @@ const MARQUEE_SET_1 = [
     age: 29,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 150 },
+        powerplay: { rating: 8.5, strike_rate: 140 },
+        middle: { rating: 8.5, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
         power_hitting: 7,
-        anchor: 8,
+        anchor: 9,
         spin_play: 9,
-        pace_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -914,7 +914,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 7.5 },
     fitness: { injury_risk: 5.5, stamina: 7 },
     tactical: {
       flexibility: 5,
@@ -934,15 +934,15 @@ const MARQUEE_SET_1 = [
     batting: {
       phases: {
         powerplay: { rating: 9, strike_rate: 145 },
-        middle: { rating: 7.5, strike_rate: 140 },
-        death: { rating: 6, strike_rate: 165 },
+        middle: { rating: 8.5, strike_rate: 140 },
+        death: { rating: 8, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 9,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 8,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -969,24 +969,24 @@ const MARQUEE_SET_1 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 135 },
-        middle: { rating: 8, strike_rate: 150 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 5.5, strike_rate: 135 },
+        middle: { rating: 9, strike_rate: 150 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
-        power_hitting: 9,
-        anchor: 4,
-        spin_play: 9,
+        power_hitting: 10,
+        anchor: 5,
+        spin_play: 10,
         pace_play: 7,
       },
     },
     bowling: {
-      phases: { powerplay: 2.5, middle: 4, death: 2.5 },
-      skills: { variations: 3, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 3, middle: 4.5, death: 3 },
+      skills: { variations: 4, yorker: 3, bouncer: 3 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 6.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 5, positions: [5, 6, 7], overs: 1, captaincy: 0 },
     basePrice: 2,
@@ -1000,16 +1000,16 @@ const MARQUEE_SET_1 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 150 },
-        middle: { rating: 8.5, strike_rate: 155 },
-        death: { rating: 5.5, strike_rate: 175 },
+        powerplay: { rating: 7.5, strike_rate: 150 },
+        middle: { rating: 9, strike_rate: 155 },
+        death: { rating: 8, strike_rate: 175 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
+        finishing: 9,
+        power_hitting: 9,
         anchor: 10,
-        spin_play: 9,
-        pace_play: 7,
+        spin_play: 10,
+        pace_play: 8,
       },
     },
     bowling: {
@@ -1017,7 +1017,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 8, consistency: 8.5 },
+    role_impact: { match_winner: 8, clutch: 8.5, consistency: 8.5 },
     fitness: { injury_risk: 4, stamina: 7.5 },
     tactical: { flexibility: 6, positions: [4, 5, 6], overs: 0, captaincy: 1 },
     basePrice: 2,
@@ -1031,9 +1031,9 @@ const MARQUEE_SET_1 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 8.5, strike_rate: 145 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 155 },
+        powerplay: { rating: 9, strike_rate: 145 },
+        middle: { rating: 8.5, strike_rate: 140 },
+        death: { rating: 7, strike_rate: 155 },
       },
       skills: {
         finishing: 8,
@@ -1048,7 +1048,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 8, clutch: 8, consistency: 8 },
+    role_impact: { match_winner: 8, clutch: 8, consistency: 8.5 },
     fitness: { injury_risk: 4.5, stamina: 7.5 },
     tactical: {
       flexibility: 5,
@@ -1067,24 +1067,24 @@ const MARQUEE_SET_1 = [
     age: 38,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 160 },
-        middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 4, strike_rate: 165 },
+        powerplay: { rating: 8, strike_rate: 160 },
+        middle: { rating: 5.5, strike_rate: 130 },
+        death: { rating: 5, strike_rate: 165 },
       },
       skills: {
         finishing: 7,
         power_hitting: 9,
         anchor: 3,
-        spin_play: 7,
+        spin_play: 8,
         pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 7, middle: 8.5, death: 5 },
-      skills: { variations: 10, yorker: 4, bouncer: 1 },
+      phases: { powerplay: 8, middle: 9, death: 7 },
+      skills: { variations: 10, yorker: 5, bouncer: 2 },
       positions: [1, 1, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7.5 },
     fitness: { injury_risk: 3.5, stamina: 6 },
     tactical: { flexibility: 8, positions: [1, 2, 3], overs: 4, captaincy: 0 },
     basePrice: 2,
@@ -1098,9 +1098,9 @@ const MARQUEE_SET_1 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 8, strike_rate: 150 },
+        powerplay: { rating: 8.5, strike_rate: 150 },
         middle: { rating: 9.5, strike_rate: 170 },
-        death: { rating: 8, strike_rate: 180 },
+        death: { rating: 9, strike_rate: 180 },
       },
       skills: {
         finishing: 9,
@@ -1115,7 +1115,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 8, clutch: 8, consistency: 7 },
+    role_impact: { match_winner: 8.5, clutch: 8.5, consistency: 7 },
     fitness: { injury_risk: 4.5, stamina: 7 },
     tactical: { flexibility: 8, positions: [4, 5, 6], overs: 0, captaincy: 1 },
     basePrice: 2,
@@ -1142,11 +1142,11 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 9, middle: 6.5, death: 7.5 },
-      skills: { variations: 8, yorker: 9, bouncer: 7 },
+      phases: { powerplay: 9.5, middle: 7, death: 8 },
+      skills: { variations: 8.5, yorker: 9, bouncer: 7 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 7.5, clutch: 8, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 8, consistency: 7.5 },
     fitness: { injury_risk: 4.5, stamina: 6.5 },
     tactical: {
       flexibility: 5,
@@ -1178,11 +1178,11 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 9, death: 5.5 },
-      skills: { variations: 10, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 7, middle: 9, death: 6.5 },
+      skills: { variations: 10, yorker: 5, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7.5 },
+    role_impact: { match_winner: 8.5, clutch: 8, consistency: 7.5 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: {
       flexibility: 5,
@@ -1202,14 +1202,14 @@ const MARQUEE_SET_1 = [
     batting: {
       phases: {
         powerplay: { rating: 9.5, strike_rate: 145 },
-        middle: { rating: 8, strike_rate: 140 },
-        death: { rating: 6, strike_rate: 155 },
+        middle: { rating: 9, strike_rate: 140 },
+        death: { rating: 8, strike_rate: 155 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 8,
         anchor: 10,
-        spin_play: 9,
+        spin_play: 10,
         pace_play: 10,
       },
     },
@@ -1218,7 +1218,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 8.5, clutch: 9.5, consistency: 9 },
+    role_impact: { match_winner: 8.5, clutch: 9.5, consistency: 9.5 },
     fitness: { injury_risk: 2.5, stamina: 8.5 },
     tactical: {
       flexibility: 6,
@@ -1237,15 +1237,15 @@ const MARQUEE_SET_1 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 8, strike_rate: 155 },
-        middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 165 },
+        powerplay: { rating: 9, strike_rate: 155 },
+        middle: { rating: 8, strike_rate: 145 },
+        death: { rating: 6.5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
         power_hitting: 9,
-        anchor: 7,
-        spin_play: 8,
+        anchor: 8,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -1254,7 +1254,7 @@ const MARQUEE_SET_1 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7.5 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -1281,11 +1281,11 @@ const MARQUEE_SET_1 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 7, death: 4.5 },
-      skills: { variations: 9, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 5, middle: 8.5, death: 6 },
+      skills: { variations: 9.5, yorker: 4, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 3, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -1299,37 +1299,6 @@ const MARQUEE_SET_1 = [
 
 const MARQUEE_SET_2 = [
   {
-    name: "Harry Brook",
-    nationality: "England",
-    role: "Batsman",
-    batting_style: "right-handed",
-    bowling_style: "",
-    age: 27,
-    batting: {
-      phases: {
-        powerplay: { rating: 5, strike_rate: 140 },
-        middle: { rating: 7.5, strike_rate: 150 },
-        death: { rating: 7, strike_rate: 170 },
-      },
-      skills: {
-        finishing: 7.5,
-        power_hitting: 8.5,
-        anchor: 6.5,
-        spin_play: 8,
-        pace_play: 8,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 0, middle: 0, death: 0 },
-      skills: { variations: 0, yorker: 0, bouncer: 0 },
-      positions: [0, 0, 0],
-    },
-    role_impact: { match_winner: 7.5, clutch: 6.5, consistency: 6.5 },
-    fitness: { injury_risk: 3.5, stamina: 7 },
-    tactical: { flexibility: 4, positions: [3, 4, 5], overs: 0, captaincy: 0.25 },
-    basePrice: 2,
-  },
-  {
     name: "Aiden Markram",
     nationality: "South African",
     role: "All-Rounder",
@@ -1338,24 +1307,24 @@ const MARQUEE_SET_2 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 7.5, strike_rate: 135 },
-        middle: { rating: 7, strike_rate: 135 },
-        death: { rating: 4.5, strike_rate: 145 },
+        powerplay: { rating: 8.5, strike_rate: 135 },
+        middle: { rating: 8, strike_rate: 135 },
+        death: { rating: 6, strike_rate: 145 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 7,
+        finishing: 8,
+        power_hitting: 8,
         anchor: 8,
-        spin_play: 8,
-        pace_play: 7,
+        spin_play: 9,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 2.5 },
-      skills: { variations: 6, yorker: 2, bouncer: 1 },
+      phases: { powerplay: 4, middle: 5, death: 3 },
+      skills: { variations: 6.5, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 7, consistency: 7 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7.5 },
     fitness: { injury_risk: 3, stamina: 7.5 },
     tactical: { flexibility: 7, positions: [3, 4, 5], overs: 1, captaincy: 1 },
     basePrice: 2,
@@ -1382,11 +1351,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 7.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 10 },
+      phases: { powerplay: 7, middle: 7, death: 8 },
+      skills: { variations: 7.5, yorker: 8, bouncer: 10 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 6.5, stamina: 6 },
     tactical: {
       flexibility: 6,
@@ -1405,24 +1374,24 @@ const MARQUEE_SET_2 = [
     age: 36,
     batting: {
       phases: {
-        powerplay: { rating: 5, strike_rate: 140 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 7, strike_rate: 175 },
+        powerplay: { rating: 6, strike_rate: 140 },
+        middle: { rating: 7.5, strike_rate: 140 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 5,
+        anchor: 6,
         spin_play: 7,
         pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 4.5, death: 5 },
-      skills: { variations: 5, yorker: 4, bouncer: 5 },
+      phases: { powerplay: 4.5, middle: 5, death: 6 },
+      skills: { variations: 6, yorker: 5, bouncer: 6 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 6 },
     fitness: { injury_risk: 5, stamina: 6 },
     tactical: {
       flexibility: 7,
@@ -1441,24 +1410,24 @@ const MARQUEE_SET_2 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 150 },
-        middle: { rating: 6.5, strike_rate: 145 },
-        death: { rating: 5, strike_rate: 165 },
+        powerplay: { rating: 8.5, strike_rate: 150 },
+        middle: { rating: 7.5, strike_rate: 145 },
+        death: { rating: 6.5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
-        power_hitting: 9,
-        anchor: 5,
+        power_hitting: 10,
+        anchor: 6,
         spin_play: 7,
-        pace_play: 9,
+        pace_play: 10,
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 4.5, death: 4 },
-      skills: { variations: 5, yorker: 4, bouncer: 6 },
+      phases: { powerplay: 5, middle: 5.5, death: 5 },
+      skills: { variations: 5.5, yorker: 4, bouncer: 6.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 8, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 6, stamina: 6.5 },
     tactical: {
       flexibility: 6,
@@ -1490,11 +1459,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 8.5, death: 5.5 },
-      skills: { variations: 9, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 5, middle: 9, death: 6 },
+      skills: { variations: 9.5, yorker: 4, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 5,
@@ -1513,16 +1482,16 @@ const MARQUEE_SET_2 = [
     age: 29,
     batting: {
       phases: {
-        powerplay: { rating: 8, strike_rate: 160 },
-        middle: { rating: 5.5, strike_rate: 150 },
-        death: { rating: 3.5, strike_rate: 175 },
+        powerplay: { rating: 9, strike_rate: 160 },
+        middle: { rating: 7, strike_rate: 150 },
+        death: { rating: 5.5, strike_rate: 175 },
       },
       skills: {
         finishing: 8,
         power_hitting: 9,
         anchor: 5,
         spin_play: 7,
-        pace_play: 9,
+        pace_play: 10,
       },
     },
     bowling: {
@@ -1544,15 +1513,15 @@ const MARQUEE_SET_2 = [
     age: 28,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 130 },
-        middle: { rating: 7, strike_rate: 145 },
-        death: { rating: 8.5, strike_rate: 180 },
+        powerplay: { rating: 5, strike_rate: 130 },
+        middle: { rating: 7.5, strike_rate: 145 },
+        death: { rating: 9, strike_rate: 180 },
       },
       skills: {
         finishing: 10,
         power_hitting: 9,
-        anchor: 6,
-        spin_play: 8,
+        anchor: 7,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -1561,7 +1530,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 8, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 9, consistency: 7 },
     fitness: { injury_risk: 2.5, stamina: 7.5 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -1575,24 +1544,24 @@ const MARQUEE_SET_2 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 4, strike_rate: 130 },
-        middle: { rating: 6, strike_rate: 135 },
-        death: { rating: 6.5, strike_rate: 155 },
+        powerplay: { rating: 5, strike_rate: 130 },
+        middle: { rating: 7, strike_rate: 135 },
+        death: { rating: 7.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 7,
-        anchor: 8,
-        spin_play: 7,
-        pace_play: 7,
+        finishing: 9,
+        power_hitting: 8,
+        anchor: 9,
+        spin_play: 8,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5.5, death: 6.5 },
-      skills: { variations: 8, yorker: 8, bouncer: 5 },
+      phases: { powerplay: 6.5, middle: 6, death: 7.5 },
+      skills: { variations: 8.5, yorker: 8, bouncer: 5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7.5 },
     tactical: {
       flexibility: 8,
@@ -1611,15 +1580,15 @@ const MARQUEE_SET_2 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 7, strike_rate: 140 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 7.5, strike_rate: 140 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
         anchor: 4,
-        spin_play: 7,
+        spin_play: 8,
         pace_play: 8,
       },
     },
@@ -1628,7 +1597,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 6.5 },
     tactical: { flexibility: 3, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -1642,20 +1611,20 @@ const MARQUEE_SET_2 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 130 },
-        middle: { rating: 7, strike_rate: 150 },
-        death: { rating: 8.5, strike_rate: 185 },
+        powerplay: { rating: 4, strike_rate: 130 },
+        middle: { rating: 7.5, strike_rate: 150 },
+        death: { rating: 9, strike_rate: 185 },
       },
       skills: {
         finishing: 10,
         power_hitting: 10,
         anchor: 5,
-        spin_play: 10,
+        spin_play: 9,
         pace_play: 10,
       },
     },
     bowling: {
-      phases: { powerplay: 2.5, middle: 3, death: 2.5 },
+      phases: { powerplay: 3.5, middle: 4, death: 3.5 },
       skills: { variations: 2, yorker: 1, bouncer: 2 },
       positions: [0, 0, 0],
     },
@@ -1673,24 +1642,24 @@ const MARQUEE_SET_2 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
-        middle: { rating: 7, strike_rate: 135 },
-        death: { rating: 5, strike_rate: 155 },
+        powerplay: { rating: 7.5, strike_rate: 140 },
+        middle: { rating: 8, strike_rate: 135 },
+        death: { rating: 7, strike_rate: 155 },
       },
       skills: {
-        finishing: 6,
-        power_hitting: 8,
+        finishing: 7,
+        power_hitting: 9,
         anchor: 7,
-        spin_play: 7,
-        pace_play: 8,
+        spin_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 6 },
-      skills: { variations: 6, yorker: 6, bouncer: 7 },
+      phases: { powerplay: 7, middle: 6, death: 6.5 },
+      skills: { variations: 6.5, yorker: 6, bouncer: 8 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 6, stamina: 7 },
     tactical: { flexibility: 8, positions: [3, 4, 5], overs: 3, captaincy: 0 },
     basePrice: 2,
@@ -1704,24 +1673,24 @@ const MARQUEE_SET_2 = [
     age: 26,
     batting: {
       phases: {
-        powerplay: { rating: 9.5, strike_rate: 185 },
-        middle: { rating: 7, strike_rate: 170 },
-        death: { rating: 5.5, strike_rate: 180 },
+        powerplay: { rating: 10, strike_rate: 185 },
+        middle: { rating: 8, strike_rate: 170 },
+        death: { rating: 7, strike_rate: 180 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 9,
+        finishing: 8,
+        power_hitting: 10,
         anchor: 6,
-        spin_play: 8,
+        spin_play: 9,
         pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 2.5, middle: 3.5, death: 2 },
-      skills: { variations: 6, yorker: 2, bouncer: 1 },
+      phases: { powerplay: 3, middle: 4.5, death: 2.5 },
+      skills: { variations: 6.5, yorker: 2, bouncer: 1 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 9, clutch: 7.5, consistency: 7 },
+    role_impact: { match_winner: 9, clutch: 8, consistency: 7.5 },
     fitness: { injury_risk: 3, stamina: 7.5 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 1, captaincy: 0 },
     basePrice: 2,
@@ -1735,24 +1704,24 @@ const MARQUEE_SET_2 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 135 },
-        middle: { rating: 7, strike_rate: 145 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 5, strike_rate: 135 },
+        middle: { rating: 8, strike_rate: 145 },
+        death: { rating: 7.5, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 8,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 7,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3, middle: 4, death: 3 },
-      skills: { variations: 5, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 4, middle: 5, death: 4 },
+      skills: { variations: 5.5, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -1771,16 +1740,16 @@ const MARQUEE_SET_2 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 8.5, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 150 },
+        powerplay: { rating: 9, strike_rate: 140 },
+        middle: { rating: 8, strike_rate: 140 },
+        death: { rating: 6, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
         power_hitting: 7,
-        anchor: 9,
+        anchor: 10,
         spin_play: 9,
-        pace_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -1788,7 +1757,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 9 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 9 },
     fitness: { injury_risk: 3, stamina: 8 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -1802,16 +1771,16 @@ const MARQUEE_SET_2 = [
     age: 24,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 140 },
-        middle: { rating: 8, strike_rate: 145 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 6.5, strike_rate: 140 },
+        middle: { rating: 8.5, strike_rate: 145 },
+        death: { rating: 8, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 8,
         anchor: 8,
         spin_play: 9,
-        pace_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -1819,7 +1788,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 8, consistency: 8 },
     fitness: { injury_risk: 3, stamina: 7.5 },
     tactical: {
       flexibility: 5,
@@ -1838,16 +1807,16 @@ const MARQUEE_SET_2 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 7, strike_rate: 155 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 7.5, strike_rate: 155 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 6,
+        anchor: 7,
         spin_play: 9,
-        pace_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -1855,7 +1824,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 7 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 5, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -1869,9 +1838,9 @@ const MARQUEE_SET_2 = [
     age: 37,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 7, strike_rate: 140 },
-        death: { rating: 7.5, strike_rate: 180 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 7.5, strike_rate: 140 },
+        death: { rating: 8.5, strike_rate: 180 },
       },
       skills: {
         finishing: 10,
@@ -1886,7 +1855,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 8, consistency: 6.5 },
     fitness: { injury_risk: 3.5, stamina: 6 },
     tactical: {
       flexibility: 5,
@@ -1905,24 +1874,24 @@ const MARQUEE_SET_2 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 6, strike_rate: 145 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 165 },
+        powerplay: { rating: 6.5, strike_rate: 145 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 4 },
-      skills: { variations: 5, yorker: 3, bouncer: 4 },
+      phases: { powerplay: 4, middle: 4.5, death: 4.5 },
+      skills: { variations: 5.5, yorker: 3, bouncer: 4 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 6, positions: [3, 4, 5], overs: 1, captaincy: 0 },
     basePrice: 2,
@@ -1936,24 +1905,24 @@ const MARQUEE_SET_2 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 150 },
-        middle: { rating: 7, strike_rate: 145 },
-        death: { rating: 7, strike_rate: 175 },
+        powerplay: { rating: 5, strike_rate: 150 },
+        middle: { rating: 7.5, strike_rate: 145 },
+        death: { rating: 8, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 10,
-        anchor: 5,
-        spin_play: 8,
-        pace_play: 8,
+        anchor: 6,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 3.5 },
-      skills: { variations: 7, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 4.5, middle: 5.5, death: 4.5 },
+      skills: { variations: 7.5, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 5.5 },
     fitness: { injury_risk: 5, stamina: 6.5 },
     tactical: {
       flexibility: 7,
@@ -1972,15 +1941,15 @@ const MARQUEE_SET_2 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 7.5, strike_rate: 160 },
-        middle: { rating: 5, strike_rate: 145 },
-        death: { rating: 3, strike_rate: 170 },
+        powerplay: { rating: 8.5, strike_rate: 160 },
+        middle: { rating: 6, strike_rate: 145 },
+        death: { rating: 4.5, strike_rate: 170 },
       },
       skills: {
-        finishing: 7,
+        finishing: 8,
         power_hitting: 9,
-        anchor: 4,
-        spin_play: 6,
+        anchor: 5,
+        spin_play: 7,
         pace_play: 9,
       },
     },
@@ -2003,15 +1972,15 @@ const MARQUEE_SET_2 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 150 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 165 },
+        powerplay: { rating: 8.5, strike_rate: 150 },
+        middle: { rating: 7.5, strike_rate: 140 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 9,
-        anchor: 7,
-        spin_play: 8,
+        anchor: 8,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -2020,7 +1989,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 6.5 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2047,11 +2016,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 5.5, death: 7.5 },
+      phases: { powerplay: 5, middle: 6.5, death: 8.5 },
       skills: { variations: 9, yorker: 10, bouncer: 7 },
       positions: [0, 0, 1],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 6 },
     fitness: { injury_risk: 5.5, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -2083,11 +2052,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 7.5, death: 5.5 },
-      skills: { variations: 9, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 6, middle: 8, death: 6 },
+      skills: { variations: 9.5, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 7 },
     fitness: { injury_risk: 2.5, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -2106,16 +2075,16 @@ const MARQUEE_SET_2 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 145 },
-        middle: { rating: 7, strike_rate: 150 },
-        death: { rating: 5, strike_rate: 170 },
+        powerplay: { rating: 7.5, strike_rate: 145 },
+        middle: { rating: 8, strike_rate: 150 },
+        death: { rating: 6.5, strike_rate: 170 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 8,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 7,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -2123,7 +2092,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 4.5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -2155,11 +2124,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 7.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 7, middle: 6.5, death: 8 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 5, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -2191,11 +2160,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 6.5, death: 7.5 },
-      skills: { variations: 10, yorker: 8, bouncer: 4 },
+      phases: { powerplay: 6.5, middle: 7, death: 8.5 },
+      skills: { variations: 10, yorker: 8.5, bouncer: 4 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 3.5, stamina: 6.5 },
     tactical: {
       flexibility: 5,
@@ -2214,15 +2183,15 @@ const MARQUEE_SET_2 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 150 },
-        middle: { rating: 7, strike_rate: 145 },
-        death: { rating: 7, strike_rate: 170 },
+        powerplay: { rating: 5, strike_rate: 150 },
+        middle: { rating: 8, strike_rate: 145 },
+        death: { rating: 8, strike_rate: 170 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 9,
+        finishing: 9,
+        power_hitting: 10,
         anchor: 6,
-        spin_play: 8,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -2231,7 +2200,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7.5, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 5, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2245,15 +2214,15 @@ const MARQUEE_SET_2 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 140 },
-        middle: { rating: 6.5, strike_rate: 150 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 4, strike_rate: 140 },
+        middle: { rating: 7, strike_rate: 150 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 10,
         power_hitting: 10,
-        anchor: 5,
-        spin_play: 8,
+        anchor: 6,
+        spin_play: 9,
         pace_play: 10,
       },
     },
@@ -2262,7 +2231,7 @@ const MARQUEE_SET_2 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 7, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 7.5, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 5,
@@ -2294,11 +2263,11 @@ const MARQUEE_SET_2 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5.5, death: 7.5 },
-      skills: { variations: 8, yorker: 10, bouncer: 5 },
+      phases: { powerplay: 6, middle: 6, death: 8.5 },
+      skills: { variations: 8.5, yorker: 10, bouncer: 5.5 },
       positions: [0, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 5, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -2320,24 +2289,24 @@ const SET_3 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 150 },
-        middle: { rating: 6.5, strike_rate: 145 },
-        death: { rating: 5, strike_rate: 165 },
+        powerplay: { rating: 8, strike_rate: 150 },
+        middle: { rating: 7.5, strike_rate: 145 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 9,
-        anchor: 6,
-        spin_play: 8,
-        pace_play: 8,
+        anchor: 7,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 6.5, death: 4.5 },
-      skills: { variations: 6, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 6.5, middle: 7.5, death: 5.5 },
+      skills: { variations: 6.5, yorker: 2, bouncer: 2 },
       positions: [1, 1, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 8, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 7, positions: [3, 4, 5], overs: 3, captaincy: 0 },
     basePrice: 2,
@@ -2351,16 +2320,16 @@ const SET_3 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 130 },
-        middle: { rating: 7.5, strike_rate: 135 },
-        death: { rating: 7.5, strike_rate: 165 },
+        powerplay: { rating: 4.5, strike_rate: 130 },
+        middle: { rating: 8, strike_rate: 135 },
+        death: { rating: 8, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 7,
+        finishing: 9,
+        power_hitting: 8,
         anchor: 9,
-        spin_play: 8,
-        pace_play: 8,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -2368,7 +2337,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 7 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7.5 },
     fitness: { injury_risk: 3, stamina: 7.5 },
     tactical: { flexibility: 6, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2395,11 +2364,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 7.5, middle: 5, death: 6 },
-      skills: { variations: 8, yorker: 7, bouncer: 5 },
+      phases: { powerplay: 8.5, middle: 5.5, death: 6.5 },
+      skills: { variations: 8.5, yorker: 7, bouncer: 5 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 6, stamina: 6 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 2,
@@ -2413,24 +2382,24 @@ const SET_3 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 6, strike_rate: 150 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 7, strike_rate: 150 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 6,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 7,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 7.5, death: 5 },
-      skills: { variations: 8, yorker: 4, bouncer: 2 },
+      phases: { powerplay: 5.5, middle: 8, death: 6 },
+      skills: { variations: 8.5, yorker: 4, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 7.5, consistency: 7 },
+    role_impact: { match_winner: 7, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7.5 },
     tactical: {
       flexibility: 5,
@@ -2462,11 +2431,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 5.5, death: 7.5 },
+      phases: { powerplay: 5, middle: 6, death: 8 },
       skills: { variations: 10, yorker: 8, bouncer: 4 },
       positions: [0, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 4.5, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -2498,11 +2467,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 6, death: 7.5 },
-      skills: { variations: 6, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 7.5, middle: 7, death: 8 },
+      skills: { variations: 6.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 5.5, stamina: 6.5 },
     tactical: {
       flexibility: 5,
@@ -2521,16 +2490,16 @@ const SET_3 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 140 },
-        middle: { rating: 8.5, strike_rate: 145 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 8, strike_rate: 140 },
+        middle: { rating: 9, strike_rate: 145 },
+        death: { rating: 7.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
+        finishing: 8,
+        power_hitting: 9,
         anchor: 9,
-        spin_play: 9,
-        pace_play: 7,
+        spin_play: 10,
+        pace_play: 8,
       },
     },
     bowling: {
@@ -2538,7 +2507,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7.5, clutch: 8, consistency: 7.5 },
+    role_impact: { match_winner: 8, clutch: 8, consistency: 7.5 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 5, positions: [4, 5, 6], overs: 0, captaincy: 1 },
     basePrice: 2,
@@ -2552,24 +2521,24 @@ const SET_3 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 125 },
-        middle: { rating: 6.5, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 150 },
+        powerplay: { rating: 6, strike_rate: 125 },
+        middle: { rating: 7, strike_rate: 135 },
+        death: { rating: 8, strike_rate: 150 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 6,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 7,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 7, death: 5 },
-      skills: { variations: 8, yorker: 3, bouncer: 2 },
+      phases: { powerplay: 7, middle: 7.5, death: 5.5 },
+      skills: { variations: 8.5, yorker: 3, bouncer: 2 },
       positions: [1, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 7 },
     fitness: { injury_risk: 4, stamina: 7.5 },
     tactical: { flexibility: 8, positions: [5, 6, 7], overs: 3, captaincy: 0 },
     basePrice: 2,
@@ -2583,9 +2552,9 @@ const SET_3 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 140 },
-        middle: { rating: 6.5, strike_rate: 145 },
-        death: { rating: 6.5, strike_rate: 165 },
+        powerplay: { rating: 4, strike_rate: 140 },
+        middle: { rating: 7, strike_rate: 145 },
+        death: { rating: 7.5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -2596,11 +2565,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 5, death: 5 },
-      skills: { variations: 6, yorker: 3, bouncer: 4 },
+      phases: { powerplay: 5, middle: 5.5, death: 5.5 },
+      skills: { variations: 6.5, yorker: 3, bouncer: 4 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7.5 },
     tactical: { flexibility: 7, positions: [5, 6, 7], overs: 2, captaincy: 0 },
     basePrice: 2,
@@ -2614,15 +2583,15 @@ const SET_3 = [
     age: 33,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 130 },
-        middle: { rating: 7, strike_rate: 145 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 4, strike_rate: 130 },
+        middle: { rating: 8, strike_rate: 145 },
+        death: { rating: 9, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 5,
-        spin_play: 7,
+        anchor: 6,
+        spin_play: 8,
         pace_play: 9,
       },
     },
@@ -2631,7 +2600,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7.5, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 8, consistency: 7 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 4, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2645,16 +2614,16 @@ const SET_3 = [
     age: 26,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 150 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 3, strike_rate: 165 },
+        powerplay: { rating: 7.5, strike_rate: 150 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 4, strike_rate: 165 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
-        anchor: 5,
-        spin_play: 6,
-        pace_play: 8,
+        finishing: 8,
+        power_hitting: 9,
+        anchor: 6,
+        spin_play: 7,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -2662,7 +2631,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2676,24 +2645,24 @@ const SET_3 = [
     age: 29,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 130 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 3.5, strike_rate: 130 },
+        middle: { rating: 5.5, strike_rate: 135 },
+        death: { rating: 7, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 4,
-        spin_play: 7,
-        pace_play: 7,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 5,
+        spin_play: 8,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 7.5, death: 6 },
-      skills: { variations: 9, yorker: 5, bouncer: 2 },
+      phases: { powerplay: 6, middle: 8, death: 6.5 },
+      skills: { variations: 9.5, yorker: 5.5, bouncer: 2 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 4.5, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -2712,9 +2681,9 @@ const SET_3 = [
     age: 37,
     batting: {
       phases: {
-        powerplay: { rating: 6, strike_rate: 155 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 165 },
+        powerplay: { rating: 6.5, strike_rate: 155 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -2729,7 +2698,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 4.5, stamina: 6 },
     tactical: {
       flexibility: 4,
@@ -2761,11 +2730,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5.5, death: 7 },
-      skills: { variations: 7, yorker: 8, bouncer: 10 },
+      phases: { powerplay: 6.5, middle: 6.5, death: 8 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 10 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 6.5, stamina: 6 },
     tactical: {
       flexibility: 4,
@@ -2797,11 +2766,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 7, death: 5 },
-      skills: { variations: 9, yorker: 4, bouncer: 1 },
+      phases: { powerplay: 6, middle: 8, death: 6 },
+      skills: { variations: 9.5, yorker: 4, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 3,
@@ -2833,7 +2802,7 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 6.5, death: 4 },
+      phases: { powerplay: 4, middle: 7, death: 4.5 },
       skills: { variations: 8, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
@@ -2856,9 +2825,9 @@ const SET_3 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 125 },
-        middle: { rating: 5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 3.5, strike_rate: 125 },
+        middle: { rating: 5.5, strike_rate: 130 },
+        death: { rating: 6.5, strike_rate: 155 },
       },
       skills: {
         finishing: 8,
@@ -2869,11 +2838,11 @@ const SET_3 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 7, middle: 6, death: 7 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 6.5 },
     tactical: {
       flexibility: 6,
@@ -2892,16 +2861,16 @@ const SET_3 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 150 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 165 },
+        powerplay: { rating: 7, strike_rate: 150 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 165 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
-        anchor: 5,
-        spin_play: 6,
-        pace_play: 8,
+        finishing: 8,
+        power_hitting: 9,
+        anchor: 6,
+        spin_play: 7,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -2909,7 +2878,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 6.5 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 2,
@@ -2923,16 +2892,16 @@ const SET_3 = [
     age: 26,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 135 },
-        death: { rating: 3.5, strike_rate: 145 },
+        powerplay: { rating: 8, strike_rate: 140 },
+        middle: { rating: 7.5, strike_rate: 135 },
+        death: { rating: 5, strike_rate: 145 },
       },
       skills: {
-        finishing: 6,
-        power_hitting: 7,
+        finishing: 7,
+        power_hitting: 8,
         anchor: 8,
-        spin_play: 8,
-        pace_play: 8,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -2940,7 +2909,7 @@ const SET_3 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 5.5, clutch: 5.5, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 5, positions: [3, 4, 5], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -2970,11 +2939,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 7, middle: 5.5, death: 6.5 },
-      skills: { variations: 6, yorker: 8, bouncer: 10 },
+      phases: { powerplay: 8, middle: 6.5, death: 7.5 },
+      skills: { variations: 6.5, yorker: 8.5, bouncer: 10 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 6, consistency: 4.5 },
+    role_impact: { match_winner: 7.5, clutch: 6.5, consistency: 5 },
     fitness: { injury_risk: 8, stamina: 5 },
     tactical: {
       flexibility: 3,
@@ -3006,7 +2975,7 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 6, death: 6.5 },
+      phases: { powerplay: 6, middle: 6.5, death: 7 },
       skills: { variations: 7, yorker: 8, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -3029,24 +2998,24 @@ const SET_4 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 120 },
-        middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 145 },
+        powerplay: { rating: 3, strike_rate: 120 },
+        middle: { rating: 5, strike_rate: 130 },
+        death: { rating: 6.5, strike_rate: 145 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 6,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 6,
+        finishing: 8,
+        power_hitting: 7,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 7,
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 7.5, death: 4.5 },
-      skills: { variations: 8, yorker: 3, bouncer: 2 },
+      phases: { powerplay: 6.5, middle: 8, death: 5.5 },
+      skills: { variations: 8.5, yorker: 3, bouncer: 2 },
       positions: [1, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 7 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 7.5 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -3065,24 +3034,24 @@ const SET_4 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 175 },
+        powerplay: { rating: 3.5, strike_rate: 125 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 8.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 4,
-        spin_play: 6,
+        anchor: 5,
+        spin_play: 7,
         pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 5, death: 6.5 },
-      skills: { variations: 6, yorker: 7, bouncer: 8 },
+      phases: { powerplay: 5.5, middle: 6, death: 7.5 },
+      skills: { variations: 6.5, yorker: 7.5, bouncer: 8.5 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: { flexibility: 6, positions: [6, 7, 8], overs: 3, captaincy: 0 },
     basePrice: 1,
@@ -3096,15 +3065,15 @@ const SET_4 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 145 },
-        death: { rating: 7, strike_rate: 180 },
+        powerplay: { rating: 3, strike_rate: 140 },
+        middle: { rating: 6.5, strike_rate: 145 },
+        death: { rating: 8, strike_rate: 180 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 5,
-        spin_play: 8,
+        anchor: 6,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -3113,7 +3082,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 3.5, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -3132,9 +3101,9 @@ const SET_4 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 5, strike_rate: 130 },
+        death: { rating: 6.5, strike_rate: 155 },
       },
       skills: {
         finishing: 8,
@@ -3145,11 +3114,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 5.5 },
-      skills: { variations: 7, yorker: 6, bouncer: 7 },
+      phases: { powerplay: 6, middle: 5.5, death: 6 },
+      skills: { variations: 7.5, yorker: 6.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 7, consistency: 5.5 },
     fitness: { injury_risk: 5, stamina: 6 },
     tactical: {
       flexibility: 5,
@@ -3168,15 +3137,15 @@ const SET_4 = [
     age: 28,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 135 },
-        middle: { rating: 6, strike_rate: 145 },
-        death: { rating: 7, strike_rate: 175 },
+        powerplay: { rating: 3.5, strike_rate: 135 },
+        middle: { rating: 6.5, strike_rate: 145 },
+        death: { rating: 8, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 5,
-        spin_play: 7,
+        anchor: 6,
+        spin_play: 8,
         pace_play: 9,
       },
     },
@@ -3185,7 +3154,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [6, 7, 8], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3199,9 +3168,9 @@ const SET_4 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 160 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 5, strike_rate: 135 },
+        death: { rating: 6, strike_rate: 160 },
       },
       skills: {
         finishing: 8,
@@ -3212,7 +3181,7 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 5.5, middle: 5, death: 6 },
       skills: { variations: 6, yorker: 7, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -3230,24 +3199,24 @@ const SET_4 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 145 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 165 },
+        powerplay: { rating: 6, strike_rate: 145 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 8,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 7,
+        spin_play: 9,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 3 },
-      skills: { variations: 6, yorker: 2, bouncer: 1 },
+      phases: { powerplay: 4, middle: 5, death: 3.5 },
+      skills: { variations: 6.5, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 6, positions: [4, 5, 6], overs: 1, captaincy: 0 },
     basePrice: 1,
@@ -3274,11 +3243,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5.5, death: 7.5 },
-      skills: { variations: 9, yorker: 9, bouncer: 7 },
+      phases: { powerplay: 6.5, middle: 6.5, death: 8.5 },
+      skills: { variations: 9.5, yorker: 9.5, bouncer: 7.5 },
       positions: [0, 0, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6.5 },
     fitness: { injury_risk: 4, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -3297,16 +3266,16 @@ const SET_4 = [
     age: 29,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 145 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 155 },
+        powerplay: { rating: 7.5, strike_rate: 145 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
-        anchor: 7,
-        spin_play: 7,
-        pace_play: 8,
+        finishing: 8,
+        power_hitting: 9,
+        anchor: 8,
+        spin_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -3314,7 +3283,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3328,9 +3297,9 @@ const SET_4 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 150 },
+        powerplay: { rating: 7, strike_rate: 140 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -3345,7 +3314,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 6.5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 7 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 6,
@@ -3377,11 +3346,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5.5, death: 7 },
-      skills: { variations: 7, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 7.5, middle: 6.5, death: 8 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 7, clutch: 7, consistency: 6.5 },
+    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: { flexibility: 5, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 1,
@@ -3408,11 +3377,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 7.5, death: 5.5 },
-      skills: { variations: 8, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 6.5, middle: 8.5, death: 6.5 },
+      skills: { variations: 8.5, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 7 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -3444,11 +3413,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5, death: 6.5 },
-      skills: { variations: 8, yorker: 7, bouncer: 5 },
+      phases: { powerplay: 7, middle: 5.5, death: 7 },
+      skills: { variations: 8.5, yorker: 7.5, bouncer: 5.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -3467,9 +3436,9 @@ const SET_4 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 130 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 6.5, strike_rate: 175 },
+        powerplay: { rating: 3, strike_rate: 130 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 7.5, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -3484,7 +3453,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 4.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [6, 7, 8], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3498,15 +3467,15 @@ const SET_4 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 135 },
-        middle: { rating: 6, strike_rate: 150 },
-        death: { rating: 7, strike_rate: 180 },
+        powerplay: { rating: 3.5, strike_rate: 135 },
+        middle: { rating: 6.5, strike_rate: 150 },
+        death: { rating: 8, strike_rate: 180 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 4,
-        spin_play: 7,
+        anchor: 5,
+        spin_play: 8,
         pace_play: 9,
       },
     },
@@ -3515,7 +3484,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 7, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 7.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [6, 7, 8], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3542,11 +3511,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 7, death: 4.5 },
-      skills: { variations: 6, yorker: 6, bouncer: 6 },
+      phases: { powerplay: 4, middle: 7.5, death: 5 },
+      skills: { variations: 6.5, yorker: 6.5, bouncer: 6.5 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -3565,9 +3534,9 @@ const SET_4 = [
     age: 24,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 6.5, strike_rate: 135 },
-        death: { rating: 6, strike_rate: 150 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 7, strike_rate: 135 },
+        death: { rating: 6.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -3596,16 +3565,16 @@ const SET_4 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 7, strike_rate: 145 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 155 },
+        powerplay: { rating: 8, strike_rate: 145 },
+        middle: { rating: 6.5, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 8,
-        anchor: 5,
-        spin_play: 7,
-        pace_play: 8,
+        finishing: 8,
+        power_hitting: 9,
+        anchor: 6,
+        spin_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -3613,7 +3582,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3627,9 +3596,9 @@ const SET_4 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 135 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 6.5, strike_rate: 165 },
+        powerplay: { rating: 3.5, strike_rate: 135 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 7, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -3640,7 +3609,7 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 4.5 },
+      phases: { powerplay: 4, middle: 4.5, death: 5 },
       skills: { variations: 5, yorker: 3, bouncer: 4 },
       positions: [0, 1, 1],
     },
@@ -3658,9 +3627,9 @@ const SET_4 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 145 },
-        death: { rating: 6.5, strike_rate: 165 },
+        powerplay: { rating: 4, strike_rate: 140 },
+        middle: { rating: 6.5, strike_rate: 145 },
+        death: { rating: 7, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -3689,16 +3658,16 @@ const SET_4 = [
     age: 22,
     batting: {
       phases: {
-        powerplay: { rating: 9, strike_rate: 190 },
-        middle: { rating: 6.5, strike_rate: 160 },
-        death: { rating: 5, strike_rate: 175 },
+        powerplay: { rating: 9.5, strike_rate: 190 },
+        middle: { rating: 7.5, strike_rate: 160 },
+        death: { rating: 6.5, strike_rate: 175 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 9,
+        finishing: 8,
+        power_hitting: 10,
         anchor: 5,
-        spin_play: 6,
-        pace_play: 7,
+        spin_play: 7,
+        pace_play: 8,
       },
     },
     bowling: {
@@ -3706,7 +3675,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 9, clutch: 7, consistency: 7 },
+    role_impact: { match_winner: 9, clutch: 7.5, consistency: 7 },
     fitness: { injury_risk: 2.5, stamina: 7 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3720,9 +3689,9 @@ const SET_4 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 145 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 160 },
+        powerplay: { rating: 6, strike_rate: 145 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -3737,7 +3706,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [3, 4, 5], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3751,15 +3720,15 @@ const SET_4 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 180 },
-        middle: { rating: 5, strike_rate: 160 },
-        death: { rating: 3.5, strike_rate: 175 },
+        powerplay: { rating: 6, strike_rate: 180 },
+        middle: { rating: 5.5, strike_rate: 160 },
+        death: { rating: 4.5, strike_rate: 175 },
       },
       skills: {
-        finishing: 8,
+        finishing: 9,
         power_hitting: 10,
-        anchor: 3,
-        spin_play: 7,
+        anchor: 4,
+        spin_play: 8,
         pace_play: 10,
       },
     },
@@ -3768,7 +3737,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 4.5, consistency: 4 },
+    role_impact: { match_winner: 7, clutch: 5, consistency: 4.5 },
     fitness: { injury_risk: 3.5, stamina: 6.5 },
     tactical: { flexibility: 3, positions: [3, 4, 5], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3782,9 +3751,9 @@ const SET_4 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 150 },
+        powerplay: { rating: 7, strike_rate: 140 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 4, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -3813,9 +3782,9 @@ const SET_4 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 6, strike_rate: 145 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 155 },
+        powerplay: { rating: 6.5, strike_rate: 145 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -3826,11 +3795,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 5, death: 3.5 },
-      skills: { variations: 7, yorker: 3, bouncer: 2 },
+      phases: { powerplay: 4.5, middle: 5.5, death: 4 },
+      skills: { variations: 7.5, yorker: 3, bouncer: 2 },
       positions: [1, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 6, positions: [3, 4, 5], overs: 2, captaincy: 0 },
     basePrice: 1,
@@ -3844,9 +3813,9 @@ const SET_4 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 150 },
-        middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 155 },
+        powerplay: { rating: 7, strike_rate: 150 },
+        middle: { rating: 6, strike_rate: 145 },
+        death: { rating: 4.5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -3861,7 +3830,7 @@ const SET_4 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 6.5 },
     tactical: { flexibility: 4, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3888,11 +3857,11 @@ const SET_4 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 5.5, death: 6.5 },
-      skills: { variations: 6, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 5.5, middle: 6, death: 7 },
+      skills: { variations: 6.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 4.5, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -3914,16 +3883,16 @@ const SET_5 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 6, strike_rate: 145 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 5, strike_rate: 165 },
+        powerplay: { rating: 6.5, strike_rate: 145 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 7,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 7,
+        spin_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
@@ -3931,7 +3900,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 5, positions: [3, 4, 5], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -3958,11 +3927,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5.5, death: 6 },
-      skills: { variations: 6, yorker: 7, bouncer: 7 },
+      phases: { powerplay: 6.5, middle: 6, death: 6.5 },
+      skills: { variations: 6.5, yorker: 7.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 5, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -3994,11 +3963,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 7, middle: 5.5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 7 },
+      phases: { powerplay: 8, middle: 6.5, death: 7.5 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6.5 },
     fitness: { injury_risk: 4.5, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -4030,11 +3999,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 9 },
+      phases: { powerplay: 6, middle: 5.5, death: 7 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 9.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 6.5, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -4055,7 +4024,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 130 },
         middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 3.5, strike_rate: 140 },
+        death: { rating: 4, strike_rate: 140 },
       },
       skills: {
         finishing: 6,
@@ -4091,7 +4060,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 140 },
         middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 3, strike_rate: 145 },
+        death: { rating: 3.5, strike_rate: 145 },
       },
       skills: {
         finishing: 6,
@@ -4125,24 +4094,24 @@ const SET_5 = [
     age: 35,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 140 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 160 },
+        powerplay: { rating: 5, strike_rate: 140 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 160 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 8,
-        spin_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 9,
+        spin_play: 9,
         pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 4 },
-      skills: { variations: 6, yorker: 4, bouncer: 5 },
+      phases: { powerplay: 4, middle: 4.5, death: 4.5 },
+      skills: { variations: 6.5, yorker: 4, bouncer: 5.5 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 7 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 6, positions: [4, 5, 6], overs: 1, captaincy: 0 },
     basePrice: 1,
@@ -4156,24 +4125,24 @@ const SET_5 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 4, strike_rate: 150 },
-        middle: { rating: 6.5, strike_rate: 150 },
-        death: { rating: 6, strike_rate: 175 },
+        powerplay: { rating: 4.5, strike_rate: 150 },
+        middle: { rating: 7, strike_rate: 150 },
+        death: { rating: 7, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 6,
-        spin_play: 8,
+        anchor: 7,
+        spin_play: 9,
         pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 3.5 },
-      skills: { variations: 5, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 4, middle: 5, death: 4 },
+      skills: { variations: 5.5, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 5, stamina: 7 },
     tactical: { flexibility: 7, positions: [5, 6, 7], overs: 1, captaincy: 0 },
     basePrice: 1,
@@ -4187,24 +4156,24 @@ const SET_5 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 6.5, strike_rate: 165 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 7.5, strike_rate: 165 },
       },
       skills: {
-        finishing: 8,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 7,
-        pace_play: 8,
+        finishing: 9,
+        power_hitting: 9,
+        anchor: 7,
+        spin_play: 8,
+        pace_play: 9,
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 5, death: 6 },
-      skills: { variations: 6, yorker: 7, bouncer: 7 },
+      phases: { powerplay: 5, middle: 5.5, death: 6.5 },
+      skills: { variations: 6.5, yorker: 7.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: { flexibility: 6, positions: [6, 7, 8], overs: 3, captaincy: 0 },
     basePrice: 1,
@@ -4231,11 +4200,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5.5, death: 6 },
-      skills: { variations: 7, yorker: 7, bouncer: 7 },
+      phases: { powerplay: 7.5, middle: 6.5, death: 7 },
+      skills: { variations: 7.5, yorker: 7.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 5,
@@ -4254,9 +4223,9 @@ const SET_5 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 5, strike_rate: 135 },
+        death: { rating: 6.5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -4267,11 +4236,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 7, bouncer: 8 },
+      phases: { powerplay: 6, middle: 5.5, death: 7 },
+      skills: { variations: 7.5, yorker: 7.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 5.5, stamina: 6.5 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 1,
@@ -4298,7 +4267,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6 },
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
       skills: { variations: 8, yorker: 8, bouncer: 4 },
       positions: [1, 1, 1],
     },
@@ -4321,9 +4290,9 @@ const SET_5 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 120 },
-        middle: { rating: 4.5, strike_rate: 125 },
-        death: { rating: 6, strike_rate: 145 },
+        powerplay: { rating: 3, strike_rate: 120 },
+        middle: { rating: 5, strike_rate: 125 },
+        death: { rating: 6.5, strike_rate: 145 },
       },
       skills: {
         finishing: 6,
@@ -4334,7 +4303,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 4.5, death: 6.5 },
+      phases: { powerplay: 5, middle: 5, death: 7 },
       skills: { variations: 6, yorker: 7, bouncer: 8 },
       positions: [0, 0, 1],
     },
@@ -4365,7 +4334,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 5, death: 6.5 },
+      phases: { powerplay: 5.5, middle: 5.5, death: 7 },
       skills: { variations: 8, yorker: 8, bouncer: 5 },
       positions: [1, 1, 1],
     },
@@ -4388,15 +4357,15 @@ const SET_5 = [
     age: 32,
     batting: {
       phases: {
-        powerplay: { rating: 2, strike_rate: 130 },
-        middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 7.5, strike_rate: 175 },
+        powerplay: { rating: 3, strike_rate: 130 },
+        middle: { rating: 6.5, strike_rate: 145 },
+        death: { rating: 9, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
         power_hitting: 9,
-        anchor: 5,
-        spin_play: 8,
+        anchor: 6,
+        spin_play: 9,
         pace_play: 9,
       },
     },
@@ -4405,7 +4374,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 7, clutch: 7.5, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 8, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 3, positions: [6, 7, 8], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -4421,7 +4390,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 135 },
         middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 3, strike_rate: 140 },
+        death: { rating: 3.5, strike_rate: 140 },
       },
       skills: {
         finishing: 6,
@@ -4457,7 +4426,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 4.5, strike_rate: 130 },
         middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 4, strike_rate: 140 },
+        death: { rating: 4.5, strike_rate: 140 },
       },
       skills: {
         finishing: 6,
@@ -4491,9 +4460,9 @@ const SET_5 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 150 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 5.5, strike_rate: 135 },
+        death: { rating: 6, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -4504,7 +4473,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 5.5, death: 4.5 },
+      phases: { powerplay: 4.5, middle: 6, death: 5 },
       skills: { variations: 7, yorker: 3, bouncer: 2 },
       positions: [1, 1, 1],
     },
@@ -4535,11 +4504,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 7, bouncer: 7 },
+      phases: { powerplay: 6, middle: 5.5, death: 7 },
+      skills: { variations: 7.5, yorker: 7.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 5, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -4558,9 +4527,9 @@ const SET_5 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 5, strike_rate: 145 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4.5, strike_rate: 160 },
+        powerplay: { rating: 5.5, strike_rate: 145 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -4589,9 +4558,9 @@ const SET_5 = [
     age: 21,
     batting: {
       phases: {
-        powerplay: { rating: 6, strike_rate: 145 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 155 },
+        powerplay: { rating: 6.5, strike_rate: 145 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -4606,7 +4575,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [3, 4, 5], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -4620,9 +4589,9 @@ const SET_5 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 135 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 4, strike_rate: 135 },
+        middle: { rating: 6.5, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -4651,16 +4620,16 @@ const SET_5 = [
     age: 20,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 140 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 3, strike_rate: 160 },
+        powerplay: { rating: 7, strike_rate: 140 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 4, strike_rate: 160 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 7,
-        anchor: 6,
-        spin_play: 6,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 8,
+        anchor: 7,
+        spin_play: 7,
+        pace_play: 8,
       },
     },
     bowling: {
@@ -4668,7 +4637,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 5, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 5.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -4682,9 +4651,9 @@ const SET_5 = [
     age: 25,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 135 },
-        middle: { rating: 6, strike_rate: 145 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 3.5, strike_rate: 135 },
+        middle: { rating: 6.5, strike_rate: 145 },
+        death: { rating: 7, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -4699,7 +4668,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 4, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -4726,11 +4695,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5.5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 6.5, middle: 6.5, death: 7.5 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -4749,9 +4718,9 @@ const SET_5 = [
     age: 22,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 135 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 160 },
+        powerplay: { rating: 3, strike_rate: 135 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -4762,11 +4731,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 6, death: 4 },
-      skills: { variations: 6, yorker: 2, bouncer: 2 },
+      phases: { powerplay: 4, middle: 6.5, death: 4.5 },
+      skills: { variations: 6.5, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: { flexibility: 5, positions: [5, 6, 7], overs: 3, captaincy: 0 },
     basePrice: 1,
@@ -4782,7 +4751,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 4.5, strike_rate: 135 },
         middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 5, strike_rate: 155 },
+        death: { rating: 5.5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -4855,11 +4824,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 9, bouncer: 10 },
+      phases: { powerplay: 6, middle: 6, death: 7.5 },
+      skills: { variations: 7.5, yorker: 9.5, bouncer: 10 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 6, stamina: 6.5 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 1,
@@ -4886,7 +4855,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 6.5, middle: 5, death: 6 },
       skills: { variations: 8, yorker: 8, bouncer: 6 },
       positions: [1, 1, 1],
     },
@@ -4911,7 +4880,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 3.5, strike_rate: 135 },
         middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 5.5, strike_rate: 175 },
+        death: { rating: 6, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -4940,9 +4909,9 @@ const SET_5 = [
     age: 22,
     batting: {
       phases: {
-        powerplay: { rating: 3.5, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 6.5, strike_rate: 160 },
+        powerplay: { rating: 4, strike_rate: 140 },
+        middle: { rating: 6.5, strike_rate: 140 },
+        death: { rating: 7.5, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -4957,7 +4926,7 @@ const SET_5 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 4.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [5, 6, 7], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -4984,7 +4953,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 5, death: 5.5 },
+      phases: { powerplay: 5.5, middle: 5.5, death: 6 },
       skills: { variations: 6, yorker: 7, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -5007,9 +4976,9 @@ const SET_5 = [
     age: 22,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 135 },
-        middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 135 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 6, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -5020,7 +4989,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 5, death: 4 },
+      phases: { powerplay: 4, middle: 5.5, death: 4.5 },
       skills: { variations: 5, yorker: 3, bouncer: 3 },
       positions: [0, 1, 1],
     },
@@ -5038,9 +5007,9 @@ const SET_5 = [
     age: 22,
     batting: {
       phases: {
-        powerplay: { rating: 4, strike_rate: 140 },
-        middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 4.5, strike_rate: 140 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 6, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -5071,7 +5040,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 145 },
         middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 150 },
+        death: { rating: 4, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -5100,9 +5069,9 @@ const SET_5 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 135 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 165 },
+        powerplay: { rating: 3.5, strike_rate: 135 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -5113,7 +5082,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 6, death: 4 },
+      phases: { powerplay: 4.5, middle: 6.5, death: 4.5 },
       skills: { variations: 6, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
@@ -5131,9 +5100,9 @@ const SET_5 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 150 },
-        middle: { rating: 5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 165 },
+        powerplay: { rating: 6, strike_rate: 150 },
+        middle: { rating: 5.5, strike_rate: 145 },
+        death: { rating: 4, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -5144,7 +5113,7 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 3 },
+      phases: { powerplay: 4, middle: 5, death: 3.5 },
       skills: { variations: 6, yorker: 2, bouncer: 2 },
       positions: [0, 1, 0],
     },
@@ -5164,7 +5133,7 @@ const SET_5 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 145 },
         middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 155 },
+        death: { rating: 4, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -5229,9 +5198,9 @@ const SET_5 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 1.5, strike_rate: 115 },
-        middle: { rating: 2.5, strike_rate: 125 },
-        death: { rating: 4.5, strike_rate: 150 },
+        powerplay: { rating: 2, strike_rate: 115 },
+        middle: { rating: 3, strike_rate: 125 },
+        death: { rating: 5.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -5242,11 +5211,11 @@ const SET_5 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6 },
-      skills: { variations: 6, yorker: 8, bouncer: 9 },
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
+      skills: { variations: 6.5, yorker: 8.5, bouncer: 9.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 7.5, stamina: 5.5 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 1,
@@ -5312,11 +5281,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 6.5, death: 4 },
-      skills: { variations: 8, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 4, middle: 7, death: 4.5 },
+      skills: { variations: 8.5, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 3,
@@ -5348,7 +5317,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5, death: 6.5 },
+      phases: { powerplay: 6.5, middle: 5.5, death: 7 },
       skills: { variations: 7, yorker: 8, bouncer: 9 },
       positions: [1, 1, 1],
     },
@@ -5371,9 +5340,9 @@ const SET_6 = [
     age: 26,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 140 },
-        middle: { rating: 6, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 150 },
+        powerplay: { rating: 3.5, strike_rate: 140 },
+        middle: { rating: 6.5, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -5384,11 +5353,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 3 },
-      skills: { variations: 8, yorker: 2, bouncer: 1 },
+      phases: { powerplay: 4, middle: 5, death: 3.5 },
+      skills: { variations: 8.5, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 6, positions: [5, 6, 7], overs: 1, captaincy: 0 },
     basePrice: 1,
@@ -5402,9 +5371,9 @@ const SET_6 = [
     age: 24,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 145 },
-        middle: { rating: 6.5, strike_rate: 140 },
-        death: { rating: 6, strike_rate: 165 },
+        powerplay: { rating: 5, strike_rate: 145 },
+        middle: { rating: 7, strike_rate: 140 },
+        death: { rating: 7, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -5415,11 +5384,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 4 },
-      skills: { variations: 5, yorker: 4, bouncer: 5 },
+      phases: { powerplay: 4, middle: 4.5, death: 4.5 },
+      skills: { variations: 5.5, yorker: 4, bouncer: 5.5 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5, consistency: 4.5 },
+    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 5, positions: [5, 6, 7], overs: 1, captaincy: 0 },
     basePrice: 1,
@@ -5446,11 +5415,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 4.5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 9 },
+      phases: { powerplay: 6.5, middle: 5, death: 7 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 9.5 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 4, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -5482,7 +5451,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 4.5, death: 6.5 },
+      phases: { powerplay: 6, middle: 5, death: 7 },
       skills: { variations: 8, yorker: 9, bouncer: 6 },
       positions: [1, 0, 1],
     },
@@ -5518,11 +5487,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5, death: 5.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 7 },
+      phases: { powerplay: 6.5, middle: 5.5, death: 6 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -5657,7 +5626,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 5, death: 6 },
+      phases: { powerplay: 4.5, middle: 5.5, death: 6.5 },
       skills: { variations: 7, yorker: 8, bouncer: 7 },
       positions: [0, 1, 1],
     },
@@ -5693,7 +5662,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 5.5, middle: 5, death: 6 },
       skills: { variations: 5, yorker: 7, bouncer: 10 },
       positions: [1, 1, 1],
     },
@@ -5716,9 +5685,9 @@ const SET_6 = [
     age: 30,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 130 },
-        middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 6.5, strike_rate: 175 },
+        powerplay: { rating: 3, strike_rate: 130 },
+        middle: { rating: 6, strike_rate: 145 },
+        death: { rating: 7, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -5760,7 +5729,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 5.5 },
+      phases: { powerplay: 6, middle: 5.5, death: 6 },
       skills: { variations: 6, yorker: 7, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -5780,7 +5749,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 125 },
         middle: { rating: 5, strike_rate: 130 },
-        death: { rating: 5, strike_rate: 145 },
+        death: { rating: 5.5, strike_rate: 145 },
       },
       skills: {
         finishing: 7,
@@ -5853,7 +5822,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 4.5, middle: 5, death: 6 },
       skills: { variations: 7, yorker: 9, bouncer: 6 },
       positions: [1, 1, 1],
     },
@@ -5876,9 +5845,9 @@ const SET_6 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 125 },
-        middle: { rating: 5.5, strike_rate: 130 },
-        death: { rating: 5, strike_rate: 145 },
+        powerplay: { rating: 3.5, strike_rate: 125 },
+        middle: { rating: 6, strike_rate: 130 },
+        death: { rating: 5.5, strike_rate: 145 },
       },
       skills: {
         finishing: 7,
@@ -5889,7 +5858,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 6, death: 3.5 },
+      phases: { powerplay: 4, middle: 6.5, death: 4 },
       skills: { variations: 7, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
@@ -5920,11 +5889,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 5, death: 6.5 },
-      skills: { variations: 8, yorker: 8, bouncer: 7 },
+      phases: { powerplay: 5, middle: 5.5, death: 7 },
+      skills: { variations: 8.5, yorker: 8.5, bouncer: 7.5 },
       positions: [0, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 3,
@@ -5945,7 +5914,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 3.5, strike_rate: 135 },
         middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 4.5, strike_rate: 155 },
+        death: { rating: 5, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -5974,9 +5943,9 @@ const SET_6 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 125 },
-        middle: { rating: 5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 150 },
+        powerplay: { rating: 3.5, strike_rate: 125 },
+        middle: { rating: 5.5, strike_rate: 130 },
+        death: { rating: 6, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -5987,7 +5956,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 5, death: 5.5 },
+      phases: { powerplay: 5.5, middle: 5.5, death: 6 },
       skills: { variations: 6, yorker: 7, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -6010,9 +5979,9 @@ const SET_6 = [
     age: 24,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 160 },
-        middle: { rating: 5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 165 },
+        powerplay: { rating: 7, strike_rate: 160 },
+        middle: { rating: 5.5, strike_rate: 145 },
+        death: { rating: 4.5, strike_rate: 165 },
       },
       skills: {
         finishing: 7,
@@ -6027,7 +5996,7 @@ const SET_6 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -6090,11 +6059,11 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 4.5, death: 6.5 },
-      skills: { variations: 8, yorker: 8, bouncer: 6 },
+      phases: { powerplay: 6.5, middle: 5, death: 7 },
+      skills: { variations: 8.5, yorker: 8.5, bouncer: 6.5 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 4.5, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -6126,7 +6095,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 6.5, death: 4.5 },
+      phases: { powerplay: 5.5, middle: 7, death: 5 },
       skills: { variations: 8, yorker: 3, bouncer: 1 },
       positions: [1, 1, 0],
     },
@@ -6162,7 +6131,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 6.5, death: 4 },
+      phases: { powerplay: 5, middle: 7, death: 4.5 },
       skills: { variations: 10, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
@@ -6187,7 +6156,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 3, strike_rate: 140 },
         middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 5.5, strike_rate: 165 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -6249,7 +6218,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 125 },
         middle: { rating: 3.5, strike_rate: 135 },
-        death: { rating: 5, strike_rate: 165 },
+        death: { rating: 5.5, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -6278,9 +6247,9 @@ const SET_6 = [
     age: 34,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 135 },
-        middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 6.5, strike_rate: 175 },
+        powerplay: { rating: 3, strike_rate: 135 },
+        middle: { rating: 5.5, strike_rate: 140 },
+        death: { rating: 7, strike_rate: 175 },
       },
       skills: {
         finishing: 9,
@@ -6291,7 +6260,7 @@ const SET_6 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 4, death: 4.5 },
+      phases: { powerplay: 4, middle: 4.5, death: 5 },
       skills: { variations: 5, yorker: 6, bouncer: 6 },
       positions: [0, 1, 1],
     },
@@ -6316,7 +6285,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 130 },
         middle: { rating: 4, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 165 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -6347,7 +6316,7 @@ const SET_6 = [
       phases: {
         powerplay: { rating: 5, strike_rate: 165 },
         middle: { rating: 5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 165 },
+        death: { rating: 4, strike_rate: 165 },
       },
       skills: {
         finishing: 7,
@@ -6370,6 +6339,42 @@ const SET_6 = [
 ];
 const SET_7 = [
   {
+    name: "Moeen Ali",
+    nationality: "England",
+    role: "All-Rounder",
+    batting_style: "left-handed",
+    bowling_style: "Right-arm off-spin",
+    age: 39,
+    batting: {
+      phases: {
+        powerplay: { rating: 4.5, strike_rate: 140 },
+        middle: { rating: 5.5, strike_rate: 145 },
+        death: { rating: 5, strike_rate: 155 },
+      },
+      skills: {
+        finishing: 6,
+        power_hitting: 7,
+        anchor: 6,
+        spin_play: 9,
+        pace_play: 7,
+      },
+    },
+    bowling: {
+      phases: { powerplay: 3.5, middle: 5, death: 3 },
+      skills: { variations: 7, yorker: 2, bouncer: 1 },
+      positions: [0, 1, 0],
+    },
+    role_impact: { match_winner: 5, clutch: 5, consistency: 4.5 },
+    fitness: { injury_risk: 3.5, stamina: 6 },
+    tactical: {
+      flexibility: 6,
+      positions: [4, 5, 6],
+      overs: 2,
+      captaincy: 0.25,
+    },
+    basePrice: 1,
+  },
+  {
     name: "Adam Zampa",
     nationality: "Australian",
     role: "Bowler",
@@ -6391,11 +6396,11 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 7, death: 4.5 },
-      skills: { variations: 9, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 4, middle: 7.5, death: 5 },
+      skills: { variations: 9.5, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 6.5 },
     tactical: {
       flexibility: 3,
@@ -6427,7 +6432,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 7, middle: 5, death: 6 },
       skills: { variations: 6, yorker: 6, bouncer: 6 },
       positions: [1, 0, 1],
     },
@@ -6463,7 +6468,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 4.5, death: 6 },
+      phases: { powerplay: 5, middle: 5, death: 6.5 },
       skills: { variations: 7, yorker: 8, bouncer: 7 },
       positions: [1, 1, 1],
     },
@@ -6488,7 +6493,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 4, strike_rate: 140 },
         middle: { rating: 5, strike_rate: 140 },
-        death: { rating: 4.5, strike_rate: 160 },
+        death: { rating: 5, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -6519,7 +6524,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 3, strike_rate: 125 },
         middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 160 },
+        death: { rating: 6, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -6561,11 +6566,11 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 8, bouncer: 8 },
+      phases: { powerplay: 6.5, middle: 5.5, death: 7 },
+      skills: { variations: 7.5, yorker: 8.5, bouncer: 8.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 5.5, stamina: 6.5 },
     tactical: {
       flexibility: 4,
@@ -6700,11 +6705,11 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 5, death: 6.5 },
-      skills: { variations: 6, yorker: 7, bouncer: 9 },
+      phases: { powerplay: 6.5, middle: 5.5, death: 7 },
+      skills: { variations: 6.5, yorker: 7.5, bouncer: 9.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 5.5 },
     fitness: { injury_risk: 5.5, stamina: 6.5 },
     tactical: { flexibility: 4, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 1,
@@ -6731,7 +6736,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 4.5, death: 6 },
+      phases: { powerplay: 5.5, middle: 5, death: 6.5 },
       skills: { variations: 6, yorker: 7, bouncer: 9 },
       positions: [1, 1, 1],
     },
@@ -6767,7 +6772,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6 },
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
       skills: { variations: 7, yorker: 8, bouncer: 8 },
       positions: [1, 1, 1],
     },
@@ -6792,7 +6797,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 125 },
         middle: { rating: 4, strike_rate: 130 },
-        death: { rating: 5, strike_rate: 150 },
+        death: { rating: 5.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -6823,7 +6828,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 3, strike_rate: 130 },
         middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 155 },
+        death: { rating: 6, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -6932,7 +6937,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 5.5 },
+      phases: { powerplay: 6, middle: 5.5, death: 6 },
       skills: { variations: 6, yorker: 6, bouncer: 9 },
       positions: [1, 1, 1],
     },
@@ -7029,7 +7034,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 2.5, strike_rate: 125 },
         middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 4.5, strike_rate: 150 },
+        death: { rating: 5, strike_rate: 150 },
       },
       skills: {
         finishing: 6,
@@ -7071,7 +7076,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6 },
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
       skills: { variations: 6, yorker: 7, bouncer: 8 },
       positions: [1, 1, 1],
     },
@@ -7096,7 +7101,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 2.5, strike_rate: 125 },
         middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 5, strike_rate: 150 },
+        death: { rating: 5.5, strike_rate: 150 },
       },
       skills: {
         finishing: 7,
@@ -7138,7 +7143,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5, middle: 4.5, death: 6 },
+      phases: { powerplay: 5.5, middle: 5, death: 6.5 },
       skills: { variations: 9, yorker: 8, bouncer: 5 },
       positions: [1, 1, 1],
     },
@@ -7163,7 +7168,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 3, strike_rate: 125 },
         middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 155 },
+        death: { rating: 6, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -7210,7 +7215,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 6.5, middle: 5, death: 6 },
       skills: { variations: 7, yorker: 6, bouncer: 5 },
       positions: [1, 1, 1],
     },
@@ -7233,9 +7238,9 @@ const SET_7 = [
     age: 31,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 125 },
-        middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 125 },
+        middle: { rating: 5, strike_rate: 130 },
+        death: { rating: 6, strike_rate: 155 },
       },
       skills: {
         finishing: 7,
@@ -7246,7 +7251,7 @@ const SET_7 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4.5, middle: 4.5, death: 6.5 },
+      phases: { powerplay: 5, middle: 5, death: 7 },
       skills: { variations: 8, yorker: 8, bouncer: 5 },
       positions: [0, 0, 1],
     },
@@ -7302,7 +7307,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 130 },
         middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 3.5, strike_rate: 145 },
+        death: { rating: 4, strike_rate: 145 },
       },
       skills: {
         finishing: 6,
@@ -7410,7 +7415,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 140 },
         middle: { rating: 4.5, strike_rate: 140 },
-        death: { rating: 4, strike_rate: 155 },
+        death: { rating: 4.5, strike_rate: 155 },
       },
       skills: {
         finishing: 6,
@@ -7441,7 +7446,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 125 },
         middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 165 },
+        death: { rating: 6, strike_rate: 165 },
       },
       skills: {
         finishing: 8,
@@ -7472,7 +7477,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 5.5, strike_rate: 145 },
         middle: { rating: 4.5, strike_rate: 140 },
-        death: { rating: 3, strike_rate: 150 },
+        death: { rating: 3.5, strike_rate: 150 },
       },
       skills: {
         finishing: 6,
@@ -7503,7 +7508,7 @@ const SET_7 = [
       phases: {
         powerplay: { rating: 4.5, strike_rate: 130 },
         middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 3.5, strike_rate: 160 },
+        death: { rating: 4, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -7609,7 +7614,7 @@ const SET_8 = [
       phases: {
         powerplay: { rating: 4.5, strike_rate: 125 },
         middle: { rating: 6, strike_rate: 130 },
-        death: { rating: 4, strike_rate: 150 },
+        death: { rating: 4.5, strike_rate: 150 },
       },
       skills: {
         finishing: 6,
@@ -7643,24 +7648,24 @@ const SET_8 = [
     age: 26,
     batting: {
       phases: {
-        powerplay: { rating: 2.5, strike_rate: 130 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 6.5, strike_rate: 155 },
+        powerplay: { rating: 3, strike_rate: 130 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 7.5, strike_rate: 155 },
       },
       skills: {
-        finishing: 7,
-        power_hitting: 7,
-        anchor: 4,
-        spin_play: 5,
-        pace_play: 7,
+        finishing: 8,
+        power_hitting: 8,
+        anchor: 5,
+        spin_play: 6,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5.5, death: 6.5 },
-      skills: { variations: 7, yorker: 7, bouncer: 9 },
+      phases: { powerplay: 8, middle: 6.5, death: 7 },
+      skills: { variations: 7.5, yorker: 7.5, bouncer: 9 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 5.5 },
+    role_impact: { match_winner: 7.5, clutch: 7, consistency: 6 },
     fitness: { injury_risk: 4.5, stamina: 7 },
     tactical: { flexibility: 6, positions: [6, 7, 8], overs: 4, captaincy: 0 },
     basePrice: 2,
@@ -7674,9 +7679,9 @@ const SET_8 = [
     age: 28,
     batting: {
       phases: {
-        powerplay: { rating: 6.5, strike_rate: 135 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 3.5, strike_rate: 145 },
+        powerplay: { rating: 7, strike_rate: 135 },
+        middle: { rating: 5.5, strike_rate: 135 },
+        death: { rating: 4.5, strike_rate: 145 },
       },
       skills: {
         finishing: 6,
@@ -7691,7 +7696,7 @@ const SET_8 = [
       skills: { variations: 0, yorker: 0, bouncer: 0 },
       positions: [0, 0, 0],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 6 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 3, positions: [1, 2, 3], overs: 0, captaincy: 0 },
     basePrice: 1,
@@ -7705,9 +7710,9 @@ const SET_8 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 140 },
-        middle: { rating: 5.5, strike_rate: 135 },
-        death: { rating: 4, strike_rate: 150 },
+        powerplay: { rating: 6, strike_rate: 140 },
+        middle: { rating: 6, strike_rate: 135 },
+        death: { rating: 4.5, strike_rate: 150 },
       },
       skills: {
         finishing: 6,
@@ -7749,7 +7754,7 @@ const SET_8 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 4.5, death: 5.5 },
+      phases: { powerplay: 6, middle: 5, death: 6 },
       skills: { variations: 7, yorker: 8, bouncer: 8 },
       positions: [1, 1, 1],
     },
@@ -7785,7 +7790,7 @@ const SET_8 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 4.5, death: 6 },
+      phases: { powerplay: 6, middle: 5, death: 6.5 },
       skills: { variations: 7, yorker: 8, bouncer: 8 },
       positions: [1, 1, 1],
     },
@@ -7808,24 +7813,24 @@ const SET_8 = [
     age: 23,
     batting: {
       phases: {
-        powerplay: { rating: 4.5, strike_rate: 135 },
-        middle: { rating: 6.5, strike_rate: 135 },
-        death: { rating: 5.5, strike_rate: 150 },
+        powerplay: { rating: 5, strike_rate: 135 },
+        middle: { rating: 7, strike_rate: 135 },
+        death: { rating: 6.5, strike_rate: 150 },
       },
       skills: {
-        finishing: 6,
-        power_hitting: 6,
-        anchor: 7,
-        spin_play: 8,
-        pace_play: 7,
+        finishing: 7,
+        power_hitting: 7,
+        anchor: 8,
+        spin_play: 9,
+        pace_play: 8,
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 5, death: 3.5 },
-      skills: { variations: 7, yorker: 2, bouncer: 1 },
+      phases: { powerplay: 4, middle: 5.5, death: 4 },
+      skills: { variations: 7.5, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
+    role_impact: { match_winner: 7, clutch: 6.5, consistency: 6.5 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: { flexibility: 6, positions: [4, 5, 6], overs: 2, captaincy: 0 },
     basePrice: 1,
@@ -7839,9 +7844,9 @@ const SET_8 = [
     age: 28,
     batting: {
       phases: {
-        powerplay: { rating: 3, strike_rate: 130 },
-        middle: { rating: 5.5, strike_rate: 140 },
-        death: { rating: 6, strike_rate: 175 },
+        powerplay: { rating: 3.5, strike_rate: 130 },
+        middle: { rating: 6, strike_rate: 140 },
+        death: { rating: 6.5, strike_rate: 175 },
       },
       skills: {
         finishing: 8,
@@ -7870,9 +7875,9 @@ const SET_8 = [
     age: 20,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 150 },
-        middle: { rating: 5, strike_rate: 145 },
-        death: { rating: 3.5, strike_rate: 160 },
+        powerplay: { rating: 6, strike_rate: 150 },
+        middle: { rating: 5.5, strike_rate: 145 },
+        death: { rating: 4, strike_rate: 160 },
       },
       skills: {
         finishing: 7,
@@ -8329,9 +8334,9 @@ const SET_8 = [
     age: 27,
     batting: {
       phases: {
-        powerplay: { rating: 5.5, strike_rate: 150 },
-        middle: { rating: 4.5, strike_rate: 130 },
-        death: { rating: 3, strike_rate: 140 },
+        powerplay: { rating: 6, strike_rate: 150 },
+        middle: { rating: 5, strike_rate: 130 },
+        death: { rating: 3.5, strike_rate: 140 },
       },
       skills: {
         finishing: 5,
@@ -8641,7 +8646,7 @@ const SET_8 = [
       },
     },
     bowling: {
-      phases: { powerplay: 5.5, middle: 5, death: 6 },
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
       skills: { variations: 8, yorker: 8, bouncer: 6 },
       positions: [1, 1, 1],
     },
@@ -8974,11 +8979,11 @@ const SET_9 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6, middle: 4.5, death: 6.5 },
-      skills: { variations: 8, yorker: 7, bouncer: 5 },
+      phases: { powerplay: 6.5, middle: 5, death: 7 },
+      skills: { variations: 8.5, yorker: 7.5, bouncer: 5.5 },
       positions: [1, 0, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 5, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -9010,11 +9015,11 @@ const SET_9 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5, death: 6.5 },
-      skills: { variations: 7, yorker: 7, bouncer: 7 },
+      phases: { powerplay: 7.5, middle: 6, death: 7.5 },
+      skills: { variations: 7.5, yorker: 7.5, bouncer: 7.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 7, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 4, stamina: 7 },
     tactical: {
       flexibility: 3,
@@ -9035,7 +9040,7 @@ const SET_9 = [
       phases: {
         powerplay: { rating: 3.5, strike_rate: 130 },
         middle: { rating: 5, strike_rate: 130 },
-        death: { rating: 5.5, strike_rate: 150 },
+        death: { rating: 6, strike_rate: 150 },
       },
       skills: {
         finishing: 6,
@@ -9463,7 +9468,7 @@ const SET_9 = [
       phases: {
         powerplay: { rating: 2, strike_rate: 120 },
         middle: { rating: 4, strike_rate: 125 },
-        death: { rating: 5, strike_rate: 145 },
+        death: { rating: 5.5, strike_rate: 145 },
       },
       skills: {
         finishing: 6,
@@ -9902,7 +9907,7 @@ const SET_9 = [
       },
     },
     bowling: {
-      phases: { powerplay: 3.5, middle: 6, death: 3.5 },
+      phases: { powerplay: 4, middle: 6.5, death: 4 },
       skills: { variations: 7, yorker: 2, bouncer: 1 },
       positions: [0, 1, 0],
     },
@@ -10041,11 +10046,11 @@ const SET_9 = [
       },
     },
     bowling: {
-      phases: { powerplay: 4, middle: 6.5, death: 4 },
-      skills: { variations: 8, yorker: 3, bouncer: 1 },
+      phases: { powerplay: 4.5, middle: 7, death: 4.5 },
+      skills: { variations: 8.5, yorker: 3, bouncer: 1 },
       positions: [0, 1, 0],
     },
-    role_impact: { match_winner: 6, clutch: 6, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6.5, consistency: 6 },
     fitness: { injury_risk: 3, stamina: 7 },
     tactical: {
       flexibility: 4,
@@ -10472,11 +10477,11 @@ const SET_10 = [
       },
     },
     bowling: {
-      phases: { powerplay: 6.5, middle: 5, death: 5.5 },
-      skills: { variations: 6, yorker: 6, bouncer: 6 },
+      phases: { powerplay: 7, middle: 5.5, death: 6 },
+      skills: { variations: 6.5, yorker: 6.5, bouncer: 6.5 },
       positions: [1, 1, 1],
     },
-    role_impact: { match_winner: 6, clutch: 5.5, consistency: 5.5 },
+    role_impact: { match_winner: 6.5, clutch: 6, consistency: 6 },
     fitness: { injury_risk: 3.5, stamina: 7 },
     tactical: {
       flexibility: 3,
@@ -11673,7 +11678,11 @@ const REMAINING_POOL = [
 ];
 
 const inSet = (players, name, order) =>
-  players.map((player) => ({ ...player, auctionSetName: name, auctionSetOrder: order }));
+  players.map((player) => ({
+    ...player,
+    auctionSetName: name,
+    auctionSetOrder: order,
+  }));
 
 const PLAYERS = assignSets([
   ...inSet(MARQUEE_SET_1, "Marquee Set 1", 1),
