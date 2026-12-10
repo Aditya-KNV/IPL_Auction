@@ -4,7 +4,7 @@ import { PANEL_TEAMS } from './panelTeams';
 import { textOn, calm } from '../../utils/teamColors';
 
 // Browsers keep these files for a week, so bump PHOTO_VERSION whenever a photo is replaced.
-const PHOTO_VERSION = 4;
+const PHOTO_VERSION = 5;
 const photoUrl = (code) => `${process.env.PUBLIC_URL || ''}/players/${code.toLowerCase()}.jpg?v=${PHOTO_VERSION}`;
 
 // The players, one over another so each is loaded before its turn.

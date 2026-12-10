@@ -29,7 +29,7 @@ import api from "../services/api";
 import { useRatingsHidden } from "../hooks/useRatingsHidden";
 import { downloadSquadsPdf } from "../utils/squadsPdf";
 import { participatingTeams } from "../utils/participatingTeams";
-import { STATUS_COLOR, ROLES, ROLE_STYLE, getDisplayStatus } from "../utils/playerDisplay";
+import { STATUS_COLOR, ROLES, ROLE_STYLE, getDisplayStatus, isOverseasPlayer } from "../utils/playerDisplay";
 
 const STATUS_OPTIONS = [
   ["available", "Available"], ["sold", "Sold"], ["unsold", "Unsold"], ["in-auction", "In auction"],
@@ -50,12 +50,16 @@ const matchesSearch = (player, words) => {
 // As many rows as fill the screen below the headings and above the page buttons.
 const rowsThatFit = () => Math.max(10, Math.floor((window.innerHeight - 305) / 49));
 
+// Bowlers are split into fast and spin here.
+const FILTER_ROLES = ROLES.flatMap((r) => (r === "Bowler" ? ["Fast Bowler", "Spin Bowler"] : [r]));
+
 function PlayersTab({ active }) {
   const { socket } = useSocket();
   const { room } = useRoom();
   const [players, setPlayers] = useState([]);
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
+  const [origin, setOrigin] = useState(""); // "" | "indian" | "foreign"
   const [auctionSetName, setAuctionSetName] = useState("");
   const [setOptions, setSetOptions] = useState([]);
   const [ratingMins, setRatingMins] = useState({});
@@ -145,18 +149,21 @@ function PlayersTab({ active }) {
     : "No players found";
 
   const ratingsHidden = useRatingsHidden();
-  const ratingFilters = ratingsHidden ? [] : activeRatingFilters(role, ratingMins);
+  const ratingRole = role === "Fast Bowler" || role === "Spin Bowler" ? "Bowler" : role; // both use the bowler's ratings
+  const ratingFilters = ratingsHidden ? [] : activeRatingFilters(ratingRole, ratingMins);
 
   // Everything except the status choice, so each status can show its count.
   const matching = useMemo(() => {
-    const minimums = ratingsHidden ? [] : activeRatingFilters(role, ratingMins);
+    const minimums = ratingsHidden ? [] : activeRatingFilters(ratingRole, ratingMins);
     const words = searchWords(search);
     return players.filter((p) =>
-      (!role || p.role === role)
+      (!role || (role === "Fast Bowler" ? p.role === "Bowler" && p.bowlerType === "pace"
+        : role === "Spin Bowler" ? p.role === "Bowler" && p.bowlerType === "spin" : p.role === role))
       && (!auctionSetName || p.auctionSetName === auctionSetName)
+      && (!origin || (origin === "foreign") === isOverseasPlayer(p))
       && matchesSearch(p, words)
       && meetsRatingFilters(p, minimums));
-  }, [players, role, auctionSetName, ratingMins, search, ratingsHidden]);
+  }, [players, role, origin, auctionSetName, ratingMins, search, ratingsHidden]);
 
   const filtered = useMemo(
     () => (status ? matching.filter((p) => p.status === status) : matching),
@@ -174,7 +181,7 @@ function PlayersTab({ active }) {
     window.addEventListener("resize", resized);
     return () => window.removeEventListener("resize", resized);
   }, []);
-  useEffect(() => { setPage(0); }, [role, status, auctionSetName, search, ratingMins]);
+  useEffect(() => { setPage(0); }, [role, status, origin, auctionSetName, search, ratingMins]);
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(page, pages - 1);
   const shown = filtered.slice(current * pageSize, (current + 1) * pageSize);
@@ -226,11 +233,20 @@ function PlayersTab({ active }) {
         </div>
 
         <div role="group" aria-label="Role" className="flex flex-wrap gap-2">
-          {["", ...ROLES].map((r) => (
-            <button key={r || "all"} type="button" onClick={() => setRole(r)} aria-pressed={role === r}
+          {["", ...FILTER_ROLES].map((r) => (
+            <button key={r || "all"} type="button" onClick={() => { setRole(r); setAuctionSetName(""); }} aria-pressed={role === r}
               className={`h-11 border-2 border-white px-3.5 text-sm font-extrabold ${role === r && !r ? "bg-neon text-black" : "bg-surface text-white"}`}
-              style={role === r && r ? ROLE_STYLE[r] : undefined}>
+              style={role === r && r ? ROLE_STYLE[r === "Fast Bowler" || r === "Spin Bowler" ? "Bowler" : r] : undefined}>
               {r || "All"}
+            </button>
+          ))}
+        </div>
+
+        <div role="group" aria-label="Indian or foreign" className="flex gap-2">
+          {[["", "All"], ["indian", "Indian"], ["foreign", "Foreign"]].map(([value, label]) => (
+            <button key={value || "any"} type="button" onClick={() => setOrigin(value)} aria-pressed={origin === value}
+              className={`h-11 border-2 border-white px-3.5 text-sm font-extrabold ${origin === value ? "bg-neon text-black" : "bg-surface text-white"}`}>
+              {label}
             </button>
           ))}
         </div>
@@ -249,8 +265,8 @@ function PlayersTab({ active }) {
           {setOptions.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
 
-        {(role || status || auctionSetName || search || ratingFilters.length > 0) && (
-          <button onClick={() => { setRole(""); setStatus(""); setAuctionSetName(""); setRatingMins({}); setSearch(""); }}
+        {(role || status || origin || auctionSetName || search || ratingFilters.length > 0) && (
+          <button onClick={() => { setRole(""); setStatus(""); setOrigin(""); setAuctionSetName(""); setRatingMins({}); setSearch(""); }}
             className="btn-ink text-xs px-3 py-2">
             Clear filters
           </button>
@@ -259,7 +275,7 @@ function PlayersTab({ active }) {
 
       {role && !ratingsHidden && (
         <div className="mb-4">
-          <RatingFilters role={role} mins={ratingMins} onChange={setRatingMins} />
+          <RatingFilters role={ratingRole} mins={ratingMins} onChange={setRatingMins} />
         </div>
       )}
 

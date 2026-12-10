@@ -50,6 +50,42 @@ const TEAMS = [
 
 const MARQUEE_SET_1 = [
   {
+    name: "Ben Stokes",
+    nationality: "England",
+    role: "All-Rounder",
+    batting_style: "left-handed",
+    bowling_style: "Right-arm fast-medium",
+    age: 35,
+    batting: {
+      phases: {
+        powerplay: { rating: 5, strike_rate: 135 },
+        middle: { rating: 6.5, strike_rate: 135 },
+        death: { rating: 7, strike_rate: 160 },
+      },
+      skills: {
+        finishing: 8,
+        power_hitting: 8.5,
+        anchor: 7,
+        spin_play: 6.5,
+        pace_play: 8,
+      },
+    },
+    bowling: {
+      phases: { powerplay: 6, middle: 5.5, death: 6.5 },
+      skills: { variations: 7, yorker: 6.5, bouncer: 8 },
+      positions: [1, 0, 1],
+    },
+    role_impact: { match_winner: 8.5, clutch: 9, consistency: 6.5 },
+    fitness: { injury_risk: 7, stamina: 7 },
+    tactical: {
+      flexibility: 8,
+      positions: [4, 5, 6],
+      overs: 3,
+      captaincy: 0.75,
+    },
+    basePrice: 2,
+  },
+  {
     name: "Arshdeep Singh",
     nationality: "Indian",
     role: "Bowler",
@@ -1262,6 +1298,37 @@ const MARQUEE_SET_1 = [
 ];
 
 const MARQUEE_SET_2 = [
+  {
+    name: "Harry Brook",
+    nationality: "England",
+    role: "Batsman",
+    batting_style: "right-handed",
+    bowling_style: "",
+    age: 27,
+    batting: {
+      phases: {
+        powerplay: { rating: 5, strike_rate: 140 },
+        middle: { rating: 7.5, strike_rate: 150 },
+        death: { rating: 7, strike_rate: 170 },
+      },
+      skills: {
+        finishing: 7.5,
+        power_hitting: 8.5,
+        anchor: 6.5,
+        spin_play: 8,
+        pace_play: 8,
+      },
+    },
+    bowling: {
+      phases: { powerplay: 0, middle: 0, death: 0 },
+      skills: { variations: 0, yorker: 0, bouncer: 0 },
+      positions: [0, 0, 0],
+    },
+    role_impact: { match_winner: 7.5, clutch: 6.5, consistency: 6.5 },
+    fitness: { injury_risk: 3.5, stamina: 7 },
+    tactical: { flexibility: 4, positions: [3, 4, 5], overs: 0, captaincy: 0.25 },
+    basePrice: 2,
+  },
   {
     name: "Aiden Markram",
     nationality: "South African",
@@ -2915,37 +2982,6 @@ const SET_4 = [
       overs: 4,
       captaincy: 0,
     },
-    basePrice: 1,
-  },
-  {
-    name: "MS Dhoni",
-    nationality: "Indian",
-    role: "Wicket-Keeper",
-    batting_style: "right-handed",
-    bowling_style: "",
-    age: 45,
-    batting: {
-      phases: {
-        powerplay: { rating: 2.5, strike_rate: 120 },
-        middle: { rating: 4.5, strike_rate: 135 },
-        death: { rating: 7, strike_rate: 150 },
-      },
-      skills: {
-        finishing: 9,
-        power_hitting: 7,
-        anchor: 8,
-        spin_play: 8,
-        pace_play: 8,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 0, middle: 0, death: 0 },
-      skills: { variations: 0, yorker: 0, bouncer: 0 },
-      positions: [0, 0, 0],
-    },
-    role_impact: { match_winner: 5, clutch: 7.5, consistency: 5 },
-    fitness: { injury_risk: 4, stamina: 3.5 },
-    tactical: { flexibility: 2, positions: [6, 7, 8], overs: 0, captaincy: 1 },
     basePrice: 1,
   },
   {
@@ -6334,145 +6370,6 @@ const SET_6 = [
 ];
 const SET_7 = [
   {
-    name: "Andre Russell",
-    nationality: "West Indian",
-    role: "All-Rounder",
-    batting_style: "right-handed",
-    bowling_style: "Right-arm fast-medium",
-    age: 38,
-    batting: {
-      phases: {
-        powerplay: { rating: 2.5, strike_rate: 130 },
-        middle: { rating: 6.5, strike_rate: 150 },
-        death: { rating: 7.5, strike_rate: 195 },
-      },
-      skills: {
-        finishing: 9,
-        power_hitting: 10,
-        anchor: 3,
-        spin_play: 6,
-        pace_play: 9,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 3.5, middle: 4.5, death: 5 },
-      skills: { variations: 6, yorker: 7, bouncer: 7 },
-      positions: [0, 1, 1],
-    },
-    role_impact: { match_winner: 7.5, clutch: 7.5, consistency: 5 },
-    fitness: { injury_risk: 7, stamina: 5.5 },
-    tactical: { flexibility: 5, positions: [6, 7, 8], overs: 2, captaincy: 0 },
-    basePrice: 2,
-  },
-  {
-    name: "Glenn Maxwell",
-    nationality: "Australian",
-    role: "All-Rounder",
-    batting_style: "right-handed",
-    bowling_style: "Right-arm off-spin",
-    age: 38,
-    batting: {
-      phases: {
-        powerplay: { rating: 3.5, strike_rate: 145 },
-        middle: { rating: 6, strike_rate: 150 },
-        death: { rating: 6, strike_rate: 170 },
-      },
-      skills: {
-        finishing: 7,
-        power_hitting: 9,
-        anchor: 4,
-        spin_play: 8,
-        pace_play: 8,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 3, middle: 5, death: 3.5 },
-      skills: { variations: 6, yorker: 2, bouncer: 2 },
-      positions: [0, 1, 0],
-    },
-    role_impact: { match_winner: 6.5, clutch: 5.5, consistency: 4.5 },
-    fitness: { injury_risk: 6, stamina: 6 },
-    tactical: {
-      flexibility: 6,
-      positions: [5, 6, 7],
-      overs: 2,
-      captaincy: 0.5,
-    },
-    basePrice: 2,
-  },
-  {
-    name: "Moeen Ali",
-    nationality: "England",
-    role: "All-Rounder",
-    batting_style: "left-handed",
-    bowling_style: "Right-arm off-spin",
-    age: 39,
-    batting: {
-      phases: {
-        powerplay: { rating: 4.5, strike_rate: 140 },
-        middle: { rating: 5.5, strike_rate: 145 },
-        death: { rating: 4.5, strike_rate: 155 },
-      },
-      skills: {
-        finishing: 6,
-        power_hitting: 7,
-        anchor: 6,
-        spin_play: 9,
-        pace_play: 7,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 3.5, middle: 5, death: 3 },
-      skills: { variations: 7, yorker: 2, bouncer: 1 },
-      positions: [0, 1, 0],
-    },
-    role_impact: { match_winner: 5, clutch: 5, consistency: 4.5 },
-    fitness: { injury_risk: 3.5, stamina: 6 },
-    tactical: {
-      flexibility: 6,
-      positions: [4, 5, 6],
-      overs: 2,
-      captaincy: 0.25,
-    },
-    basePrice: 1,
-  },
-  {
-    name: "Faf du Plessis",
-    nationality: "South African",
-    role: "Batsman",
-    batting_style: "right-handed",
-    bowling_style: "",
-    age: 42,
-    batting: {
-      phases: {
-        powerplay: { rating: 6, strike_rate: 135 },
-        middle: { rating: 5, strike_rate: 135 },
-        death: { rating: 3, strike_rate: 145 },
-      },
-      skills: {
-        finishing: 6,
-        power_hitting: 6,
-        anchor: 9,
-        spin_play: 8,
-        pace_play: 8,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 0, middle: 0, death: 0 },
-      skills: { variations: 0, yorker: 0, bouncer: 0 },
-      positions: [0, 0, 0],
-    },
-    role_impact: { match_winner: 5.5, clutch: 5.5, consistency: 5.5 },
-    fitness: { injury_risk: 3.5, stamina: 5.5 },
-    tactical: {
-      flexibility: 4,
-      positions: [1, 2, 3],
-      overs: 0,
-      captaincy: 0.75,
-    },
-    basePrice: 1,
-  },
-  {
     name: "Adam Zampa",
     nationality: "Australian",
     role: "Bowler",
@@ -7630,42 +7527,6 @@ const SET_7 = [
       captaincy: 0.5,
     },
     basePrice: 0.5,
-  },
-  {
-    name: "Jason Roy",
-    nationality: "England",
-    role: "Batsman",
-    batting_style: "right-handed",
-    bowling_style: "",
-    age: 36,
-    batting: {
-      phases: {
-        powerplay: { rating: 5.5, strike_rate: 145 },
-        middle: { rating: 4.5, strike_rate: 140 },
-        death: { rating: 3, strike_rate: 150 },
-      },
-      skills: {
-        finishing: 6,
-        power_hitting: 8,
-        anchor: 6,
-        spin_play: 6,
-        pace_play: 8,
-      },
-    },
-    bowling: {
-      phases: { powerplay: 0, middle: 0, death: 0 },
-      skills: { variations: 0, yorker: 0, bouncer: 0 },
-      positions: [0, 0, 0],
-    },
-    role_impact: { match_winner: 5, clutch: 5, consistency: 4.5 },
-    fitness: { injury_risk: 4, stamina: 6 },
-    tactical: {
-      flexibility: 3,
-      positions: [1, 2, 3],
-      overs: 0,
-      captaincy: 0.25,
-    },
-    basePrice: 1,
   },
   {
     name: "Chris Jordan",
